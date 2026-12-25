@@ -90,7 +90,7 @@ year), so each system warns you the first time. Only download them from this rep
 - **Windows 11** (`MyCharts-…-setup.exe`): SmartScreen says « Windows protected your PC ». Press _More info_, then _Run
   anyway_. No administrator rights are needed.
 - **macOS** (`.dmg`, Apple silicon and Intel, _experimental_): the first launch is refused. Open System Settings →
-  _Privacy & Security_ and press _Open Anyway_, or run `xattr -cr /Applications/MyCharts.app`.
+  _Privacy & Security_ and press _Open Anyway_, or run `xattr -cr /Applications/MyCharts-public.app`.
 - **Linux** (`AppImage`, `deb`, `tar.gz`, _experimental_): make the AppImage executable
   (`chmod +x MyCharts-*.AppImage`). If it does not start, try the `deb` or the `tar.gz`. Without a system keyring, API keys and the
   server token are stored in plain text in the data folder.
