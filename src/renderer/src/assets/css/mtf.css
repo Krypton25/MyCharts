@@ -1,0 +1,563 @@
+/* Multi-timeframe technical analysis panel (panels/MtfPanel.tsx, MtfDetails.tsx) */
+.mtf {
+  --mtf-bull: var(--up);
+  --mtf-bear: var(--down);
+  --mtf-warn: var(--warning);
+  --mtf-timing: rgba(128, 128, 128, 0.04);
+  --mtf-direction: rgba(41, 98, 255, 0.06);
+  --mtf-context: rgba(41, 98, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.mtf-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mtf-symbol {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.mtf-asof {
+  flex: 1;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.mtf-tfs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Tiles */
+.mtf-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 6px;
+}
+
+.mtf-tile {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--text-muted);
+  border-radius: 6px;
+  padding: 5px 8px;
+  background: var(--bg);
+  min-width: 0;
+}
+
+.mtf-tile.bull {
+  border-left-color: var(--mtf-bull);
+}
+
+.mtf-tile.bear {
+  border-left-color: var(--mtf-bear);
+}
+
+.mtf-tile-label {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.mtf-tile-value {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.mtf-tile.bull .mtf-tile-value {
+  color: var(--mtf-bull);
+}
+
+.mtf-tile.bear .mtf-tile-value {
+  color: var(--mtf-bear);
+}
+
+.mtf-tile-sub {
+  color: var(--text-soft);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mtf-setup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--bg-hover);
+  border-left: 3px solid var(--text-muted);
+}
+
+.mtf-setup.bull {
+  border-left-color: var(--mtf-bull);
+}
+
+.mtf-setup.bear {
+  border-left-color: var(--mtf-bear);
+}
+
+.mtf-setup.warn {
+  border-left-color: var(--mtf-warn);
+}
+
+/* Values: colour = direction */
+.mtf-val {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.mtf-val.bull {
+  color: var(--mtf-bull);
+}
+
+.mtf-val.bear {
+  color: var(--mtf-bear);
+}
+
+.mtf-val.warn {
+  color: var(--mtf-warn);
+}
+
+.mtf-val.accent {
+  color: var(--accent);
+}
+
+.mtf-val.neutral {
+  color: var(--text-soft);
+}
+
+.mtf-val.none {
+  color: var(--text-muted);
+}
+
+.mtf-val.strong {
+  font-weight: 700;
+}
+
+.mtf-val.chip {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: rgba(128, 128, 128, 0.15);
+}
+
+.mtf-val.chip.bull {
+  background: rgba(38, 166, 154, 0.18);
+}
+
+.mtf-val.chip.bear {
+  background: rgba(239, 83, 80, 0.18);
+}
+
+.mtf-val.chip.warn {
+  background: rgba(255, 152, 0, 0.18);
+}
+
+.mtf-val.chip.accent {
+  background: rgba(41, 98, 255, 0.18);
+}
+
+.mtf-val.div-bull,
+.mtf-val.div-bear {
+  font-weight: 600;
+}
+
+/* Matrix */
+.mtf-matrix-wrap {
+  overflow-x: auto;
+}
+
+.mtf-matrix,
+.mtf-detail {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.mtf-matrix th,
+.mtf-matrix td,
+.mtf-detail th,
+.mtf-detail td {
+  padding: 3px 5px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.mtf-matrix tbody th,
+.mtf-detail tbody th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+.mtf-matrix tbody th {
+  cursor: help;
+}
+
+.mtf-matrix thead th,
+.mtf-detail thead th {
+  font-weight: 600;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+.mtf-matrix td {
+  cursor: default;
+}
+
+.mtf-roles th {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  border-bottom: none;
+}
+
+.mtf-matrix .role-timing {
+  background: var(--mtf-timing);
+}
+
+.mtf-matrix .role-direction {
+  background: var(--mtf-direction);
+}
+
+.mtf-matrix .role-context {
+  background: var(--mtf-context);
+}
+
+.mtf-tf.err {
+  color: var(--mtf-bear);
+  text-decoration: underline dotted;
+}
+
+.mtf-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mtf-score-track {
+  position: relative;
+  width: 34px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(128, 128, 128, 0.2);
+}
+
+.mtf-score-track::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -1px;
+  bottom: -1px;
+  width: 1px;
+  background: var(--text-muted);
+}
+
+.mtf-score-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: var(--text-muted);
+}
+
+.mtf-score.bull .mtf-score-fill {
+  background: var(--mtf-bull);
+}
+
+.mtf-score.bear .mtf-score-fill {
+  background: var(--mtf-bear);
+}
+
+.mtf-score-num {
+  font-variant-numeric: tabular-nums;
+  min-width: 26px;
+  text-align: right;
+}
+
+.mtf-score.bull .mtf-score-num {
+  color: var(--mtf-bull);
+}
+
+.mtf-score.bear .mtf-score-num {
+  color: var(--mtf-bear);
+}
+
+/* Sections */
+.mtf-sections {
+  display: flex;
+  flex-direction: column;
+}
+
+.mtf-section {
+  border-top: 1px solid var(--border);
+  padding: 2px 0;
+}
+
+.mtf-section.open {
+  padding-bottom: 8px;
+}
+
+.mtf-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mtf-section-toggle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mtf-section-toggle:hover {
+  color: var(--accent);
+}
+
+.mtf-caret {
+  width: 10px;
+  color: var(--text-muted);
+}
+
+.mtf-detail tr.role-direction th {
+  box-shadow: inset 2px 0 var(--accent);
+}
+
+.mtf-detail tr.role-context th {
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+.mtf-detail tbody th {
+  padding-left: 7px;
+}
+
+.mtf-updown {
+  position: relative;
+  display: inline-block;
+  width: 70px;
+  height: 14px;
+  border-radius: 3px;
+  background: rgba(239, 83, 80, 0.35);
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.mtf-updown .up {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(38, 166, 154, 0.6);
+}
+
+.mtf-updown-num {
+  position: relative;
+  font-size: 10px;
+  line-height: 14px;
+  color: var(--text);
+}
+
+/* Market structure */
+.mtf-fib td {
+  text-align: left;
+}
+
+.mtf-ruler-cell {
+  width: 40%;
+  min-width: 90px;
+}
+
+.mtf-ruler {
+  display: block;
+  width: 100%;
+  height: 22px;
+}
+
+.mtf-ruler .pocket {
+  fill: rgba(255, 152, 0, 0.2);
+}
+
+.mtf-ruler .leg {
+  stroke-width: 3;
+}
+
+.mtf-ruler .leg.bull {
+  stroke: var(--mtf-bull);
+}
+
+.mtf-ruler .leg.bear {
+  stroke: var(--mtf-bear);
+}
+
+.mtf-ruler .tick {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+}
+
+.mtf-ruler .tick.ext {
+  stroke-dasharray: 2 2;
+}
+
+.mtf-ruler .marker {
+  fill: var(--text);
+}
+
+.mtf-ruler .marker-line {
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.mtf-sr {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.mtf-sr-title {
+  font-weight: 600;
+  color: var(--text-soft);
+  margin-bottom: 2px;
+}
+
+.mtf-sr-row {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 0;
+}
+
+.mtf-sr-dist {
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.mtf-sr-src {
+  color: var(--text-muted);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mtf-dots {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.mtf-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(128, 128, 128, 0.3);
+}
+
+.mtf-dots span.on {
+  background: var(--accent);
+}
+
+/* Trend dashboard */
+.mtf-trend-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+
+.mtf-trend th.mtf-trend-tf {
+  text-align: center;
+  font-weight: 600;
+  color: #fff;
+  background: var(--text-muted);
+}
+
+.mtf-trend th.mtf-trend-tf.bull {
+  background: var(--mtf-bull);
+}
+
+.mtf-trend th.mtf-trend-tf.bear {
+  background: var(--mtf-bear);
+}
+
+.mtf-trend td.mtf-trend-cell {
+  font-weight: 600;
+  border-left: 1px solid var(--bg-panel);
+}
+
+.mtf-trend td.mtf-trend-cell.bull {
+  background: rgba(38, 166, 154, 0.45);
+}
+
+.mtf-trend td.mtf-trend-cell.bear {
+  background: rgba(239, 83, 80, 0.45);
+}
+
+.mtf-trend td.mtf-trend-cell.neutral {
+  background: rgba(128, 128, 128, 0.3);
+}
+
+.mtf-trend td.mtf-trend-cell.na {
+  color: var(--text-muted);
+}
+
+.mtf-trend thead th {
+  font-size: 10px;
+}
+
+.mtf-trend-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.mtf-trend-settings label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mtf-trend-ma-grid {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  column-gap: 12px;
+  row-gap: 3px;
+  align-items: center;
+}
+
+.mtf-trend-settings-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+}

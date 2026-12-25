@@ -1,0 +1,376 @@
+/* AI agent panel (panels/AgentPanel.tsx) */
+.ag-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  font-size: 13px;
+}
+.ag-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+.ag-tab {
+  position: relative;
+  padding: 6px 10px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font: inherit;
+}
+.ag-tab:hover {
+  color: var(--text);
+}
+.ag-tab.on {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.ag-badge {
+  margin-left: 5px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+}
+.ag-stop-all {
+  margin: auto 0 auto auto;
+}
+.ag-switch.paused {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: none;
+  margin: 4px 0;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: rgba(242, 54, 69, 0.15);
+}
+.ag-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.ag-btn {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-panel);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  white-space: nowrap;
+}
+.ag-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+.ag-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ag-btn.small {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.ag-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.ag-btn.danger {
+  color: var(--down);
+}
+.ag-btn.on {
+  border-color: var(--accent);
+}
+.ag-muted {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.ag-err {
+  color: var(--down);
+  font-size: 12px;
+}
+.ag-warn {
+  color: var(--warning);
+  font-size: 12px;
+}
+.ag-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ag-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 6px 0;
+}
+.ag-field > span {
+  color: var(--text-soft);
+  font-size: 12px;
+}
+.ag-field input,
+.ag-field select,
+.ag-row input {
+  min-width: 0;
+  flex: 1;
+}
+.ag-check {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 3px 0;
+  cursor: pointer;
+}
+.ag-scopes {
+  margin: 4px 0;
+}
+/* a checkbox keeps its size (.ag-field input stretches text fields): the boxes line up on the left */
+.ag-check input[type='checkbox'] {
+  flex: none;
+  margin: 0;
+}
+.ag-tag {
+  padding: 0 6px;
+  border-radius: 3px;
+  background: var(--bg-hover);
+  color: var(--text-soft);
+  font-size: 11px;
+}
+
+/* chat */
+.ag-chat {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.ag-chat-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 0;
+  flex: none;
+}
+.ag-chat-bar .ag-btn:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ag-settings {
+  flex: none;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.ag-models {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.ag-messages {
+  flex: 1;
+  min-height: 80px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0;
+}
+.ag-empty {
+  line-height: 1.5;
+}
+.ag-msg {
+  padding: 6px 9px;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  user-select: text;
+}
+.ag-msg.user {
+  align-self: flex-end;
+  max-width: 85%;
+  background: var(--accent);
+  color: #fff;
+}
+.ag-msg.assistant {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+}
+.ag-tool {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ag-tool-name {
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  color: var(--text-soft);
+}
+.ag-tool-args {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+.ag-tool.bad .ag-tool-res {
+  color: var(--down);
+}
+.ag-busy {
+  font-style: italic;
+}
+.ag-input {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  flex: none;
+  padding-top: 6px;
+}
+.ag-input textarea {
+  flex: 1;
+  resize: vertical;
+  font: inherit;
+}
+
+/* connections */
+.ag-connect h4,
+.ag-setup h4,
+.ag-new h4 {
+  margin: 12px 0 4px;
+  font-size: 13px;
+}
+.ag-notice {
+  padding: 8px;
+  border-radius: 4px;
+  background: var(--bg-hover);
+}
+.ag-notice p {
+  margin: 0 0 6px;
+}
+.ag-setup {
+  padding: 8px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+}
+.ag-copy {
+  margin: 6px 0;
+}
+.ag-copy-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-soft);
+  margin-bottom: 3px;
+}
+.ag-copy textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  font-size: 11px;
+}
+.ag-tokens,
+.ag-log,
+.ag-proposals {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ag-tokens li,
+.ag-proposal {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.ag-token-head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.ag-token-head .ag-btn {
+  margin-left: auto;
+}
+
+/* activity */
+.ag-log li {
+  padding: 3px 0;
+  font-size: 12px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.ag-log li.bad {
+  color: var(--down);
+}
+.ag-activity > .ag-btn {
+  align-self: flex-start;
+  margin-bottom: 6px;
+}
+
+/* proposals */
+.ag-note {
+  margin: 4px 0;
+  white-space: pre-wrap;
+}
+.ag-code {
+  max-height: 260px;
+  overflow: auto;
+  margin: 6px 0;
+  padding: 6px;
+  border-radius: 4px;
+  background: var(--bg-panel);
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  font-size: 11px;
+  user-select: text;
+}
+.ag-diff {
+  height: 320px;
+  margin: 6px 0;
+}
+
+/* Review of a script someone else wrote (components/ScriptReview.tsx) */
+.sr-box {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 94vw);
+  max-height: 88vh;
+  padding: 16px 18px;
+  font-size: 13px;
+}
+.sr-box p {
+  margin: 0 0 8px;
+}
+.sr-reach,
+.sr-found ul {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+.sr-found ul {
+  max-height: 120px;
+  overflow: auto;
+}
+.sr-code {
+  flex: 1;
+  min-height: 120px;
+  max-height: none;
+}
+.sr-num {
+  display: inline-block;
+  width: 34px;
+  margin-right: 8px;
+  color: var(--text-muted);
+  text-align: right;
+  user-select: none;
+}

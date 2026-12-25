@@ -1,0 +1,74 @@
+appId: com.mycharts.public
+productName: MyCharts-public
+directories:
+  buildResources: build
+# Only what the app runs: the build, its resources and the production dependencies (added by electron-builder). A list of
+# exclusions let everything else of the folder in (docs, tools, worktrees).
+files:
+  - out/**
+  - resources/**
+  - '!resources/{logo-source.svg,third-party-licenses.txt}'
+  - package.json
+  # sources, tests and source maps published with the dependencies: never run
+  - '!**/node_modules/zod/src'
+  - '!**/node_modules/**/{benchmark,spec,test,tests}'
+  - '!**/node_modules/**/*.map'
+asarUnpack:
+  - resources/**
+# Licence texts next to the app (resources folder of the install): AGPL-3.0 and the shipped libraries
+extraResources:
+  - from: LICENSE
+    to: LICENSE.txt
+  - from: resources/third-party-licenses.txt
+    to: third-party-licenses.txt
+win:
+  executableName: mycharts
+nsis:
+  artifactName: MyCharts-${version}-setup.${ext}
+  shortcutName: MyCharts
+  uninstallDisplayName: MyCharts
+  createDesktopShortcut: always
+  # Assisted installer: choose the folder, then a finish page with "Run MyCharts" (checked)
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  runAfterFinish: true
+  # elevate.exe only serves electron-updater, to install for the whole computer: neither is used here
+  packElevateHelper: false
+  # Pictures made by tools/make-installer-art.mjs (24-bit BMP, in build/)
+  installerSidebar: installerSidebar.bmp
+  uninstallerSidebar: installerSidebar.bmp
+  installerHeader: installerHeader.bmp
+# macOS: built on a Mac only (dmg), here by GitHub Actions. Two dmg files, Apple silicon (arm64) and Intel (x64).
+# No signing certificate: signed "ad hoc" (identity '-'), without which macOS calls the downloaded app damaged and Apple
+# silicon refuses to run it. Gatekeeper still asks for "Open anyway" the first time (see README). The hardened runtime
+# only serves notarization, and stops an app signed ad hoc from loading its own frameworks. Icon: build/icon.png.
+mac:
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+  category: public.app-category.finance
+  identity: '-'
+  hardenedRuntime: false
+  notarize: false
+dmg:
+  artifactName: ${productName}-${version}-${arch}.${ext}
+# Linux: AppImage (runs anywhere), deb (Debian / Ubuntu) and tar.gz, built on Linux (GitHub Actions). On Windows only
+# the tar.gz builds (npm run build:linux:onwin), without the Unix file modes: chmod +x after extracting (README).
+# Icon: build/icon.png.
+linux:
+  target:
+    - AppImage
+    - deb
+    - tar.gz
+  executableName: mycharts
+  syncDesktopName: true # the window is linked to its .desktop entry (icon in the dock / task switcher)
+  synopsis: Local-first charting app with free data sources and Pine Script
+  maintainer: MyCharts contributors
+  category: Finance
+appImage:
+  artifactName: ${productName}-${version}.${ext}
+deb:
+  artifactName: ${productName}-${version}-${arch}.${ext}
+npmRebuild: false

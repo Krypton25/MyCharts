@@ -1,0 +1,278 @@
+/* Cycles tab of the Bitcoin section */
+.cy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+/* top right of the card; on its own line, still on the right, when the title leaves no room */
+.oc-detail-head:has(.cy-metric) {
+  flex-wrap: wrap;
+}
+.cy-metric {
+  flex: none;
+  margin-left: auto;
+}
+.cy-metric .seg-btn {
+  padding: 1px 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.oc-detail-chart.cy-tall {
+  height: 320px;
+}
+.cy-pick {
+  padding: 0 6px;
+  font-size: 11px;
+}
+.cy-years {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.cy-year {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 60px 50px;
+  align-items: center;
+  gap: 6px;
+}
+.cy-year > :nth-child(n + 3) {
+  text-align: right;
+}
+.cy-year > :last-child,
+.cy-year-head {
+  color: var(--text-muted);
+}
+.cy-year.current {
+  font-weight: 700;
+}
+.cy-year-bar {
+  position: relative;
+  height: 10px;
+  background: linear-gradient(var(--border), var(--border)) center / 1px 100% no-repeat;
+}
+/* volatility: from zero, no Low column */
+.cy-years.vol .cy-year {
+  grid-template-columns: 34px minmax(0, 1fr) 60px;
+}
+.cy-years.vol .cy-year-bar {
+  background: none;
+}
+.cy-years.vol .cy-year-bar i {
+  background: var(--accent);
+}
+.cy-year-bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.cy-year-bar i.up {
+  background: var(--up);
+}
+.cy-year-bar i.down {
+  background: var(--down);
+}
+/* top / bottom checklists */
+.cy-sigs.top {
+  --sig: var(--down);
+}
+.cy-sigs.bottom {
+  --sig: var(--up);
+}
+.cy-sig-toggle {
+  margin-left: auto;
+}
+.cy-sig-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.cy-sig-count b {
+  font-size: 18px;
+  color: var(--text);
+}
+.cy-sig-count b.was {
+  margin-left: 6px;
+  color: var(--sig);
+}
+.cy-sig-count .cy-sig-bar {
+  flex: 1;
+}
+.cy-sig-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+.cy-sig-bar i {
+  display: block;
+  height: 100%;
+  background: var(--sig);
+}
+.cy-sig-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+.cy-sig {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 7px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--bg-hover);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.cy-sig.hit {
+  border-color: var(--sig);
+}
+.cy-sig.hit .cy-sig-head b {
+  color: var(--sig);
+}
+.cy-sig.was {
+  border: 1px dashed color-mix(in srgb, var(--sig) 60%, transparent);
+}
+.cy-sig-mem {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.cy-sig-mem.on {
+  color: var(--sig);
+}
+.cy-sig.hit .cy-sig-mem {
+  font-weight: 600;
+}
+.cy-sig-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.cy-sig-past {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.cy-sig-past span:not(.on) {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+.cy-sig-past .on {
+  color: var(--sig);
+}
+.cy-row .segmented {
+  flex-wrap: wrap;
+}
+.cy-row .seg-btn {
+  padding: 2px 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.oc-check-table .cy-now td {
+  background: var(--bg-hover);
+  font-weight: 700;
+}
+.oc-check-table b.up {
+  color: var(--up);
+}
+.oc-check-table b.down {
+  color: var(--down);
+}
+.cy-vol {
+  width: 100%;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.cy-vol th:first-child {
+  text-align: left;
+}
+/* eight tabs do not fit the default width of the panel: a second line instead of a sideways scroll */
+.oc-head .lm-tabs,
+.oc-head .lm-tab-group {
+  flex-wrap: wrap;
+}
+/* the four kinds of years of the cycle */
+.cy-kinds-intro {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.cy-kind {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--bg-hover);
+  font-size: 11px;
+}
+.cy-kind.top {
+  --kind: var(--down);
+}
+.cy-kind.bottom {
+  --kind: #f59e0b;
+}
+.cy-kind.recovery {
+  --kind: #22a565;
+}
+.cy-kind.rally {
+  --kind: #3b82f6;
+}
+.cy-kind.current {
+  border-color: var(--kind);
+  background: color-mix(in srgb, var(--kind) 14%, var(--bg-panel));
+}
+.cy-kind-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--kind);
+  font-size: 12px;
+}
+:root:is([data-theme='light'], [data-theme='lightgray'], [data-theme='sepia']) .cy-kind-head {
+  color: color-mix(in srgb, var(--kind) 50%, #000);
+}
+.cy-kind-now {
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--kind);
+  color: #101418;
+  font-size: 10px;
+  font-weight: 700;
+}
+.cy-kind-years {
+  margin-top: auto;
+  font-variant-numeric: tabular-nums;
+}
+.cy-kind-years > div {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+}
+.cy-kind-years b {
+  font-weight: 400;
+}
+.cy-kind-years b.up {
+  color: var(--up);
+}
+.cy-kind-years b.down {
+  color: var(--down);
+}
+.cy-kind-years .now,
+.cy-kind-years .now b {
+  font-weight: 700;
+}
+.cy-kind-years .now span {
+  color: var(--text);
+}

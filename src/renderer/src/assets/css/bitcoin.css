@@ -1,0 +1,639 @@
+/* Cryptocurrencies & Bitcoin panel: tiles, cards, gauges, flows, liquidations */
+
+/* ---------- v3.8: on-chain cards ---------- */
+.oc-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.oc-card {
+  padding: 6px 8px;
+  background: var(--bg-hover);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.oc-card:hover {
+  border-color: var(--border);
+}
+.oc-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.oc-card-name {
+  font-weight: 600;
+}
+.oc-card-value {
+  margin-left: auto; /* value and Chart button on the right of the ⓘ (the date is under the curve, v3.101) */
+  font-variant-numeric: tabular-nums;
+}
+.oc-card-value + .oc-tile-open {
+  margin-left: 0;
+}
+
+/* ---------- v3.9: cycle legend, drop a symbol on a chart ---------- */
+.oc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 4px 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.oc-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.oc-legend-item.current {
+  color: var(--text);
+}
+.oc-legend-item i {
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+}
+.oc-card[draggable='true'] {
+  cursor: grab;
+}
+.oc-cards.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+.oc-cards.grid.tiles {
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 6px;
+}
+.oc-tilecard .oc-card-head {
+  gap: 4px;
+}
+.oc-big {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.oc-big b {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.oc-big span {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.oc-big span.up {
+  color: var(--up);
+}
+.oc-big span.down {
+  color: var(--down);
+}
+.oc-big span i {
+  color: var(--text-muted);
+  font-style: normal;
+  font-size: 9px;
+}
+.oc-big .oc-zone {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* On-chain: tabs, tools and legend stay on top of the cards, on a solid background */
+.oc-head {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--bg-panel);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.side-pane-body .oc-head {
+  top: calc(-1 * var(--pane-pad));
+  margin: calc(-1 * var(--pane-pad)) -10px 0;
+  padding: var(--pane-pad) 10px 6px;
+}
+.side-pane-body .oc-head .lm-tabs {
+  position: static;
+  margin: 0 -10px;
+  padding: 0 10px;
+}
+.oc-head .oc-legend {
+  padding: 0;
+}
+.oc-updating {
+  font-size: 11px;
+  color: var(--accent);
+}
+.oc-check {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+.oc-check-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.oc-check-head b {
+  margin-right: auto;
+}
+.oc-check-table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.oc-check-table th {
+  text-align: right;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-size: 11px;
+  padding: 1px 6px;
+}
+.oc-check-table td {
+  text-align: right;
+  padding: 1px 6px;
+}
+.oc-check-table td:first-child {
+  text-align: left;
+  color: var(--text-muted);
+}
+.oc-check-missing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+.oc-check-coin {
+  font-size: 11px;
+}
+.oc-check-coin i {
+  font-style: normal;
+  color: var(--text-muted);
+}
+
+/* Fear & Greed dial */
+.fg-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 6px 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.fg-svg {
+  width: 100%;
+  max-width: 230px;
+  height: auto;
+}
+.fg-tick {
+  font-size: 8px;
+  fill: var(--text-muted);
+}
+.fg-needle {
+  stroke: var(--text);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.fg-hub {
+  fill: var(--text);
+}
+.fg-value {
+  margin-top: -4px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.fg-value,
+.fg-was {
+  color: color-mix(in srgb, var(--zone) var(--data-ink), var(--text));
+}
+.fg-value b {
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fg-value span {
+  font-size: 13px;
+  font-weight: 600;
+}
+.fg-history {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.fg-history b {
+  font-variant-numeric: tabular-nums;
+}
+.oc-pools {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+}
+.oc-pool {
+  position: relative;
+  padding: 1px 4px;
+  overflow: hidden;
+}
+.oc-pool i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--accent);
+  opacity: 0.18;
+  border-radius: 2px;
+}
+.oc-pool b {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Compact segmented controls in the on-chain header */
+.oc-head .wl-toolbar {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.oc-head .segmented {
+  flex: none;
+}
+.oc-head .seg-btn {
+  flex: none;
+  padding: 1px 7px;
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.cap-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  padding: 2px 0;
+}
+.cap-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fg-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fg-pair > .fg-box {
+  flex: 1 1 0;
+  min-width: 118px;
+  padding: 6px 4px 4px;
+}
+.fg-pair .fg-svg {
+  max-width: 170px;
+}
+
+/* Alt season checklist: wide tile under the two gauges of the crypto panel */
+.asc {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+}
+.asc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.asc-head:hover {
+  background: var(--bg-hover);
+}
+.asc-caret {
+  width: 10px;
+  color: var(--text-muted);
+}
+.asc-title {
+  font-weight: 600;
+  margin-right: auto;
+}
+.asc-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.asc-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+}
+.asc-dots i.pass {
+  background: var(--up);
+}
+.asc-dots i.fail {
+  background: var(--down);
+  opacity: 0.55;
+}
+.asc-score {
+  font-variant-numeric: tabular-nums;
+}
+.asc-verdict {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.asc-verdict.altChkYes {
+  color: var(--up);
+  font-weight: 600;
+}
+.asc-verdict.altChkClose {
+  color: var(--warning);
+}
+.asc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+}
+.asc-table th {
+  text-align: right;
+  font-weight: 600;
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 2px 8px;
+}
+.asc-table td {
+  text-align: right;
+  padding: 2px 8px;
+  border-top: 1px solid var(--border);
+}
+.asc-table td:first-child {
+  text-align: left;
+  color: var(--text-soft);
+}
+.asc-table td.pass {
+  color: var(--up);
+  font-weight: 700;
+}
+.asc-table td.fail {
+  color: var(--down);
+  font-weight: 700;
+}
+.fg-pair .fg-value b {
+  font-size: 20px;
+}
+.fg-pair .fg-history {
+  gap: 4px;
+  font-size: 9.5px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.fg-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.fg-end {
+  font-size: 8px;
+  font-weight: 600;
+  fill: var(--text-muted);
+}
+.etf-box {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.etf-head,
+.etf-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+.etf-head b,
+.etf-foot b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.etf-head b.up {
+  color: var(--up);
+}
+.etf-head b.down {
+  color: var(--down);
+}
+.etf-svg {
+  width: 100%;
+  height: 90px;
+  display: block;
+}
+.etf-zero {
+  stroke: var(--border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.etf-in {
+  fill: var(--up);
+  opacity: 0.8;
+}
+.etf-out {
+  fill: var(--down);
+  opacity: 0.8;
+}
+.etf-attr {
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+.oc-heat-drag {
+  cursor: grab;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.liq-cell-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+/* same gap under the title as the ETF chart above */
+/* liquidation heatmap in a chart cell: fills the cell exactly (also full screen), tooltip follows the pointer */
+.liq-cell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.etf-box.liq-fill {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.liq-plot {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.liq-plot canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.liq-float {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* Liquidation heatmap: what the colours mean (same stops as the canvas) */
+.liq-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.liq-legend-bar {
+  display: block;
+  width: 72px;
+  height: 7px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(70, 80, 170, 0.35),
+    rgba(150, 70, 170, 0.6),
+    rgba(235, 120, 70, 0.75),
+    rgba(255, 225, 130, 0.9)
+  );
+}
+.etf-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* v3.27 bitcoin detail charts */
+/* framed like the heatmap and the order book (.etf-box) */
+.oc-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.oc-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.oc-detail-head .oc-label {
+  margin-left: auto;
+}
+.oc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.oc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.oc-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--chip);
+}
+.oc-chip.on {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+.oc-chip.on i {
+  background: var(--chip);
+}
+.oc-chip-v {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.oc-chip:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.oc-detail-chart {
+  height: 240px;
+  min-height: 0;
+}
+.oc-detail-chart.two {
+  height: 320px;
+}
+.oc-treasury {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.oc-treasury span {
+  display: flex;
+  justify-content: space-between;
+}
+.oc-treasury b {
+  color: var(--text);
+  font-weight: 500;
+}
+.oc-intro {
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 2px 0 4px;
+}

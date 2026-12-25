@@ -1,0 +1,1186 @@
+/* Scrolling bars, paper trading, macro, journal, favorites, market overview, Bitcoin panel (v3.19 and later) */
+/* ---------- v3.19: bars that scroll when the interface scale makes them too big ---------- */
+.scroll-strip {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Nothing is clipped and the content is not moved as long as it fits: the bar then behaves exactly as a plain bar
+   (the menus that open from its buttons escape it as before). The clipping below is only for the scrolled state. */
+.scroll-strip.scrolling.bleed-down {
+  clip-path: inset(0 0 -600px 0); /* the top bar: its menus open downwards */
+}
+
+/* v3.99.35: the part of the track past the end must not widen the page either (the clip-path above only hides it):
+   on a phone the browser then zoomed / panned the page and the end of the top bar stayed out of reach */
+.scroll-strip.scrolling.scroll-x {
+  overflow-x: clip;
+}
+.scroll-strip.scrolling.bleed-right {
+  clip-path: inset(0 -600px 0 0); /* the drawing bar on the left: its flyouts open to the right */
+}
+.scroll-strip.scrolling.bleed-left {
+  clip-path: inset(0 0 0 -600px); /* the bar on the right: its panels open to the left */
+}
+.scroll-strip.scroll-x {
+  flex: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+}
+.scroll-strip.scroll-x > .scroll-track {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 100%;
+  width: max-content;
+  flex: none; /* a flex item shrinks by default: the bar would never be wider than the room it has, so never scroll */
+}
+.scroll-strip.scroll-y {
+  flex: 1;
+  width: 100%;
+}
+.scroll-strip.scroll-y > .scroll-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 100%;
+}
+.scroll-strip.scroll-y > .scroll-track.spread {
+  justify-content: space-between;
+}
+.scroll-btn {
+  position: absolute;
+  z-index: 40;
+  padding: 0;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--text-soft);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  opacity: 0.92;
+}
+.scroll-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.scroll-up,
+.scroll-down {
+  left: 50%;
+  width: 30px;
+  height: 14px;
+  transform: translateX(-50%);
+  border-radius: 3px;
+}
+.scroll-up {
+  top: 0;
+}
+.scroll-down {
+  bottom: 0;
+}
+.scroll-left,
+.scroll-right {
+  top: 50%;
+  width: 14px;
+  height: 26px;
+  transform: translateY(-50%);
+  border-radius: 3px;
+}
+.scroll-left {
+  left: 0;
+}
+.scroll-right {
+  right: 0;
+}
+
+/* paper trading: portfolio menu opened from the legend, "Show on chart" switch of the panel */
+.legend-menu {
+  position: static;
+  display: inline-block;
+  margin: 2px 0 4px 18px;
+}
+.axis-menu-field {
+  box-sizing: border-box; /* a label, unlike the buttons of the menu: its padding made it wider than the menu */
+  white-space: nowrap;
+}
+.axis-menu-field select {
+  flex: none;
+  margin-left: auto;
+  background: var(--bg);
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 11px;
+}
+.kept-box {
+  width: 760px;
+  max-width: 94vw;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kept-list {
+  max-height: 50vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.kept-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.kept-table th,
+.kept-table td {
+  text-align: left;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+.kept-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.kept-table tbody tr:hover {
+  background: var(--bg-hover);
+}
+.kept-table tbody tr.kept {
+  color: var(--accent);
+}
+.kept-by-list {
+  margin-left: 3px;
+  font-size: 10px;
+}
+.kept-lists {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+.kept-lists-label {
+  color: var(--text-muted);
+}
+.st-input {
+  background: var(--bg);
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 12px;
+  padding: 1px 6px;
+}
+.oc-tile.on {
+  outline: 1px solid var(--accent);
+}
+.oc-tile {
+  cursor: default;
+}
+.ds-explain {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+.ds-explain summary {
+  cursor: pointer;
+  color: var(--text);
+}
+.ds-explain ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.journal-panel .seg-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.legend-delay {
+  font-size: 10px;
+  color: var(--warning);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0 3px;
+  margin-left: 4px;
+  cursor: help;
+}
+
+/* v3.21: date under the cursor right of the last bar (the chart writes none there) */
+.future-time {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  background: #4c525e;
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 4;
+  border-radius: 2px;
+}
+
+/* v3.21: first two legend lines on a backdrop; legend toggles drawn as small buttons.
+   v3.91.5: denser backdrop, also behind every indicator line (price pane and indicator panes) */
+.legend-head {
+  width: fit-content;
+  margin: -2px 0 2px -6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--bg) var(--legend-bg, 85%), transparent);
+}
+.legend-row.legend-ind {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-left: -6px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--bg) var(--legend-bg, 85%), transparent);
+}
+.legend-eye.legend-toggle {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 5px;
+  line-height: 15px;
+  background: color-mix(in srgb, var(--bg-panel) 85%, transparent);
+  color: var(--text-soft);
+}
+.legend-eye.legend-toggle:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* v3.21: launch banner header with reduce / hide */
+.prebuild-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.prebuild-head > b {
+  flex: 1;
+}
+.prebuild-win {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-soft);
+  font: inherit;
+  line-height: 14px;
+  padding: 0 5px;
+  cursor: pointer;
+}
+.prebuild-win:hover {
+  background: var(--bg-hover);
+}
+.prebuild.small {
+  width: 240px;
+  padding: 6px 10px;
+}
+.price-tags-clip {
+  position: absolute;
+  left: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* v3.22: chart tabs reordered by drag and drop */
+.wtab {
+  -webkit-touch-callout: none; /* the long press picks the tab up instead of opening the system menu */
+}
+.wtab.lifted {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.wtab.drop-before {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.wtab.drop-after {
+  box-shadow: inset -2px 0 0 var(--accent);
+}
+
+/* v3.22: table of contents of the indicator library */
+.ind-modal:not(.editing) {
+  width: min(1060px, 95vw);
+}
+.ind-toc {
+  flex: 0 0 160px;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding-bottom: 8px;
+}
+.ind-toc-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+.ind-toc-item:hover {
+  background: var(--bg-hover);
+  color: var(--accent);
+}
+
+/* v3.23 — drawing favorites */
+.draw-flyout-row {
+  display: flex;
+  align-items: center;
+}
+.draw-flyout-row .draw-flyout-item {
+  flex: 1;
+  min-width: 0;
+}
+.draw-fav-star {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  color: var(--text-soft);
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 4px;
+  opacity: 0;
+}
+.draw-flyout-row:hover .draw-fav-star,
+.draw-fav-star.on {
+  opacity: 1;
+}
+.draw-fav-star.on {
+  color: var(--star);
+}
+.draw-fav-star:hover {
+  background: var(--bg-hover);
+}
+.fav-bar {
+  position: fixed;
+  z-index: 45; /* under the top bar (46): its windows (Indicators, menus) are drawn in its stacking context */
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 1px 2px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.fav-bar .fav-btn {
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0;
+}
+.fav-bar .fav-btn.drop-before {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.fav-bar .fav-btn.drop-after {
+  box-shadow: inset -2px 0 0 var(--accent);
+}
+.fav-bar .fav-btn.dragging {
+  opacity: 0.4;
+}
+
+/* Key of a button (KeyHint.tsx): faded, the same on every theme; in the corner of a favorite tool, above the label
+   of a timeframe (outside its button: neither its size nor the height of the bar changes) */
+.key-hint {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font:
+    600 8px/1 system-ui,
+    sans-serif;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.tfbar-btn {
+  position: relative;
+}
+
+/* The digit stands under the timeframe, inside its button: hover and selection hold both. A timeframe without a digit
+   keeps the same line as the others. */
+@media not ((hover: none) and (pointer: coarse)) {
+  .tfbar-btn:not(.tfbar-arrow) {
+    box-sizing: border-box;
+    height: 28px;
+    padding: 1px 4px 8px;
+    line-height: 16px;
+  }
+}
+.tfbar-btn .key-hint {
+  top: auto;
+  bottom: 2px;
+  left: 0;
+  right: 0;
+  line-height: 7px;
+  text-align: center;
+}
+.tfbar-btn.on .key-hint {
+  color: #fff;
+}
+
+/* touch only: no keyboard */
+@media (hover: none) and (pointer: coarse) {
+  .key-hint {
+    display: none;
+  }
+}
+
+/* touch-action: a finger on the grip or on the right edge moves the bar, the browser must not take it as a page pan */
+.fav-grip {
+  touch-action: none;
+  cursor: grab;
+  padding: 0 3px;
+  color: var(--text-soft);
+  font-size: 12px;
+  letter-spacing: -2px;
+  user-select: none;
+}
+.fav-grip:active {
+  cursor: grabbing;
+}
+.fav-grid {
+  display: grid;
+  gap: 0;
+}
+
+/* v3.49: right edge of the favorites bar, drag to set the buttons per row */
+.fav-resize {
+  touch-action: none;
+  align-self: stretch;
+  width: 5px;
+  margin-left: 1px;
+  cursor: ew-resize;
+  border-radius: 0 5px 5px 0;
+}
+.fav-resize:hover {
+  background: var(--accent);
+  opacity: 0.5;
+}
+.topbar .scroll-strip.scroll-x > .scroll-track {
+  gap: 6px;
+}
+
+/* Bitcoin panel, Market tab: the top coins as overview tiles, as many per row as fit */
+.mo-grid.oc-top-grid {
+  flex: none;
+  overflow: visible;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  margin: 8px 0;
+}
+.offline-note {
+  margin: 6px 10px;
+  padding: 5px 8px;
+  font-size: 12px;
+  color: var(--warning);
+  background: rgba(255, 152, 0, 0.1);
+  border: 1px solid rgba(255, 152, 0, 0.35);
+  border-radius: 4px;
+}
+
+/* Icon buttons at the right of the top bar: replay, performance, online, server, more tools. The state shows without
+   opening anything: accent background (replay running), orange (offline) and a dot in the corner. */
+.bar-icon {
+  position: relative;
+  flex: none;
+  width: 28px;
+  padding: 0;
+  font-size: 15px;
+}
+.bar-icon.open {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.bar-icon.on:not(.perf-switch) {
+  background: var(--accent);
+  color: #fff;
+}
+.bar-icon.warn {
+  background: rgba(255, 152, 0, 0.16);
+  color: var(--warning);
+}
+.bar-icon:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.state-dot {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--bg-panel);
+  background: var(--text-muted);
+}
+.state-dot.ok {
+  background: var(--up);
+}
+.state-dot.warn {
+  background: var(--warning);
+}
+.state-dot.error {
+  background: var(--down);
+}
+.live-select {
+  padding: 2px 4px;
+  font-size: 12px;
+}
+.perf-switch {
+  font-size: 13px;
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.perf-switch.on {
+  filter: none;
+  opacity: 1;
+}
+.offline-bubble {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  max-width: 80%;
+  padding: 5px 12px;
+  font-size: 12px;
+  color: var(--warning);
+  background: var(--bg-panel);
+  border: 1px solid rgba(255, 152, 0, 0.5);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+/* v3.25 — data protection */
+.st-check,
+.wl-menu-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* Monaco suggestions / hovers, on the page body (PineEditor) */
+.pine-overflow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 400;
+  background: transparent;
+}
+
+/* v3.30: included script modified in place (click = reset) */
+.ind-modified {
+  margin-left: 6px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--warning);
+  font-size: 10px;
+  padding: 0 4px;
+  cursor: pointer;
+  font-weight: 400;
+}
+.ind-modified:hover {
+  background: var(--bg-hover);
+}
+.draw-glyph {
+  position: relative;
+}
+.lev-row.hot {
+  background: rgba(239, 83, 80, 0.12);
+  border-radius: 2px;
+}
+
+/* Shortcut shown on the right of a drawing menu item */
+.dcm-key {
+  margin-left: auto;
+  padding-left: 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Floating edit bar above the selected drawing */
+.draw-bar {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+.draw-bar-btn {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.draw-bar-btn:hover {
+  background: var(--bg-hover);
+}
+.draw-bar-color {
+  width: 24px;
+  height: 22px;
+  padding: 0 2px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.draw-bar-select {
+  height: 24px;
+  padding: 0 2px;
+  font-size: 11px;
+  color: var(--text);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+/* Cursor styles of the charts (menu of the cursor button) */
+.cur-dot canvas {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='3' fill='%23ffffff' stroke='%23000000' stroke-width='1.5'/%3E%3C/svg%3E")
+      6 6,
+    crosshair !important;
+}
+.cur-arrow canvas,
+.cur-demo canvas {
+  cursor: default !important;
+}
+.cur-trail {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* v3.47: a part that crashed (ErrorBoundary) shows this instead of blanking the window */
+.crash-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px;
+  background: var(--bg-panel);
+  border: 1px solid var(--down);
+  color: inherit;
+  font-size: 12px;
+  overflow: auto;
+}
+.crash-box code {
+  white-space: pre-wrap;
+  word-break: break-word;
+  opacity: 0.8;
+}
+.crash-actions {
+  display: flex;
+  gap: 6px;
+}
+.crash-pane {
+  width: 280px;
+  flex: none;
+}
+
+/* v3.48: drawing menu labels, the hint in brackets on its own line */
+.draw-flyout-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+  line-height: 1.25;
+}
+.draw-flyout-label small {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+.draw-flyout-item.active .draw-flyout-label small {
+  color: inherit;
+  opacity: 0.75;
+}
+
+/* v3.49: language of the script in the editor (Pine or JavaScript) */
+.ind-lang {
+  flex: none;
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  font-size: 11px;
+  cursor: help;
+  white-space: nowrap;
+}
+.ind-lang.pine {
+  color: #2962ff;
+}
+.ind-lang.javascript {
+  color: var(--warning);
+}
+.ind-lang.typescript {
+  color: #3178c6;
+}
+
+/* v3.140: files of an app drawing's code (read-only), one button each */
+.ind-code-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px 0;
+}
+
+/* Web client (lib/webApi.ts): the token form shown before the app, in a browser */
+.web-login {
+  max-width: 360px;
+  margin: 18vh auto 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: system-ui, sans-serif;
+  color: #d1d4dc;
+}
+.web-login h1 {
+  margin: 0;
+  font-size: 22px;
+}
+.web-login p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #9598a1;
+}
+.web-login input,
+.web-login button {
+  font-size: 15px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  border: 1px solid #363a45;
+  background: #1e222d;
+  color: inherit;
+}
+.web-login button {
+  background: #2962ff;
+  border-color: #2962ff;
+  color: #fff;
+  cursor: pointer;
+}
+.web-login .web-login-error {
+  color: var(--down);
+}
+
+/* v3.83: the manual refresh button turns while a load runs (it replaces the separate spinner) */
+.refresh-btn.busy {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.refresh-btn.busy .ui-icon {
+  animation: oc-spin 1.2s linear infinite;
+}
+
+/* v3.83: indicator dialog on a small screen — one column, "On the chart" is a tab, sections in a drop-down */
+.ind-modal.narrow .ind-body {
+  flex-direction: column;
+}
+.ind-modal.narrow .ind-lib {
+  border-right: none;
+  min-height: 0;
+}
+.ind-modal.narrow .ind-lib.tabs-only {
+  flex: none;
+}
+.ind-modal.narrow .ind-chart {
+  flex: 1;
+  min-height: 0;
+}
+.ind-toc-select {
+  margin: 6px 12px 0;
+}
+
+/* v3.83: settings on a small screen — sections in a drop-down at the top instead of the side list */
+.modal-nav-select {
+  display: none;
+}
+@media (max-width: 760px) {
+  .modal-main:has(> .modal-nav-select) {
+    flex-direction: column;
+  }
+  .modal-main > .modal-nav-select {
+    display: block;
+    margin: 8px 12px 0;
+  }
+  .modal-main:has(> .modal-nav-select) > .modal-nav {
+    display: none;
+  }
+}
+
+/* v3.86: shortcuts grouped by section in Settings */
+.shortcut-group + .shortcut-group {
+  margin-top: 12px;
+}
+
+/* v3.137: shortcuts the person changes (Settings > Shortcuts) */
+/* the table fits the dialog: the key column as wide as its longest key (one line), the text wraps */
+.shortcut-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.shortcut-table td:first-child {
+  width: 1%;
+  white-space: nowrap;
+}
+.shortcut-table td:last-child {
+  overflow-wrap: anywhere;
+}
+
+/* the menu would be as wide as its longest option */
+.sc-give {
+  flex: 1;
+  min-width: 0;
+  max-width: 260px;
+}
+.sc-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.sc-key {
+  font: inherit;
+  font-size: 11px;
+  min-width: 48px;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg-panel);
+  color: var(--text);
+  cursor: pointer;
+}
+.sc-key.changed {
+  border-color: var(--accent);
+}
+.sc-key.rec {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.shortcut-group-title {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 2px;
+}
+
+/* v3.87: number key (1-9) of a timeframe, in the timeframe menu */
+.tfbar-key {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: 8px;
+  padding: 0;
+  border: 1px solid var(--text-muted);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--bg-panel);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  cursor: pointer;
+  align-self: center;
+}
+.tfbar-key:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.tfbar-key.on {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.tfbar-key:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.tfbar-key + .tfbar-star {
+  padding-left: 6px;
+}
+
+/* A pane's legend holds only its indicator row: the row's -6px margin made the legend 6px narrower than the row, which
+   max-width: 100% then squeezed, pushing the values toggle to a second line */
+.legend-pane > .legend-row.legend-ind {
+  max-width: none;
+}
+
+/* Profile name already taken: the message with its Overwrite button on the same line */
+.srv-warn.profile-taken {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.srv-warn.profile-taken > span {
+  flex: 1;
+}
+
+/* Confirmation of a profile save / overwrite (same box as .srv-warn, in green) */
+.srv-done {
+  margin: 4px 0 6px;
+  padding: 5px 8px;
+  border-left: 3px solid var(--up);
+  background: rgba(38, 166, 154, 0.12);
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--up);
+}
+
+/* A legend is scaled by zoom (Settings > legend size), which scales its top as well: the further down a pane, the
+   further below its top the legend landed. The pane's top (--pane-top, set by Chart) is divided back. */
+.legend.legend-pane {
+  top: calc(var(--pane-top, 0px) / var(--zoom-legend, 1));
+}
+
+/* v3.98.42 — Auto drawings button of the top bar (icon = switch, caret = list). Classes renamed from ad-* in
+   v3.99.33: ad blockers hide .ad-row, .ad-pop... in the web client (see docs/pitfalls.md) */
+.autodraw-menu {
+  display: inline-flex;
+  align-items: center;
+}
+.autodraw-toggle.active {
+  color: var(--accent);
+}
+.autodraw-menu .autodraw-caret {
+  padding: 0 4px;
+}
+.autodraw-pop {
+  min-width: 280px;
+}
+.autodraw-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.autodraw-row:hover {
+  background: var(--bg-hover);
+}
+.autodraw-row > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  cursor: pointer;
+  padding: 3px 0;
+}
+.autodraw-row.autodraw-head {
+  font-weight: 600;
+  cursor: pointer;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 4px 4px 0 0;
+  margin-bottom: 2px;
+}
+.autodraw-row.off > label {
+  color: var(--text-muted);
+}
+.autodraw-gear {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  display: inline-flex;
+}
+.autodraw-gear:hover {
+  color: var(--text);
+  background: var(--bg-panel);
+}
+.autodraw-backtest {
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 4px 8px;
+}
+
+/* GEX button of the top bar: sensitivity and opacity sliders under its caret */
+.gex-pop {
+  min-width: 260px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gex-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.gex-row > span:first-child {
+  width: 72px;
+}
+.gex-row input {
+  flex: 1;
+}
+.gex-val {
+  width: 40px;
+  text-align: right;
+  color: var(--text-muted);
+}
+.gex-about {
+  max-width: 260px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.gex-pop .ind-btn {
+  align-self: flex-end;
+}
+
+/* Agents button at the bottom of the drawing toolbar: placeholder until the feature exists */
+.draw-toolbar .agents-btn {
+  flex: none;
+  margin-top: 4px;
+}
+
+/* Messages of the active chart in the tab bar: loading text, or a ⚠ with a bubble (toast, then on click) */
+.tabbar-actions .slot-status {
+  display: inline-flex;
+  align-items: center;
+  -webkit-app-region: no-drag;
+}
+.status-busy {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-right: 6px;
+  white-space: nowrap;
+}
+.status-notice {
+  position: relative;
+  display: inline-flex;
+}
+.status-tri {
+  position: relative;
+  color: var(--warning);
+}
+.status-tri.err {
+  color: var(--down);
+}
+.status-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--text);
+}
+.status-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 1000;
+  width: max-content;
+  max-width: 420px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+  color: var(--warning);
+}
+.status-pop.toast {
+  pointer-events: none;
+  animation: status-fade 5s ease-in forwards;
+}
+@keyframes status-fade {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.status-line.err {
+  color: var(--down);
+}
+
+/* v3.99.19: a row that starts with a checkbox followed by values (Auto Harmonics patterns): the values line up,
+   a little closer together so that a pattern fits on one row of the 460 px settings window */
+.ind-input.ind-row > .ind-cell.bool:first-child:has(+ .ind-cell:not(.bool)) {
+  min-width: 100px;
+}
+.ind-input.ind-row:has(> .ind-cell.bool:first-child + .ind-cell:not(.bool)) {
+  column-gap: 10px;
+}
+
+/* v3.99.24: in a legend taller than the price pane, the collapse / values buttons stay at the bottom of what is
+   visible (the indicator rows scroll behind them, on the legend's backdrop) */
+.legend-collapse-row {
+  position: sticky;
+  bottom: 0;
+  width: fit-content;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+}
+
+/* v3.99.34: QR code of the web link in the Server popover */
+.srv-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.srv-qr .qr-code {
+  border-radius: 4px;
+}
+.srv-qr-hint {
+  max-width: 240px;
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* v3.99.36: GEX button of the top bar, a text button (no icon); kept on the phone, smaller there */
+.gex-label {
+  font-size: 12px;
+}
+.phone .topbar .gex-label {
+  font-size: 11px;
+}

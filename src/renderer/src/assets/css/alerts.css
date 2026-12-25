@@ -1,0 +1,164 @@
+/* Alerts */
+
+.al {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.al-form {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.al-target {
+  font-weight: 600;
+  font-size: 12px;
+}
+.al-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.al-field > span {
+  width: 70px;
+  flex: 0 0 auto;
+  color: var(--text-muted);
+}
+.al-field .wl-input,
+.al-field .tf-select {
+  flex: 1;
+  min-width: 0;
+}
+.al-tfs {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.al-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.al-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+.al-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--border);
+}
+.al-item.off .al-main {
+  opacity: 0.5;
+}
+.al-main {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.al-name {
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.al-sym {
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+.al-desc {
+  font-size: 11px;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+.al-desc.dim {
+  color: var(--text-muted);
+}
+.al-err {
+  font-size: 11px;
+  color: var(--down);
+  overflow-wrap: anywhere;
+}
+.al-log {
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.al-log:hover {
+  background: var(--bg-hover);
+}
+.alert-toasts {
+  position: fixed;
+  top: 48px;
+  right: 12px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 320px;
+}
+.alert-toast {
+  position: relative;
+  background: var(--bg-panel);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 8px 26px 8px 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+.alert-toast-close {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  border-radius: 3px;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.alert-toast-close:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.alert-toast-title {
+  font-weight: 600;
+  font-size: 12px;
+}
+.alert-toast-title span {
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+.alert-toast-msg {
+  font-size: 12px;
+  color: var(--text-soft);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* Screener: "Look in" and "Timeframe" right after their label, at the width of their content */
+.screener .al-field .tf-select {
+  flex: 0 1 auto;
+}

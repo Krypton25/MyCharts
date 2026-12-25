@@ -1,0 +1,363 @@
+/* Journal: entry form, trade entries, opening / closing side by side */
+.journal-panel .j-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-panel);
+}
+.journal-panel .j-form * {
+  box-sizing: border-box;
+}
+.j-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+/* the fields share the row and wrap rather than overlap: an input keeps no width of its own */
+.j-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 72px;
+  min-width: 0;
+}
+.j-field.wide {
+  flex: 1 1 100%;
+}
+.j-field .st-input,
+.j-field .tf-select {
+  width: 100%;
+  min-width: 0;
+}
+.j-badge {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0 4px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.j-badge.open {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.j-badge.close {
+  color: var(--warning);
+  border-color: var(--warning);
+}
+.j-summary {
+  font-size: 12px;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.j-extra {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.j-pnl {
+  font-size: 12px;
+  font-weight: 600;
+}
+.j-pnl.up {
+  color: var(--up);
+}
+.j-pnl.down {
+  color: var(--down);
+}
+.j-item.open {
+  border-left: 2px solid var(--accent);
+}
+.j-item.close {
+  border-left: 2px solid var(--warning);
+}
+.j-pair {
+  padding: 12px 16px 14px;
+  width: 720px;
+  max-width: 94vw;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.j-pair-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+.j-pair-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* v3.21: journal tags, state of mind, execution */
+.j-tags {
+  position: relative;
+}
+.j-tags-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  text-align: left;
+  cursor: pointer;
+  min-height: 24px;
+}
+.j-tags-caret {
+  margin-left: auto;
+  color: var(--text-muted);
+}
+.j-tags-pop {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: 240px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.j-feeling {
+  resize: vertical;
+  min-height: 54px;
+  font: inherit;
+}
+.j-exec {
+  display: flex;
+  gap: 4px;
+}
+.j-exec-btn {
+  font-size: 18px;
+  line-height: 1;
+  padding: 3px 5px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0.55;
+  filter: grayscale(0.6);
+}
+.j-exec-btn:hover {
+  opacity: 0.9;
+  filter: none;
+}
+.j-exec-btn.on {
+  opacity: 1;
+  filter: none;
+  border-color: var(--accent);
+  background: var(--bg-hover);
+}
+
+/* Journal: New entry, its form, then search and filters */
+.j-new {
+  align-self: flex-start;
+}
+.j-search {
+  width: 100%;
+  box-sizing: border-box;
+}
+.j-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Journal: check-in and calendar (panels/JournalCheckin.tsx, JournalCalendar.tsx) */
+.journal-panel,
+.plan-check {
+  --lvl-good: var(--up);
+  --lvl-fair: var(--warning);
+  --lvl-low: var(--down);
+}
+.j-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.jc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.jc-head-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.jc-badge {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.jc-badge.good {
+  color: var(--lvl-good);
+}
+.jc-badge.fair {
+  color: var(--lvl-fair);
+}
+.jc-badge.low {
+  color: var(--lvl-low);
+}
+.jc-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.jc-rule-edit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.jc-rules .st-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+.jc-ratings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 4px 12px;
+}
+.jc-rating {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.jc-scale {
+  display: flex;
+  gap: 2px;
+}
+.jc-num {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: transparent;
+  color: var(--text-soft);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.jc-num:hover {
+  background: var(--bg-hover);
+}
+.jc-num.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.jc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+/* check-in of an entry in the list */
+.jc-view {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.jc-view summary {
+  cursor: pointer;
+}
+.jc-view .jc-badge {
+  font-size: 11px;
+}
+
+/* month calendar */
+.j-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.j-cal-day {
+  position: relative;
+  height: 26px;
+  padding: 0;
+  background: transparent;
+  color: var(--text-soft);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.j-cal-day:hover:not(:disabled) {
+  border-color: var(--border);
+}
+.j-cal-day:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.j-cal-day.win {
+  background: color-mix(in srgb, var(--lvl-good) 38%, transparent);
+  color: var(--text);
+}
+.j-cal-day.flat {
+  background: color-mix(in srgb, var(--lvl-fair) 38%, transparent);
+  color: var(--text);
+}
+.j-cal-day.loss {
+  background: color-mix(in srgb, var(--lvl-low) 38%, transparent);
+  color: var(--text);
+}
+.j-cal-day.today {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.j-cal-day.sel,
+.j-cal-day.sel:hover {
+  border-color: var(--accent);
+}
+.j-cal-mark {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+/* the calendar is a filter of the list: a link at the end of the filters opens it */
+.j-filter-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 12px;
+}
+.jc-day-rules {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-soft);
+}
+.jc-day-rules .missed {
+  color: var(--text-muted);
+}
+.jc-head .link-btn,
+.j-cal .cal-mini-head {
+  font-size: 12px;
+}

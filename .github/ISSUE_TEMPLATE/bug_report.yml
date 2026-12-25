@@ -1,0 +1,70 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time. **Everything written here is public.**
+        Please do not attach your profile, database or data folder, and leave out names, addresses, tokens, API keys and account details.
+        A security problem? Do not write it here: use the *Security* tab, *Report a vulnerability*.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you see, and what you expected instead. Copy the full error message if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it again
+      placeholder: |
+        1. Open binance:BTCUSDT, 1h
+        2. Add the indicator …
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of MyCharts
+      description: Settings > About, under the name.
+      placeholder: '3.161.0'
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Windows 11
+        - macOS (Apple silicon)
+        - macOS (Intel)
+        - Linux (AppImage)
+        - Linux (deb)
+        - Linux (tar.gz)
+        - Web client (phone, tablet or another computer)
+        - Run from source
+    validations:
+      required: true
+  - type: input
+    id: market
+    attributes:
+      label: Source, symbol and timeframe, if it is about a chart
+      placeholder: iex:AAPL, 1D
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: >-
+        A screenshot helps: hide your watchlists, notes, positions and anything personal first. If a script is involved, paste only the
+        few lines that show the problem.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: This report holds no personal data, token, API key or profile file.
+          required: true
+        - label: I looked for the same problem in the open issues.

@@ -1,0 +1,250 @@
+/* Title bar: chart tabs (scroll arrows, tab bars, logos, title content) */
+
+/* ---------- arrows at the ends of the tabs when they do not fit ---------- */
+.wtab-arrow {
+  flex: none;
+  align-self: center;
+  width: 18px;
+  height: 22px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.wtab-arrow:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+/* ---------- "Tabs" button: the tab bars (sets of tabs) in a 3×3 grid ---------- */
+.tbar-wrap {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin-right: 4px;
+  -webkit-app-region: no-drag;
+}
+.tbar-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 7px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.tbar-btn:hover,
+.tbar-btn.on {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+.tbar-pop {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 4px;
+  z-index: 60;
+  padding: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+  color: var(--text-soft);
+}
+.tbar-title {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--text);
+}
+.tbar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 132px); /* 16 characters stay readable */
+  gap: 6px;
+}
+.tbar-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.tbar-cell:hover {
+  border-color: var(--text-muted);
+  color: var(--text);
+}
+.tbar-cell.active {
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.tbar-cell.editing {
+  padding: 0 4px;
+  cursor: default;
+}
+.tbar-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tbar-add {
+  border-style: dashed;
+  color: var(--text-muted);
+  font-size: 18px;
+}
+.tbar-x {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  padding: 0 3px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  visibility: hidden;
+}
+.tbar-cell:hover .tbar-x {
+  visibility: visible;
+}
+.tbar-x:hover {
+  color: var(--text);
+}
+.tbar-input {
+  width: 100%;
+  min-width: 0;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 4px;
+}
+.tbar-note {
+  margin-top: 8px;
+  max-width: 408px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+/* ---------- symbol logos (tabs, watchlists, chart status line) ---------- */
+.sym-logo {
+  flex: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  padding: 1px;
+  border-radius: 3px;
+  object-fit: contain;
+  background: #fff; /* dark logos stay visible on the dark themes */
+  vertical-align: middle;
+}
+.sym-logo.coin {
+  padding: 0;
+  border-radius: 50%;
+}
+/* drawn by the app for a symbol without a logo: its own shape and colours, no backdrop */
+.sym-logo.badge {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+/* in the lists the room is kept while the logo loads */
+.sym-logo-slot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 5px;
+  position: relative; /* the picture is out of the line: it cannot make the row taller */
+  vertical-align: -2px;
+}
+.sym-logo-slot .sym-logo {
+  position: absolute;
+  inset: 0;
+  width: 14px;
+  height: 14px;
+}
+.legend-title .sym-logo {
+  align-self: center;
+}
+.logo-credit {
+  display: block;
+  padding: 4px 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.logo-credit a {
+  color: inherit;
+}
+
+/* ---------- content of a tab: logo, ticker, price, change of the day ---------- */
+.wtab {
+  max-width: 280px;
+}
+.wtab-price,
+.wtab-chg {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.wtab-chg.up {
+  color: var(--up);
+}
+.wtab-chg.down {
+  color: var(--down);
+}
+/* the menu can cover the title bar, which drags the window */
+.wtab-menu {
+  -webkit-app-region: no-drag;
+}
+/* block of Settings a menu opened the dialog at */
+.setting-focus {
+  border-radius: 4px;
+  outline: 1px solid var(--accent);
+  outline-offset: 6px;
+}
+
+/* ---------- thin status bar under the charts (last row of the grid) ---------- */
+.status-bar {
+  grid-column: 1 / -1;
+  grid-row: -2 / -1;
+  display: flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 8px;
+  overflow: hidden;
+  background: var(--bg);
+  white-space: nowrap;
+}
+.status-bar .logo-credit {
+  padding: 0;
+  font-size: 10px;
+  line-height: 1;
+}
+.status-bar .logo-credit a {
+  text-decoration: none;
+}
+.status-bar .logo-credit a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}

@@ -1,0 +1,8 @@
+# Every text file is stored and checked out with LF line endings (Prettier and the editor config expect LF;
+# Windows tools cope). Binary files are never touched.
+* text=auto eol=lf
+*.{ts,tsx,js,mjs,cjs,json,css,html,md,txt,yml,yaml,ps1,pine} text eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+*.sqlite binary

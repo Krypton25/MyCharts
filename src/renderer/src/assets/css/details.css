@@ -1,0 +1,437 @@
+/* Details of a ticker under the watchlist: figures, EPS and income charts */
+
+/* ---------- v3.9: details of the selected ticker ---------- */
+.td {
+  /* stays at the bottom of the panel while the list scrolls behind it */
+  position: sticky;
+  bottom: -10px;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 6px -10px -10px;
+  /* no padding on the right: the scrollbar of the body sits against the edge of the panel */
+  padding: 6px 0 8px 10px;
+  box-sizing: border-box;
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+}
+.td-resize {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  cursor: ns-resize;
+}
+.td-resize:hover {
+  background: var(--accent);
+  opacity: 0.5;
+}
+.td-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 10px 4px 0;
+}
+.td-head .sym-logo {
+  align-self: center;
+  width: 22px;
+  height: 22px;
+}
+.td-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.td-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.td-x {
+  min-width: 18px;
+  height: 18px;
+  font-size: 14px;
+}
+.td-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 10px;
+}
+.td-bar {
+  position: relative;
+  height: 6px;
+  margin-top: 2px;
+  background: var(--bg-hover);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.td-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  opacity: 0.8;
+}
+.td-bar-avg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--text-muted);
+}
+.td-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 4px 8px;
+}
+.td-stat {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.td-stat-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.td-eps-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.td-unlocks {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.td-unlocks table {
+  border-collapse: collapse;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.td-unlocks td {
+  padding: 1px 8px 1px 0;
+  white-space: nowrap;
+}
+.td-unlocks td.down {
+  color: var(--down);
+}
+.td-unlocks-who {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+}
+.td-news {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.td-news a {
+  color: var(--text-soft);
+  font-size: 11px;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.td-news-time {
+  margin-right: 6px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.td-news a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.td-eps-chart {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 2px;
+}
+.td-eps-zero {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--border);
+}
+.td-eps-col {
+  position: relative;
+  flex: 1;
+  min-width: 10px;
+}
+.td-eps-est,
+.td-eps-act {
+  position: absolute;
+  border-radius: 2px;
+}
+.td-eps-est {
+  left: 0;
+  right: 0;
+  background: var(--text-muted);
+  opacity: 0.35;
+}
+.td-eps-act {
+  left: 25%;
+  right: 25%;
+  background: var(--text-muted);
+}
+.td-eps-act.up {
+  background: var(--up);
+}
+.td-eps-act.down {
+  background: var(--down);
+}
+.td-eps-label {
+  flex: 1;
+  min-width: 10px;
+  text-align: center;
+  font-size: 9px;
+}
+
+/* one-line bar left when the details strip is folded */
+.td-reopen {
+  /* a full bar like the title of a panel, always at the bottom edge of the watchlist */
+  position: sticky;
+  bottom: -10px;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: 32px;
+  margin: auto -10px -10px;
+  padding: 0 12px;
+  background: var(--bg-panel);
+  border: none;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.td-reopen-plus {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--text-muted);
+}
+.td {
+  margin: auto -10px -10px;
+}
+.td-reopen:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+.td-eps-tip .up {
+  color: var(--up);
+}
+.td-eps-tip .down {
+  color: var(--down);
+}
+
+/* v3.21: EPS values written inside the hovered column, not above it */
+.td-eps-tip {
+  position: absolute;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 10px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  padding: 1px 3px;
+  border: none;
+  background: color-mix(in srgb, var(--bg-panel) 80%, transparent);
+  align-items: center;
+  line-height: 1.25;
+}
+
+/* v3.99.13: EPS period selector, SEC (GAAP) columns, Historical table */
+.td-eps-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.td-eps-head .seg-btn {
+  padding: 1px 6px;
+  font-size: 10px;
+}
+.td-eps-col.gaap .td-eps-act {
+  opacity: 0.7;
+}
+.td-eps-tip .td-eps-gaap {
+  color: var(--text-muted);
+  font-style: italic;
+}
+.td-eps-more {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+.td-eps-more:hover {
+  color: var(--text);
+}
+.td-eps-table {
+  max-height: 180px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.td-eps-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.td-eps-table th,
+.td-eps-table td {
+  padding: 2px 6px;
+  text-align: left;
+  white-space: nowrap;
+}
+.td-eps-table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  font-weight: normal;
+}
+.td-eps-table .td-eps-src {
+  color: var(--text-muted);
+}
+.td-eps-table .up {
+  color: var(--up);
+}
+.td-eps-table .down {
+  color: var(--down);
+}
+.td-eps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* v3.99.15: income statement chart (revenue / net income bars, net margin line on its own scale) */
+.td-inc-body {
+  display: flex;
+  gap: 4px;
+}
+.td-inc-body .td-eps-chart {
+  flex: 1;
+}
+.td-inc-labels {
+  margin-right: 34px;
+}
+.td-inc-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+.td-inc-line polyline {
+  fill: none;
+  stroke: var(--warning);
+  stroke-width: 1.5;
+}
+.td-inc-rev,
+.td-inc-net,
+.td-inc-dot {
+  position: absolute;
+  border-radius: 2px;
+}
+.td-inc-rev {
+  left: 8%;
+  right: 50%;
+  background: var(--accent, #2962ff);
+  opacity: 0.55;
+}
+.td-inc-net {
+  left: 50%;
+  right: 8%;
+}
+.td-inc-net.up {
+  background: var(--up);
+}
+.td-inc-net.down {
+  background: var(--down);
+}
+.td-inc-dot {
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: var(--warning);
+  z-index: 3;
+  pointer-events: none;
+}
+.td-inc-axis {
+  width: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--warning);
+  font-variant-numeric: tabular-nums;
+}
+.td-eps-tip .td-inc-margin {
+  color: var(--warning);
+}
+.td-inc-legend {
+  display: flex;
+  gap: 10px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.td-inc-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+.td-inc-legend .rev::before {
+  background: var(--accent, #2962ff);
+  opacity: 0.55;
+}
+.td-inc-legend .net::before {
+  background: var(--up);
+}
+.td-inc-legend .margin::before {
+  height: 2px;
+  vertical-align: 2px;
+  background: var(--warning);
+}

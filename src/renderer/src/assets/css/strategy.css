@@ -1,0 +1,590 @@
+/* Strategy tester, its optimization and risk plan, position calculator, paper trading */
+
+.strat-start {
+  flex-wrap: wrap;
+}
+.calc-pop {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 80;
+  width: 430px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+.calc-row {
+  display: flex;
+  gap: 4px;
+}
+.calc-row .wl-input {
+  flex: 1;
+  min-width: 0;
+}
+.calc-row .tf-select {
+  max-width: 40%;
+}
+.calc-expr {
+  font-family: 'Cascadia Mono', Consolas, monospace;
+}
+.calc-ops {
+  display: flex;
+  gap: 4px;
+}
+.calc-ops .pill {
+  min-width: 26px;
+}
+.calc-state {
+  font-size: 11px;
+  min-height: 14px;
+}
+.calc-state.ok {
+  color: var(--text-muted);
+}
+.calc-state.bad {
+  color: var(--warning);
+}
+.calc-hits {
+  display: flex;
+  flex-direction: column;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.calc-hit {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 6px;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.calc-hit .wl-symbol {
+  flex: 0 0 auto;
+  max-width: 45%;
+}
+.calc-hit:hover {
+  background: var(--bg-hover);
+}
+.calc-hit-source {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.calc-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+
+/* ---------- v3.8: strategy tester ---------- */
+.strategy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.strat-editor {
+  display: flex;
+  height: 340px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.strat-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px 10px;
+}
+
+/* v3.80: strategy built from rules */
+.rule-builder {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rule-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.rule-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rule-group-head b {
+  margin-right: auto;
+}
+.rule-group-head b.up {
+  color: var(--up);
+}
+.rule-group-head b.down {
+  color: var(--down);
+}
+
+/* v3.114: trade plan of a rule strategy (stop, targets, scale in) */
+.risk-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.risk-row > * {
+  flex: none; /* the inputs keep their own width */
+}
+.risk-toggle,
+.risk-check {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.risk-check {
+  margin-left: 8px;
+  font-size: 11px;
+}
+.risk-sub,
+.risk-step {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.risk-sub {
+  margin-left: 20px;
+}
+.risk-name {
+  min-width: 52px;
+  font-size: 11px;
+}
+.strat-exit-id {
+  margin-left: 4px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.risk-plan .wl-hint.down {
+  color: var(--down);
+}
+.strat-vs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 8px;
+  background: var(--bg-hover);
+  border-radius: 6px;
+}
+.strat-vs-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.strat-vs-col b.up {
+  color: var(--up);
+}
+.strat-vs-col b.down {
+  color: var(--down);
+}
+
+/* Equity curve of a backtest against buy & hold: legend with the values under the mouse, then the chart */
+.strat-equity {
+  --strat-line: var(--accent);
+  --strat-hold: var(--warning);
+}
+.strat-equity-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.strat-equity-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 2px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.strat-equity-date {
+  margin-left: auto;
+  color: var(--text-muted);
+}
+.strat-equity-plot {
+  position: relative;
+}
+.strat-equity-cursor {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  background: var(--text-muted);
+  pointer-events: none;
+}
+
+/* Second level of the report (StrategyDetails), folded by default */
+.strat-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.strat-details-head {
+  align-self: flex-start;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.strat-details .strat-worst-date {
+  align-self: flex-start;
+  font-size: 11px;
+}
+.strat-splits {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.strat-splits th,
+.strat-splits td {
+  padding: 3px 6px;
+  text-align: left;
+}
+.strat-splits th {
+  padding-top: 8px;
+  border-bottom: 1px solid var(--border);
+  font-weight: normal;
+  color: var(--text-muted);
+}
+.strat-splits .num {
+  text-align: right;
+}
+.strat-splits .up {
+  color: var(--up);
+}
+.strat-splits .down {
+  color: var(--down);
+}
+.strat-split-name {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.strat-details-head:hover {
+  color: var(--text);
+}
+
+/* Watchlist, options, calendar, tags, Fear & Greed, auto watchlists, heatmap (v3.10 to v3.18) */
+/* the settings of the strategy tester need room for their label */
+.strat-settings {
+  /* min(100%, …) keeps the columns inside a narrow floating window instead of pushing the fields out of it */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 8px 14px;
+  grid-auto-flow: dense;
+}
+
+/* the warning of the order size: a line of its own, right under the fields of that row */
+.strat-settings > .strat-warn {
+  grid-column: 1 / -1;
+}
+.strat-warn {
+  padding: 6px 8px;
+  border-left: 3px solid var(--warning);
+  border-radius: 3px;
+  background: rgba(240, 160, 32, 0.18);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* .st-label is 190px wide for the storage section: here the label sits above its field */
+.strat-settings .st-label {
+  width: auto !important;
+}
+.paper-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  overflow: auto;
+  height: 100%;
+  box-sizing: border-box;
+}
+.paper-tabs-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.paper-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  background: var(--bg);
+}
+.paper-order {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.paper-order .wl-input {
+  flex: none;
+}
+.strat-settings .wl-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.paper-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.paper-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.paper-lev {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.strat-marks-btn.on {
+  color: var(--accent);
+}
+.paper-show-chart {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* v3.81.2: what the strategy tester runs on (active chart) */
+/* v3.85: strategy tester — ticker and timeframe picked in the panel */
+.strat-target {
+  padding: 4px 8px;
+  border-left: 3px solid var(--accent);
+  background: var(--bg-hover);
+  border-radius: 4px;
+  font-size: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.strat-search {
+  left: 0;
+  right: auto;
+  width: min(340px, 80vw);
+}
+
+/* Strategy tester, Optimize tab: setting pickers and the heatmap of the results */
+.optz {
+  --opt-up: var(--up);
+  --opt-down: var(--down);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.optz-axis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.optz-axis > .tf-select {
+  flex: 1;
+  min-width: 0;
+}
+.optz-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.optz-range label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.optz-range .wl-input {
+  width: 64px;
+  flex: none;
+  text-transform: none;
+}
+.optz-map-wrap {
+  overflow-x: auto;
+}
+.optz-map {
+  display: grid;
+  gap: 1px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  min-width: max-content;
+}
+.optz-cell {
+  min-height: 16px;
+  padding: 0 2px;
+  border: none;
+  border-radius: 2px;
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.optz-cell:disabled {
+  cursor: default;
+}
+.optz-cell.best {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+.optz-cell.picked {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.optz-ylab,
+.optz-xlab {
+  color: var(--text-muted);
+  text-align: right;
+  padding-right: 4px;
+  white-space: nowrap;
+}
+.optz-xlab {
+  text-align: center;
+  padding: 2px 0 0;
+}
+.optz-chart {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+.optz-chart-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.optz-title-x,
+.optz-title-y {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-soft);
+  text-align: center;
+}
+
+/* read from bottom to top, like the vertical axis of a chart */
+.optz-title-y {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  align-self: center;
+  max-height: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.optz-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--text-soft);
+}
+.optz-summary b {
+  color: var(--text);
+}
+
+/* Optimize tab: numbered steps, current-settings square, colour legend, comparisons */
+.optz-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+.optz-step-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+}
+.optz-cell.now {
+  box-shadow: inset 0 0 0 2px var(--text-soft);
+}
+.optz-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.optz-legend-bar {
+  flex: 1;
+  min-width: 60px;
+  max-width: 180px;
+  height: 8px;
+  border-radius: 4px;
+}
+.optz-legend-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.optz-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-left: 6px;
+}
+.optz-key.best {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+.optz-key.now {
+  box-shadow: inset 0 0 0 2px var(--text-soft);
+}
+.optz-key.none {
+  background: var(--bg);
+  border: 1px solid var(--border);
+}

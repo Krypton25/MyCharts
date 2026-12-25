@@ -1,0 +1,369 @@
+/* Calendar panel, events of the chart */
+
+.cal {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.cal-day {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: var(--text-soft);
+  padding: 8px 2px 3px;
+  border-bottom: 1px solid var(--border);
+}
+.cal-day.today {
+  color: var(--accent);
+}
+.cal-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 2px;
+  font-size: 12px;
+}
+.cal-row.past {
+  opacity: var(--dimmed);
+}
+.cal-row.clickable {
+  cursor: pointer;
+}
+.cal-row.clickable:hover {
+  background: var(--bg-hover);
+}
+.cal-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  width: 38px;
+  flex: 0 0 auto;
+}
+.cal-country {
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--bg-hover);
+  border-radius: 3px;
+  padding: 0 4px;
+  flex: 0 0 auto;
+}
+.cal-title {
+  flex: 1;
+  min-width: 120px;
+}
+.cal-title.strong {
+  font-weight: 600;
+}
+.cal-nums {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding-left: 52px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.cal-nums .strong {
+  color: var(--text);
+}
+.cal-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--text-muted);
+}
+.cal-dot.high {
+  background: var(--down);
+}
+.cal-dot.medium {
+  background: var(--warning);
+}
+.cal-dot.low {
+  background: #fbc02d;
+}
+.cal-dot.holiday {
+  background: #78909c;
+}
+
+/* one line of event badges, just above the volume */
+.ev-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  z-index: 3;
+  clip-path: inset(-40px 0 -40px -40px); /* the marks stop at the price axis */
+}
+.ev-mark {
+  position: absolute;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: var(--bg-panel);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0.9;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.ev-mark:hover,
+.ev-mark.on {
+  opacity: 1;
+  transform: translateX(-50%) scale(1.15);
+}
+.ev-dividend {
+  color: var(--up);
+}
+.ev-split {
+  color: var(--warning);
+}
+.ev-earnings {
+  color: color-mix(in srgb, #6b8cff var(--data-ink), var(--accent));
+}
+
+/* earnings: the letter tells the surprise, the ring stays blue */
+.ev-earnings.ev-beat {
+  color: var(--up);
+  border-color: #6b8cff;
+}
+.ev-earnings.ev-miss {
+  color: var(--down);
+  border-color: #6b8cff;
+}
+.ev-earnings.ev-flat {
+  color: var(--text);
+  border-color: #6b8cff;
+}
+.ev-earnings.ev-future {
+  color: var(--text);
+  border-color: #6b8cff;
+  border-style: dashed;
+}
+.ev-pop-grid {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 12px;
+  row-gap: 2px;
+}
+.ev-pop-grid span {
+  color: var(--text-muted);
+}
+.ev-pop-grid b {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ev-pop-grid b.ev-beat {
+  color: var(--up);
+}
+.ev-pop-grid b.ev-miss {
+  color: var(--down);
+}
+.ev-pop {
+  position: absolute;
+  z-index: 6;
+  transform: translateY(-100%); /* sits just above the marks, whatever its height */
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-panel);
+  font-size: 11px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+.ev-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  color: var(--text-muted);
+}
+.ev-pop-head b {
+  color: var(--text);
+}
+.ev-pop-head .icon-btn {
+  margin-left: auto;
+}
+
+/* Economic calendar marks (C): ring coloured by the strongest impact of the bar */
+.cal-mark {
+  position: absolute;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: var(--bg-panel);
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 11px;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0.85;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.cal-mark:hover,
+.cal-mark.on {
+  opacity: 1;
+  transform: translateX(-50%) scale(1.15);
+}
+.cal-high {
+  color: var(--down);
+}
+.cal-medium {
+  color: var(--warning);
+}
+.cal-low,
+.cal-holiday {
+  color: var(--text-muted);
+}
+.cal-pop {
+  max-width: 340px;
+}
+.cal-pop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.cal-pop-row {
+  display: grid;
+  grid-template-columns: 8px auto auto 1fr;
+  align-items: baseline;
+  column-gap: 6px;
+}
+.cal-pop .cal-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.cal-pop-time {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.cal-pop-vals {
+  grid-column: 2 / -1;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+
+/* v3.25 — calendar period picker */
+.cal-filters {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+.cal-filters-left {
+  flex: 1;
+  min-width: 0;
+}
+.cal-mini {
+  flex: none;
+  width: 168px;
+  font-size: 11px;
+  padding: 4px 6px 4px 0;
+}
+.cal-mini-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+  color: var(--text);
+}
+.cal-mini-head button {
+  border: none;
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+  font-size: 14px;
+  width: 22px;
+  border-radius: 4px;
+}
+.cal-mini-head button:hover {
+  background: var(--bg-hover);
+}
+.cal-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.cal-mini-dow {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 10px;
+  padding: 1px 0;
+}
+.cal-mini-day {
+  border: none;
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 11px;
+  padding: 2px 0;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.cal-mini-day.other {
+  color: var(--text-muted);
+  opacity: var(--dimmed);
+}
+.cal-mini-day.hover {
+  background: rgba(41, 98, 255, 0.14);
+}
+.cal-mini-day.sel {
+  background: rgba(41, 98, 255, 0.32);
+  color: var(--text);
+}
+.cal-mini-day.today {
+  font-weight: 700;
+  color: var(--accent);
+}
+.cal-mini-day.sel.today {
+  color: var(--text);
+}
+
+/* Calendar: an earnings row mixed with the economic events */
+.cal-dot.earn {
+  background: var(--accent);
+}
+.cal-country.earn {
+  color: var(--accent);
+}
+
+/* Calendar: events more than a day old, folded */
+.cal-older {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 8px 2px 4px;
+  cursor: pointer;
+}
+.cal-older:hover {
+  color: var(--text);
+}
+.cal-older-list {
+  opacity: 0.85;
+}

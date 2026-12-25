@@ -1,0 +1,66 @@
+# MyCharts — sync between the window and the web clients
+
+Decided in v3.56, before any remote write route. The web client (the same React UI served by the local server, see
+`docs/server.md`) and the desktop window edit **the same profile**. This page says who wins, what is shared and what
+each screen keeps for itself.
+
+## One source of truth: the main process
+
+- The profile database (`ProfileStore`, main process) is the only place where preferences live. Neither the window nor
+  a browser keeps an authoritative copy.
+- **Every** write goes through `ProfileStore.setPref`: the window (IPC `prefs:set`), a web client (`POST /api/rpc`,
+  channel `prefs:set`) and the main process itself (the alert engine updating `alerts`). Drawings, watchlists,
+  alerts, screens, scripts… are all preferences, so the rule covers them.
+- Each write bumps a **revision**: one counter for the profile (`rev`), and the revision of the key that changed
+  (`revs[key] = rev`). Revisions live in memory: an app restart or a profile switch starts them over, and a new
+  `epoch` (random id of this opening of the profile) tells the clients so. A write carries the `epoch` it was made from:
+  one meant for another profile, or for a copy read before a restart, is refused like a stale one.
+- The change is **pushed to every client** at once: `prefs:changed { key, value, rev, client }`
+  - desktop window: IPC event → `window.api.prefs.onChanged` → `lib/prefsBus.ts` listeners (the same path as a change
+    made by another chart of the window, so every component that already listens with `onPrefShared` follows);
+  - web clients: Server-Sent Events on `GET /api/events` → the same `window.api.prefs.onChanged`.
+
+Code: `src/main/sync.ts` (revisions, epoch, broadcast), `src/shared/api.ts` (the client side, shared by the preload and
+the web client), `src/renderer/src/lib/prefsBus.ts`.
+
+## Writes: refuse the stale one, never overwrite blindly
+
+Every `prefs:set` carries the client's id and `baseRev`, the revision of that key the client last knew (from
+`prefs:get`, a push or its own last write). `src/shared/api.ts` reads the whole profile once and follows it from there:
+`prefs.read(key)` gives one value without asking again. A write that fails is told (`prefs.onError`).
+
+| Case                                                                           | Answer                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `baseRev` = current revision of the key (or the key never changed in this run) | written, new `rev` returned and pushed                                                                                                                                                                 |
+| `baseRev` < current revision: someone else wrote that key meanwhile            | **refused**: `{ ok: false, conflict: true, value, rev }`. The client adopts the winner's value and tells its listeners, so the screen shows what is really saved. The loser's edit is dropped, visibly |
+| same value as the one already known                                            | not sent at all (no revision, no push) — this is also what stops a pushed value from bouncing back and forth between two screens that re-save what they receive                                        |
+
+With one person and changes pushed in a few milliseconds, a refusal only happens when both sides edit the same key
+inside that window. Merging per item (per drawing id, per watchlist) is the next refinement where it matters
+(drawings, step 2); until then the key is the unit.
+
+Limit, said plainly: a component that read a preference once and never listens keeps an old copy; if it writes later
+it overwrites with that copy (that was already true between two charts of the window). Every shared key that a web
+client can edit must therefore be listened to on the desktop (`onPrefShared` / `usePref`). The table below says
+where that is done.
+
+## What is shared, per kind of data
+
+| Data                                                                                                                                 | Keys                                                                                                                                                                                                                                                                                                                                  | Rule                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Chart view**: tabs, grid, symbol, timeframe, chart type, scale, theme, UI scale, open panel, pane widths, overview, legend folding | `workspace`, `tabBars`, `layout`, `providerId`, `lastSymbols`, `timeframe`, `chartType`, `scaleMode`, `logScale`, `invertScale`, `theme`, `uiScale`, `activePanel`, `paneWidth`, `watchlistTab`, `marketOverview`, `moWidth`, `moHeatmapOpen`, `wlDetails*`, `watchlistColWidths`, `watchlistTouchReorder`, `legend*`, `drawFavBar*`, `capMode*`, `ocDetail.*` | **Per screen.** A browser keeps them in its own `localStorage`. At its first visit it starts from the window's values (copy on write): until the browser changes one, it reads the profile's. The window never jumps to another ticker because the phone looked at one, even when both show the same ticker. |
+| **Indicators on a chart** (which ones, their inputs, volume, comparisons)                                                            | `indicatorsActive*`, `volumeSettings*`, `compare*`                                                                                                                                                                                                                                                                                    | **Per screen**, copy on write as above: they belong to a chart cell of that screen's own grid.                                                                                                                                                                                                               |
+| **Indicator library**: scripts, built-in overrides, favourites, templates                                                            | `indicatorScripts`, `builtinOverrides`, `indicatorFavorites`, `indicatorTemplates`, `layoutTemplates`                                                                                                                                                                                                                                 | Shared. A script saved on one side is in the other's library.                                                                                                                                                                                                                                                |
+| **Watchlists**                                                                                                                       | `watchlists`, `watchlistColumns`, `watchlistRefresh`                                                                                                                                                                                                                                                                                  | Shared, pushed, stale write refused. One saved copy for all the panels (`lib/watchlistStore.ts`): an edit on the phone shows at once.                                                                                                                                                                        |
+| **Drawings**                                                                                                                         | `drawings:<source>\|<symbol>`, `drawingDefaults`, `drawingTemplates`, `drawingTemplateActive`                                                                                                                                                                                                                                         | Shared per ticker. Every chart showing that ticker (window or browser) follows the change (`useDrawings` listens). Step 2: merge per drawing id instead of per ticker.                                                                                                                                       |
+| **Alerts**                                                                                                                           | `alerts`, `alertLog`                                                                                                                                                                                                                                                                                                                  | Shared; the alert engine (main) reads the database, so an alert made in a browser runs on the PC. The Alerts panel reloads on every change of `alerts`, `alertLog` or `watchlists`.                                                                                                                          |
+| **Saved screens, strategies, journal, paper trading, calendar filters**                                                              | `screens`, `strategies`, `strategySettings`, `journal`, `paper`, `calendarFilters`                                                                                                                                                                                                                                                    | Shared. Every panel follows at once (`usePref`), the lists of screens and strategies included.                                                                                                                                                                                                               |
+| **Everything else in the profile**                                                                                                   | —                                                                                                                                                                                                                                                                                                                                     | Shared by default. A key is per screen only when it is in `DEVICE_KEYS` (`src/shared/sync.ts`).                                                                                                                                                                                                              |
+| **Not reachable from a browser**                                                                                                     | profiles (create, switch, delete), API keys, server settings and token, cache cleanup / backup / restore, app settings, installing Tailscale                                                                                                                                                                                          | Desktop only: the server refuses those channels (allow list in `src/main/server/rpcAllow.ts`).                                                                                                                                                                                                               |
+
+## Profile switch, restart, lost connection
+
+- Profile switched on the desktop → `prefs:reset` is pushed; a browser reloads (it was showing another profile).
+- App restarted → new `epoch`; a browser that reconnects with another epoch reloads.
+- Connection lost (phone asleep, network change) → the browser reconnects to `/api/events` and reloads, so it never
+  writes from a copy older than what it missed.

@@ -1,0 +1,28 @@
+/* The app's styles, split in the order they cascade (a later file wins over an earlier one at equal specificity).
+   A rule goes in the file of its area; recent.css holds what has none. */
+@import './css/base.css';
+@import './css/legend.css';
+@import './css/bars-grid-settings.css';
+@import './css/panels.css';
+@import './css/recent.css';
+@import './css/alerts.css';
+@import './css/watchlist.css';
+@import './css/details.css';
+@import './css/calendar.css';
+@import './css/overview.css';
+@import './css/bitcoin.css';
+@import './css/macro.css';
+@import './css/options.css';
+@import './css/strategy.css';
+@import './css/mtf.css';
+@import './css/agent.css';
+@import './css/patterns.css';
+@import './css/cycles.css';
+@import './css/education.css';
+@import './css/seasonality.css';
+@import './css/tabs.css';
+@import './css/journal.css';
+@import './css/planCheck.css';
+@import './css/scriptDoc.css';
+@import './css/phone.css';
+@import './css/appearance.css';

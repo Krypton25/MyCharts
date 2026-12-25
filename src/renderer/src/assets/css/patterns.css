@@ -1,0 +1,396 @@
+/* Patterns backtest panel (panels/PatternsPanel.tsx) */
+.hb {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Frozen top: the pane body stops scrolling, only the table rows below their header do */
+.side-pane-body:has(> .hb) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hb-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.hb-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-panel);
+  border-bottom: none;
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
+.hb-head,
+.hb-options,
+.hb-settings {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hb-symbol {
+  flex: 1;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.hb-settings {
+  color: var(--text-soft);
+  font-size: 11px;
+}
+
+.hb-settings > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.hb-options label {
+  color: var(--text-soft);
+}
+.hb-options > .pill {
+  margin-left: auto;
+}
+
+/* Run under way: bar of the timeframes done, the stripes move while it works */
+.hb-progress {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hb-progress-bar {
+  position: relative;
+  flex: 1;
+  min-width: 30px;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: repeating-linear-gradient(-45deg, var(--bg-hover) 0 6px, var(--border) 6px 12px);
+  background-size: 17px 6px;
+  animation: hb-stripes 0.8s linear infinite;
+}
+.hb-progress-bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+.hb-progress-text {
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes hb-stripes {
+  to {
+    background-position: 17px 0;
+  }
+}
+
+.hb-tfs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+/* Timeframes added by hand (slower): dashed, with a × to remove them */
+.hb-tfs .pill.hb-tf-custom {
+  border-style: dashed;
+}
+.hb-tf-x {
+  margin-left: 4px;
+  opacity: 0.6;
+}
+.hb-tf-x:hover {
+  opacity: 1;
+}
+.hb-tf-input.bad {
+  border-color: var(--down);
+}
+
+/* Ticked after the last run: not computed yet */
+.hb-tfs .pill.on.hb-tf-new {
+  background: var(--down);
+  border-color: var(--down);
+}
+
+.hb-note {
+  color: var(--text-muted);
+}
+
+.hb-error {
+  color: var(--down);
+}
+
+.hb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.hb-table th,
+.hb-table td {
+  padding: 3px 5px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hb-table th {
+  color: var(--text-muted);
+  font-weight: 500;
+  border-bottom: 1px solid var(--border);
+}
+
+.hb-table .hb-left {
+  text-align: left;
+}
+
+.hb-tf-first > td {
+  border-top: 1px solid var(--border);
+}
+
+.hb-tf {
+  vertical-align: top;
+  font-weight: 600;
+}
+
+.hb-click {
+  cursor: pointer;
+}
+
+.hb-click:hover {
+  background: var(--bg-hover);
+}
+
+.hb-caret {
+  display: inline-block;
+  width: 1em;
+  color: var(--text-muted);
+}
+
+.hb-bars {
+  padding-left: 1em;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.hb-total td {
+  font-weight: 600;
+}
+
+.hb-pattern td {
+  color: var(--text-soft);
+}
+
+.hb-pattern td.hb-left {
+  padding-left: 14px;
+}
+
+.hb-perfect td:not(.hb-tf) {
+  color: var(--warning);
+}
+
+.hb-msg,
+.hb-pending td {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.hb-dim td {
+  opacity: 0.45;
+}
+
+/* Pattern ticked or not: an unticked one stays listed, out of the totals */
+.hb-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.hb-pick input {
+  margin: 0;
+}
+.hb-off td:not(.hb-tf) {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+.hb-reset {
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: none;
+  color: var(--down);
+  font: inherit;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+/* the All TFs block comes first: a stronger line under it */
+.hb-grand + tr:not(.hb-grand) > td {
+  border-top: 2px solid var(--text-muted);
+}
+
+.hb-grand .hb-tf {
+  color: var(--accent);
+}
+
+/* six tabs: they wrap rather than squeeze in a narrow pane */
+.hb .lm-tabs {
+  flex-wrap: wrap;
+}
+
+.hb .lm-tabs button {
+  flex: 1 0 auto;
+  padding: 0 8px;
+}
+
+/* settings of a trade tab: labelled groups of small fields, wrapping */
+.hb-params {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--text-soft);
+  font-size: 11px;
+}
+
+.hb-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.hb-group select,
+.hb-group .hb-num {
+  font: inherit;
+}
+
+.hb-group select {
+  max-width: 150px;
+}
+
+.hb-num {
+  width: 46px;
+}
+
+.hb-params > :last-child {
+  margin-left: auto;
+}
+
+.hb-table .hb-pos {
+  color: var(--up);
+}
+
+.hb-table .hb-neg {
+  color: var(--down);
+}
+
+/* More settings: a fold under the main ones, by section */
+.hb-more-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: -4px;
+}
+
+.hb-fold {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.hb-fold:hover {
+  color: var(--text);
+}
+
+.hb-side {
+  margin-left: auto;
+}
+
+/* a short pane keeps its results: the block scrolls */
+.hb-more {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 40vh;
+  overflow: auto;
+  flex: none;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.hb-more .hb-params > :last-child {
+  margin-left: 0;
+}
+
+.hb-part {
+  flex: 0 0 100%;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.hb-field,
+.hb-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.hb-flag input {
+  margin: 0;
+}
+
+.hb-flag + .hb-field {
+  margin-left: 6px;
+}
+
+.hb-ratios {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--text-soft);
+  font-size: 11px;
+}
+
+.hb-ratios .hb-group {
+  flex-wrap: wrap;
+}
+
+.hb-ratios .hb-flag {
+  width: 105px;
+}
+
+/* figures of other settings than the ones shown */
+.hb-outdated {
+  color: var(--warning);
+}
+
+.strat-old,
+.hb-old .hb-table tbody {
+  opacity: 0.5;
+}
+
+/* a row of ratios on one line in a normal pane */
+.hb-ratios .hb-num {
+  width: 40px;
+}

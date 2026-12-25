@@ -1,0 +1,138 @@
+/* Macro analysis: rates, yield curves, recession signals */
+
+/* Macro panel: yield curves and spreads */
+.macro-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.macro-section {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 3px;
+}
+.rp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px;
+}
+.yc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.yc-chart {
+  color: var(--text-muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.yc-axis-text {
+  font-size: 9px;
+  fill: currentColor;
+}
+.yc-axis-text.on {
+  fill: var(--text);
+  font-weight: 600;
+}
+.yc-table-wrap {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.yc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.yc-table th,
+.yc-table td {
+  padding: 1px 5px;
+  text-align: right;
+  white-space: nowrap;
+}
+.yc-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.yc-table thead th.on {
+  color: var(--accent);
+}
+.yc-table td.on,
+.yc-table th.on {
+  background: var(--bg-hover);
+}
+.yc-table tr.on td {
+  color: var(--text);
+  font-weight: 600;
+}
+.yc-table tr.off td {
+  opacity: 0.45;
+}
+.yc-table .yc-date {
+  text-align: left;
+}
+.yc-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.yc-actions {
+  white-space: nowrap;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bg-panel);
+}
+
+/* Eye (icon) and × (text) on the same line: centered, not on the text baseline */
+.yc-actions .cell-max {
+  vertical-align: middle;
+}
+.yc-now {
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+/* Macro panel: recession risk tiles and charts */
+.rr-tile {
+  border-left: 3px solid transparent;
+}
+.rr-tile.rr-ok {
+  border-left-color: var(--up);
+}
+.rr-tile.rr-watch {
+  border-left-color: var(--warning);
+}
+.rr-tile.rr-alarm {
+  border-left-color: var(--down);
+}
+.rr-tile.rr-alarm b {
+  color: var(--down);
+}
+.rr-tile.rr-none {
+  opacity: max(var(--dimmed), 0.9);
+}
+.rr-th {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.rr-chart {
+  width: 100%;
+}
+.rr-loading {
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--accent);
+}

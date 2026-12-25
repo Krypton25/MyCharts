@@ -1,0 +1,346 @@
+/* Seasonality tab of the Patterns backtest panel (panels/Seasonality*.tsx) */
+.sea {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sea > * {
+  flex: none;
+}
+
+.sea-from {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.sea-years {
+  width: 150px;
+}
+.sea .hb-params > :last-child {
+  margin-left: 0;
+}
+
+.sea-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.sea-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.sea-title h4 {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sea-title small {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.sea-choice {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.sea-up {
+  color: var(--up);
+}
+.sea-down {
+  color: var(--down);
+}
+
+/* number of past periods behind a figure */
+.sea-n {
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.sea-n.few {
+  color: var(--warning);
+}
+
+/* monthly table: coloured cells, the average row first */
+.sea-wide {
+  overflow-x: auto;
+}
+.sea-heat {
+  width: 100%;
+  min-width: 340px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.sea-heat th {
+  color: var(--text-muted);
+  font-weight: 500;
+  text-align: center;
+}
+.sea-heat tr > th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 32px;
+  background: var(--bg-panel);
+  color: var(--text);
+  text-align: left;
+}
+.sea-heat td {
+  padding: 0;
+}
+.sea-heat td button {
+  display: block;
+  width: 100%;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: var(--bg-hover);
+  color: var(--text);
+  font: inherit;
+  letter-spacing: -0.3px;
+  cursor: pointer;
+}
+.sea-heat td button:hover {
+  border-color: var(--text-muted);
+}
+.sea-heat .sea-avg button {
+  height: 34px;
+  border-color: var(--border);
+  font-weight: 600;
+}
+.sea-heat .sea-avg .sea-n {
+  display: block;
+}
+/* left out of the averages: dashed; the current month in the accent colour */
+.sea-heat td button.partial {
+  border: 1px dashed var(--text-muted);
+}
+.sea-heat td button.current {
+  border-color: var(--accent);
+}
+.sea-more {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* details of a cell */
+.sea-pop {
+  width: 270px;
+  z-index: 310;
+}
+.sea-pop b {
+  color: var(--text);
+}
+.sea-pop dl {
+  margin: 4px 0 0;
+}
+.sea-pop dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sea-pop dt {
+  color: var(--text-muted);
+}
+.sea-pop dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sea-pop p {
+  margin-top: 6px;
+}
+
+/* bars from a zero line */
+.sea-bars {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.sea-scale {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.sea-plot {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  height: 110px;
+}
+.sea-zero,
+.sea-mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid var(--border);
+  pointer-events: none;
+}
+.sea-mark {
+  border-bottom: 1px dashed var(--text-muted);
+}
+.sea-col {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.sea-col:hover {
+  background: var(--bg-hover);
+}
+.sea-bar {
+  position: absolute;
+  left: 50%;
+  width: 100%;
+  max-width: 26px;
+  transform: translateX(-50%);
+  border-radius: 3px 3px 0 0;
+}
+.sea-bar.up {
+  background: var(--up);
+}
+.sea-bar.down {
+  border-radius: 0 0 3px 3px;
+  background: var(--down);
+}
+.sea-bar.plain {
+  background: var(--accent);
+}
+.sea-bar.dim {
+  background: var(--text-muted);
+  opacity: 0.55;
+}
+.sea-labels {
+  grid-column: 2;
+  display: flex;
+  gap: 3px;
+  padding-top: 2px;
+}
+.sea-labels span {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* plain tables of the tab: quarterly, by period, comparison */
+.sea-table small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 400;
+}
+.sea-value {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.sea-value.sea-up {
+  color: var(--up);
+}
+.sea-value.sea-down {
+  color: var(--down);
+}
+.sea-value:hover {
+  text-decoration: underline;
+}
+.sea-table tfoot td {
+  border-top: 1px solid var(--border);
+  background: var(--bg-hover);
+  font-weight: 600;
+}
+.sea-table tfoot .sea-n {
+  display: block;
+}
+
+/* insights: tiles, then two small charts side by side when there is room */
+.sea-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 6px;
+}
+.sea-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+.sea-tile:hover {
+  border-color: var(--accent);
+}
+.sea-tile b {
+  color: var(--text);
+  font-size: 15px;
+}
+.sea-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px 14px;
+}
+.sea-charts h5 {
+  margin: 0 0 4px;
+  color: var(--text-soft);
+  font-size: 11px;
+  font-weight: 500;
+}
+/* by period: up to 53 weeks, the list scrolls on its own */
+.sea-list {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+/* comparison */
+.sea-ticker {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sea-ticker.chart {
+  color: var(--accent);
+  font-weight: 600;
+}
+.sea-x {
+  color: var(--text-muted);
+}
+/* the search of "+ Add", drawn over the page */
+.sea-search {
+  position: fixed;
+  right: auto;
+  z-index: 300;
+  margin: 0;
+}

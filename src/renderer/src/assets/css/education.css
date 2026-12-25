@@ -1,0 +1,576 @@
+/* Trading Education panel (panels/EducationPanel.tsx, education/) */
+.edu {
+  --edu-up: #26a69a; /* the candle colors of the user, set by the panel */
+  --edu-down: #ef5350;
+  --edu-warn: var(--warning);
+  --edu-violet: #ab7df6;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* Frozen top: only the lessons scroll */
+.side-pane-body:has(> .edu) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+/* Level switch: in the title bar of the pane, short words when it is narrow */
+.edu-levels {
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.edu-levels .pane-tab {
+  padding: 1px 7px;
+}
+
+.edu-levels .short {
+  display: none;
+}
+
+@container (max-width: 208px) {
+  .edu-levels .pane-tab {
+    padding: 1px 3px;
+  }
+  .edu-levels .long {
+    display: none;
+  }
+  .edu-levels .short {
+    display: inline;
+  }
+}
+
+@container (max-width: 100px) {
+  .edu-levels .pane-tabs {
+    gap: 0;
+  }
+  .edu-levels .pane-tab {
+    padding: 1px 2px;
+    font-size: 10px;
+  }
+}
+
+@container (max-width: 70px) {
+  .edu-levels .pane-tabs {
+    margin-left: -9px;
+  }
+}
+
+/* Nine tabs: three rows in a narrow pane, two in a wide one */
+.edu {
+  container: edu / inline-size;
+}
+
+.edu-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+@container edu (min-width: 440px) {
+  .edu-tabs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.edu-tabs button {
+  min-height: 28px;
+  padding: 2px 0;
+  background: transparent;
+  color: var(--text-muted);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.edu-tabs button.main {
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.edu-tabs button:hover {
+  background: var(--bg-hover);
+}
+
+.edu-tabs button.on {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.edu-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.edu-bar .wl-input {
+  flex: 1;
+  min-width: 0;
+  text-transform: none;
+}
+
+.edu-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.edu-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin-right: -10px;
+  padding: 0 10px 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Cards */
+.edu-card {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.edu p,
+.edu ul,
+.edu ol,
+.edu dl,
+.edu dd,
+.edu figure,
+.edu h3 {
+  margin: 0;
+}
+
+.edu-card header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.edu-card h3 {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.edu-card ul,
+.edu-card ol {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--text-soft);
+}
+
+.edu-level {
+  flex: none;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.edu-level::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--up);
+}
+
+.edu-level.intermediate::before {
+  background: var(--edu-warn);
+}
+
+.edu-level.advanced::before {
+  background: var(--edu-violet);
+}
+
+.edu-part {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.edu-note {
+  padding-left: 9px;
+  border-left: 3px solid var(--up);
+}
+
+.edu-note.mistake {
+  border-left-color: var(--down);
+}
+
+.edu-deeper {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 9px;
+  border-radius: 4px;
+  background: var(--bg-panel);
+  color: var(--text-soft);
+}
+
+/* Collapsible parts: formulas, tables of contents */
+.edu-fold {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.edu-fold > summary {
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.edu-fold > summary:hover {
+  color: var(--text);
+}
+
+.edu-fold::details-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0 9px;
+}
+
+.edu-fold[open]::details-content {
+  padding-bottom: 7px;
+}
+
+.edu-formula code {
+  font-family: inherit;
+  font-weight: 600;
+  white-space: pre-line;
+}
+
+.edu-where {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-left: 12px;
+  color: var(--text-soft);
+}
+
+.edu-where dt,
+.edu-where dd {
+  display: inline;
+}
+
+.edu-where dt {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.edu-where dt::after {
+  content: ' = ';
+  font-weight: 400;
+}
+
+/* Candlestick patterns */
+.edu-traits {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text-soft);
+}
+
+.edu-detected {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.edu-detected::before {
+  content: '✕ ';
+}
+
+.edu-detected.yes::before {
+  content: '✓ ';
+  color: var(--up);
+}
+
+.edu .edu-group {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.edu-index {
+  flex: none;
+}
+
+.edu-table {
+  overflow-x: auto;
+}
+
+.edu-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.edu-table th,
+.edu-table td {
+  padding: 4px 8px 4px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.edu-table th {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.edu-table td:first-child {
+  font-weight: 600;
+}
+
+.edu-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.edu-terms button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11px;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.edu-terms button:hover {
+  color: var(--text);
+}
+
+.edu-hidden {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.edu-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.edu-nav .next {
+  margin-left: auto;
+}
+
+.edu-disclaimer {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+/* Glossary */
+.edu-glossary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.edu-term {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.edu-term p {
+  color: var(--text-soft);
+}
+
+.edu-term.on {
+  background: var(--bg-hover);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* Calculators */
+.edu-calc {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 9px;
+  border-radius: 4px;
+  background: var(--bg-panel);
+}
+
+.edu-calc-title {
+  font-weight: 600;
+}
+
+.edu-calc-side {
+  display: flex;
+  gap: 4px;
+}
+
+.edu-calc-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  align-items: end;
+  gap: 6px 10px;
+}
+
+.edu-calc-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.edu-calc-inputs input {
+  box-sizing: border-box;
+  width: 100% !important; /* the box sets its own width inline */
+}
+
+.edu-calc-out > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+  color: var(--text-soft);
+}
+
+.edu-calc-out dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.edu-calc-out .strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.edu-calc-error {
+  color: var(--text-muted);
+}
+
+/* Drawings: a tone sets --c, the pieces use it */
+.edu-svg {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.edu figcaption {
+  margin-top: 2px;
+  font-size: 10px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.edu-t-up {
+  --c: var(--edu-up);
+}
+.edu-t-down {
+  --c: var(--edu-down);
+}
+.edu-t-accent {
+  --c: color-mix(in srgb, var(--accent) 80%, var(--text));
+}
+.edu-t-warn {
+  --c: var(--edu-warn);
+}
+.edu-t-violet {
+  --c: var(--edu-violet);
+}
+.edu-t-muted {
+  --c: var(--text-muted);
+}
+.edu-t-text {
+  --c: var(--text);
+}
+
+.edu-frame {
+  fill: var(--bg-panel);
+  stroke: var(--border);
+  stroke-width: 0.8;
+}
+
+.edu-line {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.edu-line.thick {
+  stroke-width: 1.8;
+}
+.edu-line.dash {
+  stroke-dasharray: 3 3;
+}
+
+.edu-wick {
+  stroke: var(--c);
+  stroke-width: 1;
+}
+.edu-body,
+.edu-dot {
+  fill: var(--c);
+}
+.edu-column,
+.edu-vol {
+  fill: var(--c);
+}
+.edu-area {
+  fill: var(--c);
+  fill-opacity: 0.16;
+}
+.edu-zone {
+  fill: var(--c);
+  fill-opacity: 0.15;
+}
+.edu-card-box {
+  fill: color-mix(in srgb, var(--c) 10%, var(--bg-panel));
+  stroke: var(--c);
+  stroke-width: 1;
+}
+
+/* A halo of the background keeps the words readable over the candles; the tone is mixed with the text color for contrast */
+.edu-label,
+.edu-title {
+  font-size: 9.5px;
+  fill: color-mix(in srgb, var(--c) 60%, var(--text));
+  stroke: var(--bg-panel);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.edu-label.strong {
+  font-weight: 700;
+}
+.edu-title {
+  font-size: 11px;
+  font-weight: 600;
+  stroke: none;
+}

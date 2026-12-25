@@ -1,0 +1,653 @@
+/* Market overview: tiles, news, heatmaps, central banks, ratios, currencies */
+
+/* v3.24 — market overview (left pane) */
+.mo-toggle.active {
+  color: var(--accent);
+}
+.mo-pane {
+  position: relative;
+  flex: none;
+  width: 360px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+}
+.mo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 4px;
+}
+.mo-title {
+  font-weight: 600;
+  color: var(--text);
+}
+.mo-stamp {
+  flex: 1;
+  margin-left: 8px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.mo-close {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 18px;
+  cursor: pointer;
+  border-radius: 4px;
+  width: 26px;
+  height: 26px;
+}
+.mo-close:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.mo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px 10px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.mo-tab {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.mo-tab:hover {
+  background: var(--bg-hover);
+}
+.mo-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Market overview: Markets / News switch, then the news list */
+.mo-views {
+  display: flex;
+  gap: 2px;
+  margin: 0 10px 4px;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--bg-hover);
+}
+.mo-view {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.mo-view.active {
+  background: var(--bg-panel);
+  color: var(--text);
+  font-weight: 600;
+}
+.mn-refresh {
+  margin-left: auto;
+}
+.mn-refresh:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.mn-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 10px 10px;
+}
+.mn-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 4px;
+}
+.mn-item:hover {
+  background: var(--bg-hover);
+}
+.mn-item:hover .mn-title {
+  color: var(--accent);
+}
+.mn-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.mn-meta {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+.mn-summary {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mn-source {
+  margin-top: 8px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.mo-extra {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mo-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -3px;
+  width: 6px;
+  z-index: 5;
+  cursor: col-resize;
+}
+.mo-resize:hover {
+  background: var(--accent);
+  opacity: 0.5;
+}
+.mo-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+  padding: 8px 10px;
+  align-content: start;
+}
+.mo-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 7px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.mo-tile:hover {
+  border-color: var(--accent);
+}
+.mo-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 12px;
+}
+.mo-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mo-price {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mo-chg {
+  font-size: 11px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  min-height: 14px;
+}
+.mo-chg.up {
+  color: var(--up);
+}
+.mo-chg.down {
+  color: var(--down);
+}
+
+/* change on the right, span of the curve under it on the left, in grey (macro rate tiles: 1Y) */
+.mo-chg-row {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.mo-span {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.mo-charts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mo-chart {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mo-chart > span {
+  flex: none;
+  width: 24px;
+  font-size: 9px;
+  color: var(--text-muted);
+}
+.mo-chart > .spark-wrap,
+.mo-chart > .mo-empty {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+}
+
+/* Central bank watch: full-width tile at the top of a Market overview tab */
+.cb-tile {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+}
+.cb-head,
+.cb-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.cb-name {
+  font-weight: 700;
+}
+.cb-rate {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cb-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+.cb-next b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.cb-odds {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 3px;
+}
+.cb-row {
+  display: grid;
+  grid-template-columns: 92px 1fr 124px;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.cb-row.top {
+  color: var(--text);
+  font-weight: 600;
+}
+.cb-bar {
+  height: 8px;
+  background: var(--bg-hover);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.cb-bar i {
+  display: block;
+  height: 100%;
+  background: var(--text-muted);
+}
+.cb-bar i.up {
+  background: var(--down);
+}
+.cb-bar i.down {
+  background: var(--up);
+}
+.cb-pct {
+  text-align: right;
+}
+.cb-later {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.mo-split {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--border);
+  margin: 2px 0;
+}
+.val-asof {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.val-row {
+  display: grid;
+  grid-template-columns: minmax(96px, 1fr) 52px minmax(40px, 1fr) 62px;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.val-value {
+  text-align: right;
+  font-weight: 600;
+  color: var(--text);
+}
+.val-avg {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: right;
+}
+.val-row.rich .val-bar i {
+  background: var(--down);
+}
+.val-row.cheap .val-bar i {
+  background: var(--up);
+}
+.val-row.fair .val-bar i {
+  background: var(--warning);
+}
+.cb-old {
+  color: var(--warning);
+}
+.cb-src {
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* Stock heatmap of the Market overview: sectors, then stocks sized by market value */
+.hm-wrap {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hm-title {
+  align-self: flex-start;
+  padding: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.hm-map {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.hm-sector {
+  position: absolute;
+  overflow: hidden;
+  padding: 0 3px;
+  font-size: 9px;
+  line-height: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+}
+.hm-tile {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+  font: inherit;
+  font-size: 10px;
+  line-height: 1.2;
+  color: #fff;
+  border: 0;
+  border-radius: 1px;
+  cursor: pointer;
+}
+.hm-tile:hover {
+  outline: 1px solid #fff;
+  z-index: 1;
+}
+.hm-tile b {
+  font-size: 11px;
+}
+.hm-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hm-legend {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.hm-legend span {
+  margin-right: auto;
+}
+.hm-legend i {
+  font-style: normal;
+  color: #fff;
+  padding: 0 4px;
+  border-radius: 2px;
+}
+.hm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.hm-periods {
+  display: flex;
+  gap: 2px;
+}
+.hm-periods button {
+  padding: 0 5px;
+  font: inherit;
+  font-size: 10px;
+  line-height: 16px;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.hm-periods button.active {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+/* Black tiles of the crypto, commodities and currencies tabs */
+.cb-tile .up {
+  color: var(--up);
+}
+.cb-tile .down {
+  color: var(--down);
+}
+.rot-row,
+.lev-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 1.2fr) 56px minmax(30px, 1fr) 56px;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.lev-row {
+  grid-template-columns: minmax(70px, 1fr) 70px 70px 56px;
+}
+.rot-headrow {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.rot-headrow span,
+.rot-num {
+  text-align: right;
+}
+.rot-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rot-row.link {
+  cursor: pointer;
+  border-radius: 2px;
+}
+.rot-row.link:hover {
+  background: var(--bg-hover);
+}
+.rot-row.link:hover .rot-name {
+  color: var(--text);
+  text-decoration: underline;
+}
+.ratio-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) 56px 52px 92px;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  font: inherit;
+  color: var(--text-soft);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.ratio-row:hover {
+  background: var(--bg-hover);
+}
+
+/* title row on the rows' grid: 1M over the % column, 1Y over the sparklines */
+.ratio-head {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) 56px 52px 92px;
+  gap: 6px;
+}
+.ratio-head .cb-name {
+  grid-column: 1 / 3;
+}
+.ratio-spark {
+  display: flex;
+  justify-content: flex-end;
+}
+.fx-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 80px;
+}
+.fx-strength {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fx-srow {
+  display: grid;
+  grid-template-columns: 34px 1fr 56px;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.fx-srow .rot-num.up {
+  color: var(--up);
+}
+.fx-srow .rot-num.down {
+  color: var(--down);
+}
+.fx-matrix {
+  display: grid;
+  gap: 1px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.fx-head {
+  align-self: center;
+  text-align: center;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.fx-cell {
+  height: 20px;
+  padding: 0;
+  font: inherit;
+  color: #fff;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.fx-cell:hover {
+  outline: 1px solid #fff;
+}
+.fx-cell.self {
+  background: var(--bg-hover);
+  cursor: default;
+}
+.dxy-link {
+  padding: 0;
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.dxy-link:hover {
+  text-decoration: underline;
+}
+.rot-bar {
+  position: relative;
+  height: 8px;
+  background: var(--bg-hover);
+  border-radius: 2px;
+}
+.rot-bar i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--up);
+}
+.rot-bar i.down {
+  background: var(--down);
+}

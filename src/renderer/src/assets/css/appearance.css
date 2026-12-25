@@ -1,0 +1,378 @@
+/* Settings dialog, every page: one text size (the page's own is 16px), bold group titles, buttons no wider than
+   their words */
+.modal-wide .modal-body {
+  font-size: 12px;
+}
+.modal-wide .setting-head {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.modal-wide .segmented {
+  flex-wrap: wrap;
+}
+.modal-wide .seg-btn {
+  flex: none;
+  padding: 3px 10px;
+}
+.modal-wide .al-check,
+.modal-wide .st-check {
+  min-height: 20px;
+}
+.modal-wide input[type='checkbox'] {
+  margin: 0;
+}
+
+.modal-wide .setting > .al-field,
+.modal-wide .setting > .wl-toolbar,
+.modal-wide .setting > .wl-hint {
+  margin: 6px 0;
+  padding: 0;
+}
+.modal-wide .al-field > .st-label {
+  color: var(--text);
+}
+/* API keys: like the other fields, not the browser's own look */
+.modal-wide .ds-source-fields input {
+  padding: 3px 8px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: inherit;
+}
+
+/* a named row: every control of a page starts on the same line */
+.set-row {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 30px;
+  margin: 3px 0;
+}
+.set-row-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+.set-row-body.off {
+  opacity: 0.55;
+}
+.set-row-body input[type='range'] {
+  flex: 1;
+  min-width: 80px;
+  max-width: 260px;
+}
+.set-row-body .scale-value {
+  width: 44px;
+  text-align: right;
+  color: var(--text-muted);
+}
+/* second row of the option above: its name lines up with the text next to the checkbox */
+.set-under {
+  padding-left: 19px;
+  color: var(--text-muted);
+}
+
+/* cards to choose from: a picture and its word */
+.set-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* the 12 candle colours: equal columns, always a divisor of 12, so every row is full and a long word cannot widen
+   its card and shift the ones after it */
+.set-cards.even {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.set-cards.even .set-card {
+  min-width: 0;
+  padding-inline: 2px;
+}
+@media (max-width: 620px) {
+  .set-cards.even {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 420px) {
+  .set-cards.even {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.setting > .set-cards {
+  margin-bottom: 8px;
+}
+.set-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 82px;
+  padding: 6px 8px 4px;
+  background: var(--bg);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.set-card:hover {
+  border-color: var(--text-muted);
+}
+.set-card.on {
+  color: var(--text);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.set-frame {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+/* the mark as drawn on the chart, larger */
+.set-event {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: var(--bg-panel);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+.set-card:not(.on) .set-event {
+  opacity: 0.4;
+}
+
+.set-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.set-color:has(> span) {
+  margin-right: 12px;
+}
+.set-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 8px;
+}
+.phone .set-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* small square buttons: styles, widths and colours of the grid and the lines */
+.ap-grid-gap {
+  width: 5px;
+}
+.ap-grid-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 1px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.ap-grid-btn:hover {
+  border-color: var(--text-muted);
+}
+.ap-grid-btn.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.ap-grid-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+}
+.ap-grid-chip {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+/* checklists: two columns when there is room */
+.ap-checklist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 2px 12px;
+  margin: 6px 0;
+}
+
+.ap-num {
+  flex: none;
+  width: 46px;
+  height: 22px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font: inherit;
+}
+
+/* top bar: Templates and Grid, side by side */
+.layout-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Templates menu: the saved styles as previews, two per row */
+.lm-pop.tpl-pop {
+  width: 330px;
+}
+.stl-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px 8px;
+}
+.stl-apply {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.stl-apply:hover {
+  border-color: var(--text-muted);
+}
+.stl-apply.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.stl-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.stl-name {
+  display: block;
+  padding: 3px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stl-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 3px;
+}
+
+/* what a style holds, beside the menu while the mouse is over its preview */
+.stl-details {
+  position: fixed;
+  z-index: 300;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  background: var(--bg-panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  font-size: 11px;
+  pointer-events: none;
+}
+.stl-details dl {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 3px 8px;
+  margin: 6px 0 0;
+}
+.stl-details dt {
+  color: var(--text-muted);
+}
+.stl-details dd {
+  margin: 0;
+}
+.stl-chip {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  vertical-align: -2px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+/* camera button of the top bar */
+.capture-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 6px 8px 4px;
+  border-top: 1px solid var(--border);
+}
+.capture-actions .lm-btn {
+  flex: 1;
+  height: 26px;
+}
+.capture-note {
+  padding: 2px 8px 4px;
+}
+
+/* Settings > Database: reset of one ticker (stored tickers found, then its series) */
+.tr-search {
+  width: 220px;
+  padding: 3px 8px;
+}
+.tr-results {
+  margin-top: 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.tr-results > button {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto 60px;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tr-results > button:hover {
+  background: var(--bg-hover);
+}
+.tr-results > button > span {
+  overflow: hidden;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tr-results > .wl-hint {
+  padding: 4px 8px;
+}
+.modal-wide .st-confirm > * + * {
+  margin-top: 6px;
+}
+
+/* Right-click > settings (SettingsMenuHost): over the launch banners and the floating windows it can open on */
+.settings-menu {
+  z-index: 400;
+}

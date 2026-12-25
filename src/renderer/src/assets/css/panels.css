@@ -1,0 +1,1285 @@
+/* Side panels: what they share, and the panels without a file of their own */
+
+/* Top bar, window tabs, hot tickers, screener, on-chain cards, strategy tester, ticker details (v3.6 to v3.9) */
+/* ---------- v3.6: top bar, grid highlight ---------- */
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.topbar-right .status {
+  margin: 0 4px 0 0;
+}
+.topbar-right .ct-pop,
+.topbar-right .calc-pop {
+  left: auto;
+  right: 0;
+}
+.ind-top-btn {
+  line-height: 1;
+}
+.ind-top-btn .ind-fx {
+  display: inline-block;
+  line-height: 1;
+}
+.ind-top-btn.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.ind-top-btn.warn {
+  border-color: var(--down);
+}
+.ind-btn-group {
+  display: flex;
+  align-items: center;
+  height: 28px;
+}
+.ind-btn-group .lm-caret {
+  height: 28px;
+  box-sizing: border-box;
+  border-color: var(--border);
+}
+.chart-cell.multi.active {
+  box-shadow: none;
+}
+.chart-cell.multi.active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  z-index: 30;
+}
+.wl-rate-label {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.info-pop {
+  position: fixed;
+  z-index: 300;
+  width: 300px;
+  max-width: 70vw;
+  padding: 8px 10px;
+  background: var(--bg-panel);
+  color: var(--text-soft);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--accent);
+  border-radius: 4px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: normal;
+  text-align: left;
+}
+.info-pop p {
+  margin: 0 0 6px;
+}
+.info-pop p:last-child {
+  margin: 0;
+}
+.stamp-picker {
+  width: 440px;
+}
+.stamp-tabs {
+  flex-wrap: nowrap;
+}
+.stamp-picker .draw-glyphs {
+  grid-template-columns: repeat(11, 1fr);
+}
+.stamp-body {
+  max-height: 320px;
+}
+.draw-flyout {
+  min-width: 250px;
+}
+
+/* ---------- v3.7: indicator parameters (group = section, inline = one row) ---------- */
+.ind-section + .ind-section {
+  margin-top: 4px;
+}
+.ind-group {
+  margin: 14px 0 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.ind-section:first-child .ind-group {
+  margin-top: 2px;
+  padding-top: 0;
+  border-top: none;
+}
+.ind-input {
+  /* everything flush left, and a checkbox sits before its own title (TradingView does the same) */
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 7px 0;
+  min-height: 24px;
+}
+.ind-input > .ind-cell {
+  gap: 8px;
+}
+.ind-input.ind-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px 14px;
+}
+.ind-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ind-cell-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-soft);
+}
+.ind-row .ind-cell-title {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.ind-input input[type='text'] {
+  width: 64px;
+}
+.ind-row select,
+.ind-input select {
+  max-width: 150px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 4px;
+  font: inherit;
+}
+.ind-cell .info-btn,
+.ind-input .info-btn {
+  flex: none;
+}
+
+/* ---------- v3.7: hot tickers, screener, on-chain, symbol calculator ---------- */
+.hot-panel,
+.screener,
+.onchain {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.oc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 6px;
+}
+.oc-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  background: var(--bg-hover);
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+button.oc-tile {
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.oc-label {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.spark {
+  display: block;
+  color: var(--text-muted);
+}
+
+/* ---------- v3.8: window tabs ---------- */
+/* The tab bar is also the title bar of the window: logo and name, the tabs, then the profile and the settings.
+   In the window (.titlebar) it drags the window, and keeps room for the buttons of the system. */
+.tabbar {
+  --titlebar-h: 34px; /* = TITLEBAR_H in main/index.ts */
+  position: relative;
+  z-index: 47; /* its menus (profile) open over the bar below (.topbar: 46) */
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: var(--titlebar-h);
+  padding: 0 6px 0 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.tabbar.titlebar {
+  -webkit-app-region: drag;
+  /* the buttons of Windows / Linux cover the right end of the bar, the traffic lights of macOS its left end (env() is
+     set by the title bar overlay: titlebar-area-x is 0 on Windows and Linux) */
+  padding-left: calc(env(titlebar-area-x, 0px) + 10px);
+  padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 4px);
+}
+.tabbar.titlebar .wtab,
+.tabbar.titlebar button,
+.tabbar.titlebar input,
+.tabbar.titlebar .server-wrap {
+  -webkit-app-region: no-drag;
+}
+.tabbar .brand {
+  flex: none;
+  margin-right: 10px;
+  font-size: 13px;
+}
+.wtab-list {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none; /* the wheel scrolls it; a scrollbar would eat the height of the bar */
+}
+.tabbar-fill {
+  flex: 1;
+  min-width: 24px; /* always some room to grab the window */
+}
+.tabbar-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.wtab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  max-width: 190px;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+.wtab:hover {
+  background: var(--bg-hover);
+}
+.wtab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.wtab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wtab-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.wtab-x {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+.wtab-x:hover {
+  color: var(--text);
+}
+.wtab-add {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 8px;
+  cursor: pointer;
+}
+.wtab-add:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+.wtab-add:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.oc-tile b.up {
+  color: var(--up);
+}
+.oc-tile b.down {
+  color: var(--down);
+}
+.strat-settings .al-field {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+.strat-settings .al-field > span {
+  width: auto;
+  flex: none;
+}
+.pill.danger {
+  color: var(--down);
+  border-color: var(--down);
+}
+
+/* ---------- v3.9: labels beside the top-bar icons ---------- */
+.ct-label {
+  font-size: 12px;
+}
+.topbar.compact .ct-label {
+  display: none;
+}
+.ct-btn {
+  gap: 5px;
+}
+.axis-zone {
+  /* corner of the two axes, under the last Auto / Log of the chart */
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  z-index: 4;
+  box-sizing: border-box;
+}
+.axis-zone-btn {
+  width: 100%;
+  padding: 0 2px;
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 10px;
+  line-height: 14px;
+  cursor: pointer;
+}
+.axis-zone-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.zone-pop {
+  right: 0;
+  left: auto;
+  bottom: 18px;
+  top: auto;
+  max-height: 320px;
+  overflow-y: auto;
+  min-width: 190px;
+}
+.td-head .wl-symbol {
+  flex: none;
+  max-width: 60%;
+  font-size: 18px;
+  line-height: 24px;
+}
+.chart-cell.dropping::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  border: 2px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  pointer-events: none;
+}
+.ind-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wl-split > .td {
+  /* not sticky in the split layout, but still the box its resize handle (absolute) is placed in */
+  position: relative;
+}
+
+/* Checkboxes sharing a row (Auto Fib levels) line up in columns */
+.ind-input.ind-row > .ind-cell.bool {
+  min-width: 58px;
+}
+.spark-wrap {
+  position: relative;
+}
+.spark-axis {
+  position: relative;
+  height: 12px;
+  font-size: 9px;
+  color: var(--text-muted);
+}
+.spark-axis span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+.bar-countdown {
+  position: absolute;
+  z-index: 4;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.cur-picker {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  z-index: 4;
+}
+.cur-pop {
+  left: auto;
+  right: 0;
+  top: 100%;
+  max-height: 340px;
+  overflow-y: auto;
+  min-width: 230px;
+}
+.cur-pop .wl-input {
+  width: 100%;
+  margin-bottom: 4px;
+}
+.cur-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.cur-row.on .cur-pick {
+  color: var(--accent);
+}
+.cur-star {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0 2px;
+}
+.cur-star:hover {
+  color: var(--accent);
+}
+.cur-pick {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--text);
+  padding: 3px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cur-pick:hover {
+  background: var(--bg-hover);
+}
+.cur-pick span {
+  color: var(--text-muted);
+}
+.axis-btn.busy {
+  opacity: 0.6;
+}
+.sidebar-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}
+.wl-menu-sub {
+  padding-left: 20px;
+}
+.wl-resize {
+  position: absolute;
+  top: 0;
+  right: -8px;
+  width: 8px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 2;
+}
+.wl-resize::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 15%;
+  height: 70%;
+  width: 1px;
+  background: var(--text-muted);
+  opacity: 0.55;
+}
+.wl-resize:hover::after {
+  background: var(--accent);
+  width: 2px;
+}
+
+/* Enlarged chart: the others stay mounted, hidden, so nothing reloads when it is put back */
+.chart-grid.has-max > .chart-cell:not(.maximized) {
+  display: none;
+}
+.chart-grid.has-max > .chart-cell.maximized {
+  grid-column: 1 / -1;
+  grid-row: 1 / -2; /* the last row is the status bar */
+}
+.cell-tools {
+  position: absolute;
+  right: 84px;
+  top: 4px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.cell-tools .cell-badge {
+  position: static;
+}
+
+/* little chart of a grid: its legend already names it, the buttons come with the mouse */
+.chart-cell:has(.legend-small) .cell-badge {
+  display: none;
+}
+@media (hover: hover) {
+  .chart-cell:has(.legend-small):not(:hover, :focus-within) .cell-tools {
+    opacity: 0;
+  }
+}
+.cell-max {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  background: var(--bg);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0 6px;
+  cursor: pointer;
+  opacity: 0.85;
+}
+.cell-max:hover,
+.cell-max.on {
+  color: var(--accent);
+  opacity: 1;
+}
+.pane-arrows button.on {
+  color: var(--accent);
+}
+.legend-ind-name {
+  pointer-events: auto;
+  cursor: default;
+}
+.shortcut-table td {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+.perf-table {
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+.perf-table th,
+.perf-table td {
+  padding: 3px 10px;
+  font-size: 12px;
+  text-align: left;
+  color: var(--text-muted);
+}
+.perf-table th.on,
+.perf-table td.on {
+  color: var(--text);
+  font-weight: 600;
+}
+.shortcut-table kbd {
+  font: inherit;
+  font-size: 11px;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg-panel);
+}
+.cmp-add {
+  position: relative;
+  display: flex;
+}
+
+/* no line box around the button: same height as ⇥ next to it */
+.cmp-pop {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 4px;
+  z-index: 50;
+  padding: 6px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  width: 300px;
+}
+.search-cmp {
+  margin-left: auto;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 14px;
+  padding: 0 5px;
+}
+.search-cmp:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Server button (top bar) */
+.server-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.server-pop p {
+  margin: 6px 0 0;
+}
+.server-pop-title {
+  font-weight: 600;
+  color: var(--text);
+}
+.server-pop-note {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.opt-expiry-row .al-field > span {
+  width: auto; /* the list next to its label */
+}
+.confirm-backdrop {
+  z-index: 300;
+}
+.confirm-box {
+  width: 360px;
+  padding: 18px 18px 14px;
+}
+.confirm-text {
+  font-size: 13px;
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+.confirm-text p {
+  margin: 0 0 10px;
+  white-space: pre-line;
+}
+.confirm-text p:last-child {
+  margin-bottom: 0;
+}
+.confirm-cmd {
+  margin: 0 0 10px;
+  padding: 6px 8px;
+  background: var(--bg-hover);
+  border-radius: 4px;
+  font:
+    12px/1.4 Consolas,
+    monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.confirm-actions .pill {
+  padding: 4px 14px;
+}
+.oc-tilecard {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.oc-tile-open {
+  margin-left: auto;
+  padding: 0 6px;
+  font-size: 10px;
+}
+.lm-tabs {
+  z-index: 6;
+}
+
+/* Command palette (Ctrl+K) */
+.cp-backdrop {
+  z-index: 250;
+  align-items: flex-start;
+  padding-top: 12vh;
+  background: rgba(0, 0, 0, 0.35);
+}
+.cp {
+  width: 560px;
+  max-width: calc(100% - 32px);
+  background: var(--bg-panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+.cp-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 14px;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  border-bottom: 1px solid var(--border);
+  outline: none;
+}
+.cp-list {
+  max-height: 50vh;
+  overflow: auto;
+  padding: 4px 0;
+}
+.cp-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 14px;
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.cp-item.on {
+  background: var(--bg-hover);
+}
+.cp-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-item kbd {
+  font: inherit;
+  font-size: 10px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text-muted);
+}
+.cp-group {
+  font-size: 11px;
+  color: var(--text-muted);
+  min-width: 70px;
+  text-align: right;
+}
+.cp-empty {
+  padding: 10px 14px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Local server popover */
+.server-pop {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 6px;
+  z-index: 60;
+  padding: 10px 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+  color: var(--text-soft);
+  width: 380px;
+  max-height: 75vh;
+  overflow: auto;
+}
+.srv-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.srv-head .pill {
+  margin-left: auto;
+}
+.srv-status {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.srv-block {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.srv-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: var(--text);
+  font-size: 12px;
+}
+.srv-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.srv-row code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+.srv-name {
+  font-size: 11px;
+  color: var(--text-muted);
+  width: 72px;
+  flex: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.srv-token {
+  font-family: monospace;
+}
+.srv-sample {
+  font-family: monospace;
+}
+.srv-tunnel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  margin-top: 4px;
+}
+.srv-tunnel b {
+  color: var(--text);
+  font-size: 12px;
+}
+.srv-warn {
+  margin: 4px 0 6px;
+  padding: 5px 8px;
+  border-left: 3px solid var(--warning);
+  background: rgba(240, 160, 32, 0.12);
+  border-radius: 3px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--warning);
+}
+.pane-cover {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Tags beside the last price: session (Pre / Post / Overnight) and the bar countdown */
+.price-tags {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  gap: 3px;
+  pointer-events: none;
+}
+.price-tags .bar-countdown {
+  position: static;
+}
+.session-tag {
+  padding: 0 5px;
+  border-radius: 3px;
+  font-size: 10px;
+  line-height: 18px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--warning);
+  pointer-events: auto;
+}
+.session-tag.overnight {
+  background: #8e44ad;
+}
+@keyframes oc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spark-yaxis {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 9px;
+  line-height: 10px;
+  color: var(--text-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  width: 32px;
+}
+.spark-wrap.spark-y {
+  padding-right: 34px;
+}
+
+/* Bitcoin tab */
+.oc-section {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 2px;
+}
+.oc-tile .oc-label {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Price axis: currency strip at the top, Ext above A / L */
+.axis-top {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 22px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  box-sizing: border-box;
+}
+.axis-top .cur-picker {
+  position: relative;
+  top: auto;
+  right: auto;
+  flex: 1;
+  display: flex;
+}
+.axis-top .cur-picker > .axis-btn {
+  flex: 1;
+  padding: 0;
+  font-size: 10px;
+  line-height: 16px;
+}
+.axis-controls .axis-btn {
+  font-size: 11px;
+  font-weight: 600;
+}
+.axis-ext {
+  height: 20px;
+}
+.axis-ext .axis-btn {
+  line-height: 14px;
+  font-size: 10px;
+}
+.axis-menu-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 3px 0;
+}
+.lm-tab-group {
+  display: inline-flex;
+  gap: 2px;
+}
+.lm-tabs button {
+  white-space: nowrap;
+}
+.lm-tab-group + .lm-tab-group {
+  border-left: 1px solid var(--border);
+  margin-left: 4px;
+  padding-left: 4px;
+}
+.hot .etf-in,
+.hot .etf-out {
+  opacity: 1;
+}
+.src-health {
+  margin: 2px 0 4px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.35;
+  background: color-mix(in srgb, var(--down) 14%, transparent);
+  color: var(--text);
+}
+.legend-collapse-row {
+  padding: 0;
+}
+.legend-collapse {
+  font-size: 10px;
+  line-height: 12px;
+  padding: 0 6px;
+  opacity: 0.7;
+}
+.legend-collapse:hover {
+  opacity: 1;
+}
+.side-pane-title {
+  flex: none;
+}
+.side-pane-slot {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-left: 10px;
+}
+.side-pane-slot:empty {
+  display: none;
+}
+.side-pane-header .icon-btn {
+  margin-left: auto;
+}
+.pane-tabs {
+  display: inline-flex;
+  gap: 2px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px;
+  font-weight: 500;
+}
+.pane-tab {
+  background: transparent;
+  border: none;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 11px;
+  line-height: 16px;
+  padding: 1px 9px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.pane-tab:hover {
+  color: var(--text);
+}
+.pane-tab.on {
+  background: var(--accent);
+  color: #fff;
+}
+.profile-pop {
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.profile-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.profile-line > .profile-item {
+  flex: 1;
+  min-width: 0;
+}
+.profile-item {
+  background: none;
+  border: none;
+  color: var(--text-soft);
+  text-align: left;
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  font: inherit;
+}
+.profile-item:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.profile-item.active {
+  color: var(--accent);
+}
+.notes-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  overflow: auto;
+  height: 100%;
+  box-sizing: border-box;
+}
+.notes-edit {
+  min-height: 110px;
+  resize: vertical;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font: inherit;
+}
+.notes-edit:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.notes-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.note-item {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: var(--bg);
+}
+.note-item.editing {
+  border-color: var(--accent);
+}
+.note-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.note-btns {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+}
+.note-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin-top: 4px;
+  color: var(--text);
+}
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}
+.pill.up-btn {
+  color: var(--up);
+  border-color: var(--up);
+}
+.pill.down-btn {
+  color: var(--down);
+  border-color: var(--down);
+}
+
+/* Strategy tester settings: a field never wider than its grid cell (the inputs have padding and a border: border-box),
+   and a long label wraps instead of running under the next field */
+.strat-settings > .al-field {
+  min-width: 0;
+}
+.strat-settings .al-field > span,
+.strat-settings .st-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.chart-order-menu {
+  position: fixed;
+  width: 230px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  z-index: 500;
+}
+
+/* Launch banners, one above the other: the symbol index offer, the local database */
+.launch-banners {
+  position: absolute;
+  right: 52px;
+  bottom: 34px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.prebuild {
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  font-size: 12px;
+}
+.prebuild-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.prebuild-bar > div {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+.prebuild-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.prebuild-steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.prebuild-steps li.now {
+  color: var(--text);
+}
+.prebuild-steps li.done .prebuild-step-mark {
+  color: var(--up);
+}
+.prebuild-step-mark {
+  width: 10px;
+  text-align: center;
+}
+.prebuild-step-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.prebuild-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}

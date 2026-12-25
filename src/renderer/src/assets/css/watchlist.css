@@ -1,0 +1,861 @@
+/* Watchlists (personal and Auto), screener, Hot tickers and their tables */
+
+.wl-table {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.wl-row {
+  display: grid;
+  position: relative;
+  grid-template-columns: 12px 14px minmax(64px, 1.5fr) 1fr 0.9fr 1fr 0.9fr 18px;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.wl-row:hover {
+  background: var(--bg-hover);
+}
+.wl-row.current {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.wl-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+  cursor: default;
+}
+.wl-head:hover {
+  background: var(--bg-panel);
+}
+.wl-sort {
+  cursor: pointer;
+  user-select: none;
+}
+.wl-sort:hover {
+  color: var(--text);
+}
+.wl-symbol {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--text);
+}
+.wl-num {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--text-soft);
+}
+.wl-up {
+  color: var(--up);
+}
+.wl-down {
+  color: var(--down);
+}
+.wl-remove {
+  visibility: hidden;
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.wl-row:hover .wl-remove,
+.wl-section:hover .wl-remove {
+  visibility: visible;
+}
+.wl-remove:hover {
+  color: var(--down);
+}
+.wl-search {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Dropdown under the watchlist search field: source filters, then the results */
+.wl-drop {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  margin-top: 4px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.wl-tabbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  position: relative;
+}
+.wl-tabs {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  gap: 2px;
+  scrollbar-width: none;
+}
+.wl-tabs::-webkit-scrollbar {
+  display: none;
+}
+.wl-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 4px 4px 0 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  color: var(--text-soft);
+  font-size: 12px;
+  user-select: none;
+}
+.wl-tab:hover {
+  background: var(--bg-hover);
+}
+.wl-tab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.wl-tab.dragging {
+  opacity: 0.4;
+}
+.wl-tab.drop-before::before,
+.wl-tab.drop-after::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 2px;
+  background: var(--accent);
+}
+.wl-tab.drop-before::before {
+  left: -2px;
+}
+.wl-tab.drop-after::after {
+  right: -2px;
+}
+.wl-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+.wl-tab-mark {
+  font-size: 10px;
+}
+.wl-tab-count {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.wl-swatches,
+.wl-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px 6px;
+}
+.wl-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1;
+  background: none;
+}
+.wl-swatch.on {
+  border-color: var(--text);
+}
+.wl-markpick {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: none;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0;
+}
+.wl-markpick:hover {
+  background: var(--bg-hover);
+}
+.wl-markpick.on {
+  border-color: var(--text);
+}
+.wl-markpick.none {
+  color: var(--text-muted);
+}
+.wl-grip {
+  color: var(--text-muted);
+  cursor: grab;
+  font-size: 10px;
+  letter-spacing: -2px;
+  visibility: hidden;
+  text-align: center;
+}
+.wl-row:hover .wl-grip,
+.wl-section:hover .wl-grip {
+  visibility: visible;
+}
+.wl-markbtn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text-muted);
+  opacity: 0;
+}
+.wl-markbtn.set {
+  opacity: 1;
+}
+.wl-row:hover .wl-markbtn {
+  opacity: 1;
+}
+.wl-row.dragging,
+.wl-section.dragging {
+  opacity: 0.4;
+}
+.wl-row.drop-before::before,
+.wl-row.drop-after::after,
+.wl-section.drop-before::before,
+.wl-section.drop-after::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent);
+}
+.wl-row.drop-before::before,
+.wl-section.drop-before::before {
+  top: -1px;
+}
+.wl-row.drop-after::after,
+.wl-section.drop-after::after {
+  bottom: -1px;
+}
+.wl-section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  margin-top: 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+}
+.wl-section-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+.wl-chevron {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0 2px;
+}
+.wl-tabs-temp {
+  flex: none;
+  border-top: 1px dashed var(--border);
+  padding-top: 2px;
+}
+.wl-tab.temp {
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.wl-tab.temp .wl-tab-mark {
+  font-size: 12px;
+}
+.wl-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-soft);
+}
+.wl-colwrap {
+  position: relative;
+  margin-left: auto;
+}
+.wl-col-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.wl-live {
+  font-size: 12px;
+  color: var(--text-soft);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.hot-classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.hot-lists {
+  display: flex;
+}
+.hot-lists .seg-btn {
+  font-size: 11px;
+  padding: 4px 6px;
+}
+.qt-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.qt-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  padding: 4px 6px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.qt-table th.num,
+.qt-table td.num {
+  text-align: right;
+}
+.qt-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.qt-table tbody tr {
+  cursor: pointer;
+}
+.qt-table tbody tr:hover {
+  background: var(--bg-hover);
+}
+.qt-table td.up {
+  color: var(--up);
+}
+.qt-table td.down {
+  color: var(--down);
+}
+.qt-sym {
+  display: flex;
+  flex-direction: column;
+  max-width: 150px;
+}
+.qt-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.scr-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.scr-filter {
+  display: flex;
+  flex-wrap: wrap; /* an indicator signal has more controls than the width */
+  align-items: center;
+  gap: 4px;
+}
+.scr-filter .scr-script {
+  max-width: 180px;
+}
+.scr-filter .wl-input {
+  flex: none; /* keeps its width on a full line, which wraps: shrunk, the box hides its number */
+  width: 90px;
+}
+.scr-filter .scr-tf {
+  /* timeframe of one filter: quiet until it differs from the scan's */
+  padding: 0 2px;
+  border-color: transparent;
+  background: none;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.scr-filter .scr-tf:hover {
+  border-color: var(--border);
+}
+.scr-filter .scr-tf.on {
+  color: var(--accent);
+}
+.scr-filter .scr-tf option {
+  background: var(--bg);
+  color: var(--text);
+}
+.scr-filter .scr-label-text {
+  width: 110px; /* words of a label: wider than a number */
+}
+
+/* Screener: a scan stopped at its depth, and the button that goes on with the next symbols */
+.scr-more {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Screener: settings of the indicator of a filter, on their own line under it */
+.scr-gear.on {
+  color: var(--accent);
+}
+.scr-script-settings {
+  flex-basis: 100%;
+  margin: 2px 0 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.scr-settings-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+/* Screener: Stop takes the place of Scan while a scan runs */
+.pill.scr-stop {
+  border-color: var(--down);
+  color: var(--down);
+}
+
+/* Personal watchlist: the panel body does not scroll, the list does (both ways) above the details strip */
+.side-pane-body:has(> .wl-split) {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.wl-split {
+  flex: 1;
+  min-height: 0;
+}
+
+/* the row of lists, above the part that scrolls */
+.wl-top {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wl-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* the scrollbar sits against the edge of the panel */
+  margin-right: -10px;
+  padding-right: 10px;
+}
+.side-pane-body .wl-scroll .wl-head {
+  top: 0;
+}
+
+/* the watchlist fills the pane, so the details bar sits at its bottom even with a short list */
+.wl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 100%;
+}
+
+/* Watchlist headers: draggable, resizable */
+.wl-th {
+  position: relative;
+  user-select: none;
+  cursor: grab;
+}
+.wl-th {
+  -webkit-touch-callout: none; /* the long press picks the column up instead of opening the system menu */
+}
+.wl-th-symbol {
+  position: relative; /* holds its resize bar; this column is not dragged */
+}
+.wl-th.col-lifted {
+  background: var(--bg-hover);
+  color: var(--accent);
+}
+.wl-th.col-drop {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* Screener tabs: NEW on the left, saved screens after it */
+.scr-tabbar {
+  border-bottom: 1px solid var(--border);
+}
+.wl-tab.scr-new {
+  font-weight: 600;
+  flex: none;
+}
+.wl-tab.scr-tab {
+  max-width: 150px;
+}
+.wl-tab.scr-tab .wl-tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scr-dirty {
+  color: var(--accent);
+  font-size: 8px;
+}
+.scr-tab-x {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 13px;
+  line-height: 1;
+}
+.scr-tab-x:hover {
+  color: var(--text);
+}
+.scr-list-menu {
+  min-width: 240px;
+  max-width: 300px;
+}
+.scr-list-btn {
+  white-space: nowrap;
+}
+.scr-list-tools {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.scr-list-tools .wl-input {
+  flex: 1;
+  min-width: 0;
+}
+.scr-list-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+.scr-list-item small {
+  color: var(--text-muted);
+  font-size: 10px;
+}
+.scr-list-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scr-ready {
+  display: flex;
+  align-items: center;
+}
+.scr-ready .scr-list-item {
+  flex: 1;
+  min-width: 0;
+}
+.scr-ready .icon-btn {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.scr-list-scroll {
+  max-height: 360px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.scr-list-scroll .wl-menu-item {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wl-sess {
+  margin-left: 3px;
+  font-size: 8px;
+  vertical-align: middle;
+  cursor: default;
+}
+.wl-sess.ext {
+  color: var(--warning);
+}
+.wl-sess.overnight {
+  color: #8e44ad;
+}
+.wl-sess.holiday {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 700;
+  vertical-align: baseline;
+}
+.wl-sess.early {
+  font-size: 10px;
+  color: var(--warning);
+  font-weight: 700;
+  vertical-align: baseline;
+}
+
+/* Watchlist: session dots centred on the ticker; grip closer to the mark button, less left padding */
+.wl-sess.ext,
+.wl-sess.overnight {
+  display: inline-flex;
+  align-items: center;
+  height: 1em;
+  vertical-align: -0.1em;
+  margin-left: 4px;
+}
+.wl-sess.ext i,
+.wl-sess.overnight i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Watchlist: tighter start of a row (grip, marker, ticker closer to each other) */
+/* grip, marker and ticker: the two gaps before the ticker halved (6 px -> 3 px); the cell padding stays normal */
+.wl-row > :first-child,
+.wl-row > :nth-child(2) {
+  margin-right: -3px;
+}
+
+/* Auto watchlists */
+.awl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.awl-about {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.awl-section {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+}
+.awl-row {
+  display: grid;
+  grid-template-columns: minmax(76px, 0.9fr) minmax(0, 1.6fr) 1fr 0.8fr 16px;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.awl-row:hover {
+  background: var(--bg-hover);
+}
+.awl-row.current {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.awl-sym {
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.awl-name {
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.awl-add {
+  visibility: hidden;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+}
+.awl-row:hover .awl-add {
+  visibility: visible;
+}
+.awl-add:hover {
+  color: var(--accent);
+}
+.awl-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  /* stays in view while the list scrolls under it, up to the title of the panel */
+  position: sticky;
+  top: calc(-1 * var(--pane-pad));
+  z-index: 6;
+  margin: calc(-1 * var(--pane-pad)) -10px 0;
+  padding: var(--pane-pad) 10px 4px;
+  background: var(--bg-panel);
+}
+
+/* a section opened from another panel lands under those tabs, not behind them */
+.awl [data-section] {
+  scroll-margin-top: 64px;
+}
+.awl-tabs .pane-tab {
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.awl-tabs .pane-tab.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.awl-bar {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.awl-cat-wrap {
+  position: relative;
+  margin-left: auto;
+}
+.awl-cat-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+  min-width: 220px;
+  max-height: 320px;
+  overflow: auto;
+}
+.awl-venues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.awl-failed {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 10px;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+
+/* watchlist table: tighter on the left, more room between the columns so the resize line is clear of the text */
+.wl-table .wl-row {
+  gap: 8px;
+  padding-left: 3px;
+}
+
+/* a section line is as wide as the table: its count and its menu stay at the right edge of what is visible */
+.wl-section-end {
+  position: sticky;
+  right: 0; /* the padding of .wl-scroll is counted by the browser */
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+  background: var(--bg-panel);
+}
+.wl-table .wl-row > .wl-remove {
+  justify-self: end;
+}
+
+/* watchlist header: the column bars run the whole height of the title row and meet the line under the titles */
+.wl-table .wl-head {
+  align-items: stretch;
+  padding-top: 0;
+  padding-bottom: 0;
+  min-height: 24px;
+}
+.wl-table .wl-head > span {
+  display: flex;
+  align-items: center;
+}
+.wl-table .wl-head > .wl-num {
+  justify-content: flex-end;
+}
+.wl-table .wl-head .wl-resize::after {
+  top: 0;
+  height: 100%;
+}
+
+/* gap between the drag grip and the marker / symbol choice: reduced (the gap after the marker is unchanged) */
+.wl-table .wl-row > :first-child {
+  margin-right: -7px;
+}
+.wl-delay-d {
+  margin-left: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--warning);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0 2px;
+  line-height: 11px;
+  vertical-align: 1px;
+  cursor: help;
+}
+.wl-delay {
+  font-size: 10px;
+  color: var(--text-muted);
+  cursor: help;
+  flex: none;
+  white-space: nowrap;
+}

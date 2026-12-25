@@ -1,0 +1,62 @@
+{
+  "name": "mycharts-public",
+  "version": "3.175.0",
+  "description": "Personal, local-first charting app for Windows, macOS and Linux: free data sources, Pine Script indicators, no account",
+  "main": "./out/main/index.js",
+  "author": "MyCharts contributors",
+  "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/Krypton25/mycharts",
+  "desktopName": "mycharts.desktop",
+  "scripts": {
+    "format": "prettier --write .",
+    "lint": "eslint --cache .",
+    "smoke": "node tools/smoke/app-smoke.mjs",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
+    "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
+    "typecheck": "npm run typecheck:node && npm run typecheck:web && node tools/check-i18n.mjs && node --no-warnings tools/check-indicators.mjs",
+    "start": "electron-vite preview",
+    "dev": "electron-vite dev",
+    "dev:new-user": "node tools/first-run.mjs",
+    "build": "npm run typecheck && electron-vite build",
+    "postinstall": "install-electron && electron-builder install-app-deps",
+    "build:unpack": "npm run build && electron-builder --dir",
+    "build:win": "npm run build && electron-builder --win",
+    "build:mac": "npm run build && electron-builder --mac",
+    "build:linux": "npm run build && electron-builder --linux",
+    "build:linux:onwin": "npm run build && electron-builder --linux tar.gz",
+    "build:local": "npm run build && electron-builder --win && electron-builder --linux tar.gz"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2"
+  },
+  "devDependencies": {
+    "@electron-toolkit/eslint-config-prettier": "^3.0.1",
+    "@electron-toolkit/eslint-config-ts": "^4.0.0",
+    "@electron-toolkit/tsconfig": "^2.0.0",
+    "@types/node": "^24.19.2",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "electron": "^44.7.2",
+    "electron-builder": "^26.15.3",
+    "electron-vite": "^6.0.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.7",
+    "lightweight-charts": "5.3.0",
+    "monaco-editor": "^0.58.0",
+    "pinets": "^0.13.1",
+    "prettier": "^3.9.10",
+    "qrcode": "1.5.4",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.4"
+  },
+  "allowScripts": {
+    "pinets@0.13.1": true,
+    "monaco-editor@0.58.0": true
+  }
+}
