@@ -5,6 +5,7 @@ import { execFile, spawn, type ChildProcess } from 'child_process'
 import { existsSync } from 'fs'
 import { readdir, readFile } from 'fs/promises'
 import { request as httpRequest } from 'http'
+import { isIP } from 'net'
 import { networkInterfaces } from 'os'
 import { extname, join, resolve } from 'path'
 import { promisify } from 'util'
@@ -37,9 +38,11 @@ import {
   type ServerBind,
   type ServerSettingsView,
   type ServerStatus,
+  type TailscaleHttps,
   type TunnelState
 } from '../../shared/server'
 import { asRecord, errorText } from '../../shared/values'
+import { forgetDevices } from '../push/push'
 
 // Local server: the same data the window reads, as JSON over HTTP, for the other devices of the same person.
 //
@@ -216,6 +219,61 @@ export async function installTailscale(): Promise<{ ok: boolean; message: string
   }
 }
 
+// Private https address: `tailscale serve` gives the page a certificate and passes it to this server, for the devices of
+// the tailnet only. Set up on request (Server popover), never over something else already served there.
+const HTTPS_PORT = 443
+const servedHere = (port: number): string => `http://127.0.0.1:${port}`
+
+async function httpsState(ts: string, hasCertificates: boolean): Promise<TailscaleHttps> {
+  const r = await run(ts, ['serve', 'status', '--json'])
+  let served: string[] = []
+  try {
+    const { TCP, Web } = asRecord(JSON.parse(r.out) as unknown)
+    const site = Object.entries(asRecord(Web)).find(([at]) => at.endsWith(`:${HTTPS_PORT}`))
+    served = site
+      ? Object.entries(asRecord(asRecord(site[1]).Handlers)).map(
+          ([path, to]) => `${path} ${String(asRecord(to).Proxy)}`
+        )
+      : asRecord(TCP)[HTTPS_PORT]
+        ? ['?']
+        : []
+  } catch {
+    // nothing served, or a version that says it otherwise
+  }
+  if (served.length === 1 && served[0] === `/ ${servedHere(load().port)}`)
+    return hasCertificates ? 'on' : 'needsAccount'
+  if (served.length > 0) return 'taken'
+  return hasCertificates ? 'off' : 'needsAccount'
+}
+
+export const tailscaleHttpsUrl = (): string | undefined =>
+  tailscale.running && tailscale.https === 'on' && tailscale.url
+    ? `https://${tailscale.url}`
+    : undefined
+
+export const tailscaleHttpsCmd = (): string => `tailscale serve --bg ${servedHere(load().port)}`
+
+export async function setTailscaleHttps(on: boolean): Promise<{ ok: boolean; message: string }> {
+  await detectTunnels()
+  const { path, https } = tailscale
+  if (!path || https !== (on ? 'off' : 'on'))
+    return { ok: https === (on ? 'on' : 'off'), message: '' }
+  // --bg: kept by Tailscale itself, restarts included
+  const args = on
+    ? ['serve', '--bg', servedHere(load().port)]
+    : ['serve', `--https=${HTTPS_PORT}`, 'off']
+  const r = await run(path, args, 20_000)
+  await detectTunnels()
+  const ok = tailscale.https === (on ? 'on' : 'off')
+  return { ok, message: ok ? '' : r.out.trim().slice(0, 300) || 'Tailscale did not answer' }
+}
+
+// The port of the server changed: the address goes to the new one
+async function moveHttps(): Promise<void> {
+  if (tailscale.path) await run(tailscale.path, ['serve', '--bg', servedHere(load().port)], 20_000)
+  await detectTunnels()
+}
+
 export async function detectTunnels(): Promise<void> {
   const ts = await locate('tailscale', ['version'])
   if (!ts) tailscale = { installed: false }
@@ -225,6 +283,7 @@ export async function detectTunnels(): Promise<void> {
       const j = JSON.parse(st.out) as {
         BackendState?: string
         Self?: { DNSName?: string; TailscaleIPs?: string[] }
+        CertDomains?: string[] | null
       }
       const ip = j.Self?.TailscaleIPs?.find((a) => a.includes('.'))
       tailscale = {
@@ -232,6 +291,7 @@ export async function detectTunnels(): Promise<void> {
         path: ts,
         running: j.BackendState === 'Running',
         ip,
+        https: await httpsState(ts, (j.CertDomains ?? []).length > 0),
         url: j.Self?.DNSName ? j.Self.DNSName.replace(/\.$/, '') : undefined
       }
     } catch {
@@ -342,6 +402,7 @@ const MIME: Record<string, string> = {
   '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
@@ -651,12 +712,15 @@ function takeLater(id: string, client: string): RpcAnswer {
   return kept.answer
 }
 
-// Address of the client: behind cloudflared every request comes from 127.0.0.1, the real one is in a header
+// Address of the client: behind cloudflared or tailscale serve every request comes from 127.0.0.1, the real one is in a header
 function clientOf(req: IncomingMessage): string {
   const ip = req.socket.remoteAddress ?? '?'
   const loop = ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1'
+  if (!loop) return ip
   const cf = req.headers['cf-connecting-ip']
-  return loop && typeof cf === 'string' ? cf : ip
+  if (typeof cf === 'string') return cf
+  const forwarded = String(req.headers['x-forwarded-for'] ?? '')
+  return isIP(forwarded) ? forwarded : ip
 }
 
 function allowed(client: string): boolean {
@@ -909,8 +973,8 @@ function stop(): void {
 // ---------- What the window sees and changes ----------
 function addresses(s: Stored): ServerAddress[] {
   const out: ServerAddress[] = []
-  if (s.bind === 'local') return [{ label: 'This computer', url: `http://127.0.0.1:${s.port}` }]
-  for (const [name, list] of Object.entries(networkInterfaces())) {
+  if (s.bind === 'local') out.push({ label: 'This computer', url: `http://127.0.0.1:${s.port}` })
+  for (const [name, list] of s.bind === 'lan' ? Object.entries(networkInterfaces()) : []) {
     for (const a of list ?? []) {
       if (a.family !== 'IPv4' || a.internal) continue
       const ts =
@@ -919,7 +983,9 @@ function addresses(s: Stored): ServerAddress[] {
       out.push({ label: ts ? 'Tailscale' : name, url: `http://${a.address}:${s.port}` })
     }
   }
-  if (tailscale.url && tailscale.running)
+  const https = tailscaleHttpsUrl()
+  if (https) out.push({ label: 'Tailscale https', url: https })
+  if (s.bind === 'lan' && tailscale.url && tailscale.running)
     out.push({ label: 'Tailscale name', url: `http://${tailscale.url}:${s.port}` })
   return out
 }
@@ -941,6 +1007,7 @@ export function serverStatus(): ServerStatus {
 export function setServerSettings(patch: Partial<ServerSettingsView>): ServerStatus {
   const s = load()
   const was = { ...s }
+  const hadHttps = tailscale.https === 'on'
   if (typeof patch.enabled === 'boolean') s.enabled = patch.enabled
   if (isPort(patch.port)) s.port = patch.port
   if (patch.bind === 'lan' || patch.bind === 'local') s.bind = patch.bind as ServerBind
@@ -948,6 +1015,7 @@ export function setServerSettings(patch: Partial<ServerSettingsView>): ServerSta
   if (patch.tunnel === 'none' || patch.tunnel === 'cloudflare') s.tunnel = patch.tunnel
   save()
   const restart = s.port !== was.port || s.bind !== was.bind
+  if (s.port !== was.port && hadHttps) void moveHttps()
   if (!s.enabled) stop()
   else if (!server) start()
   else if (restart) {
@@ -971,6 +1039,7 @@ export function regenerateToken(): string {
   for (const res of streams.keys()) res.end()
   later.clear()
   failures.clear()
+  forgetDevices()
   emit()
   return token
 }

@@ -47,7 +47,25 @@ No port is opened on the router.
 - The page reloads by itself when the PC app restarts, when the profile changes on the PC, or after the connection
   dropped (phone asleep).
 
-## 3. Check
+## 3. Notifications with the page closed (optional)
+
+The alerts of the PC can reach a phone whose screen is off. Browsers only allow it on an `https` address, which Tailscale
+gives for free, to your own devices only.
+
+1. **Name**: the names of the PC and of your Tailscale network end up in a public list of certificates. If the PC's name
+   says too much, change it first in the Tailscale admin console (*Machines* → *Edit machine name*).
+2. **Account**: admin console → [DNS](https://login.tailscale.com/admin/dns) → *HTTPS Certificates* → *Enable HTTPS*.
+   Any browser will do, the phone's included.
+3. **PC**: Server popover → search button → *Private https address*. It runs `tailscale serve --bg http://127.0.0.1:8765`.
+4. **Phone**: open the new `https://….ts.net` address (link or QR code of the popover, or *Open the https address* in the Alerts panel of the old page: no token to type),
+   then the Alerts panel → *Notifications* → *Test*, and lock the screen. On an iPhone (iOS 16.4 or later), add the page to
+   the home screen first and open it from there.
+
+The PC must be on, with MyCharts running. The message goes through the notification service of the browser (Google,
+Mozilla, Apple or Microsoft), encrypted for the phone: that service sees when a message passes, not what it says. *New* token
+stops them all; the popover lists the devices and removes one. If they come late, take the browser out of the battery savings of the phone.
+
+## 4. Check
 
 Open `http://100.x.y.z:8765` in the client's browser: the web app should ask for the token. Or from PowerShell:
 

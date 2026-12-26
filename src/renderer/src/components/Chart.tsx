@@ -166,6 +166,7 @@ const EMPTY_ITEM: IndicatorLegendItem = {
   params: [],
   visible: true,
   error: false,
+  waiting: false,
   drawn: false,
   dim: false,
   hasInputs: false,
@@ -259,6 +260,7 @@ interface ChartProps {
   syncRange?: boolean // same visible date range in every chart
   actionsActive?: boolean // this chart answers the keyboard actions of the bus (the active cell of the grid)
   extQuote?: { price: number; state: 'pre' | 'post' } | null // pre/post price drawn as an extra axis label
+  weekend?: boolean // the symbol rests for the weekend: a small word after the date
   sessionClock?: Market | null // a US or Toronto stock on an intraday timeframe: the bars outside the regular session are shaded
   announcedDelay?: number // minutes of delay the source announced for this symbol (Equities: per symbol; absent = unknown)
   orderTarget?: { providerId: string; symbol: string } // right-click on the chart: buy / sell this symbol in a paper portfolio
@@ -290,6 +292,7 @@ function Chart({
   syncTime = false,
   syncRange = false,
   actionsActive = false,
+  weekend = false,
   sessionClock = null,
   extQuote = null,
   sessionSwitch = false,
@@ -2256,6 +2259,7 @@ function Chart({
   const offRows = indicatorLegend.filter((it) => !it.overlay && it.paneIndex === null)
   // The volume row folds with the indicators (▴ / ▾ of the legend) and counts among them
   const volumeRow = !volSettings.removed && hasVolume
+  const waitingCount = indicatorLegend.filter((it) => it.waiting).length
   const legendCount = overlayRows.length + offRows.length + paneRows.length + (volumeRow ? 1 : 0)
   // Swaps a pane with the one above (-1) or below (+1)
   const movePane = (uid: string, dir: -1 | 1): void => {
@@ -2462,6 +2466,11 @@ function Chart({
               )}
               {!small && (
                 <span className="legend-time">{formatTime(cur.time, isIntraday(timeframe))}</span>
+              )}
+              {weekend && !small && (
+                <span className="legend-time" title={t('weekendTip')}>
+                  · {t('weekend')}
+                </span>
               )}
               {/* how late what is on screen is: the delay the source announces, or the age of the last bar */}
               {delay && !small && (
@@ -2675,6 +2684,11 @@ function Chart({
                   >
                     {valuesAll ? '◂' : '▸'}
                   </button>
+                  {waitingCount > 0 && (
+                    <span className="legend-wait">
+                      {t('legendWaiting').replace('{n}', String(waitingCount))}
+                    </span>
+                  )}
                 </div>
               )}
             </>

@@ -17,6 +17,7 @@ import { getAppSettings, HIDDEN_START_ARG } from './appSettings'
 import { installNetGate, setOnline } from './netGate'
 import { EDITION } from '../shared/edition'
 import { showWithSplash } from './splash'
+import { logUncaughtErrors } from './errorLog'
 
 const isWebUrl = (url: string): boolean => /^https?:\/\//i.test(url)
 
@@ -248,6 +249,7 @@ function start(): void {
 
   setOpener(createWindow)
   createWindow()
+  logUncaughtErrors() // from here on: an error before the window is still shown, or the app would just not open
   app.on('activate', showMainWindow) // macOS: click on the dock icon
 }
 

@@ -1,4 +1,5 @@
 import { t, type TextKey } from '../i18n'
+import PushToggle from './PushToggle'
 import { canVibrate, useAlertDevice, vibrate, type AlertDevice } from '../lib/alertDevice'
 
 const TOGGLES: { key: keyof AlertDevice; label: TextKey }[] = [
@@ -26,6 +27,7 @@ function AlertDeviceToggles(): React.JSX.Element {
           {t(label)}
         </button>
       ))}
+      <PushToggle />
     </div>
   )
 }

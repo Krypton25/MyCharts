@@ -9,6 +9,8 @@ import { clearKeys, hasKeys, setKeys } from '../providers/keys'
 import {
   detectTunnels,
   installTailscale,
+  setTailscaleHttps,
+  tailscaleHttpsCmd,
   onServerStatus,
   regenerateToken,
   serverStatus,
@@ -88,6 +90,8 @@ export function registerSettings(): void {
   handle('server:newToken', (): string => regenerateToken())
   handle('server:installTailscale', async () => installTailscale())
   handle('server:tailscaleCmd', () => TAILSCALE_INSTALL_CMD)
+  handle('server:httpsCmd', () => tailscaleHttpsCmd())
+  handle('server:https', (_event, on: unknown) => setTailscaleHttps(on === true))
   handle('server:detect', async (): Promise<ServerStatus> => {
     await detectTunnels()
     return serverStatus()

@@ -57,6 +57,10 @@ export const RPC_INVOKE = new Set([
   'cache:stats',
   'cache:series',
   'profiles:list',
+  'push:state',
+  'push:subscribe',
+  'push:unsubscribe',
+  'push:test',
   'prefs:get',
   'prefs:set'
 ])

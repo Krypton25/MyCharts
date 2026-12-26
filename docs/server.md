@@ -47,13 +47,13 @@ isolated processes. The patterns backtest runs no script: it stays in its own wo
 
 **The two barriers.**
 
-1. *The process* (`indicators/sandbox.ts`): `child_process.fork` of the app's own executable as plain Node, with
+1. _The process_ (`indicators/sandbox.ts`): `child_process.fork` of the app's own executable as plain Node, with
    `--permission` (reads: its two files, or `app.asar` once packaged; no write, child process, thread, native module or
    inspector), `--disallow-code-generation-from-strings`, an empty environment (time zone and language only), 1.5 GB of
    heap. Checked in Electron 44 (Node 24.22): `utilityProcess` ignores these flags; `--allow-net` does not exist, so the
    permission model says nothing of the network; `node:sqlite` bypasses it and writes files, hence
    `--no-experimental-sqlite`.
-2. *The context* (`indicators/scriptHost.ts`): the engine and the scripts are evaluated in a `node:vm` context that has
+2. _The context_ (`indicators/scriptHost.ts`): the engine and the scripts are evaluated in a `node:vm` context that has
    the language and nothing of Node (no `process`, `require`, `fetch`, timers), without code from strings. PineTS needs
    `new Function`: it gets a stand-in that compiles inside the same context, out of the scripts' sight. Data goes in and
    out by a message port moved into the context, so no object of the Node side reaches a script. Before the first
@@ -80,11 +80,11 @@ from a packaged `app.asar` on Windows. **Not tried on macOS nor Linux.** Speed: 
 
 **Who can bring code.**
 
-| Key | Reaches | New code? |
-|---|---|---|
-| Desktop window | the script editor, *Accept* on an agent's proposal | **Yes**, the only one |
-| Server token | `GET /api/*`, `POST /api/rpc` (channels of `rpcAllow.ts` only) | **No**: `checkRemoteCode` (`main/indicators/scriptTrust.ts`) refuses any `code` / `original` not already on the PC, in `indicators:run`, `strategy:*`, `screener:scan` and `prefs:set` |
-| Agent token | `/mcp` (tools of `agent/tools.ts`) | **No**: `run_indicator` only runs scripts the window already has; `propose_script` stores a proposal (`source`, never `code`) |
+| Key            | Reaches                                                        | New code?                                                                                                                                                                              |
+| -------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Desktop window | the script editor, _Accept_ on an agent's proposal             | **Yes**, the only one                                                                                                                                                                  |
+| Server token   | `GET /api/*`, `POST /api/rpc` (channels of `rpcAllow.ts` only) | **No**: `checkRemoteCode` (`main/indicators/scriptTrust.ts`) refuses any `code` / `original` not already on the PC, in `indicators:run`, `strategy:*`, `screener:scan` and `prefs:set` |
+| Agent token    | `/mcp` (tools of `agent/tools.ts`)                             | **No**: `run_indicator` only runs scripts the window already has; `propose_script` stores a proposal (`source`, never `code`)                                                          |
 
 Already on the PC = the included scripts, whose code the desktop window sends at start-up (`scripts:trust`, never callable
 remotely), and every `code` / `original` field saved in the active profile. A remote client runs them and edits their
@@ -97,18 +97,18 @@ isolated process.
 
 **The other mitigations.**
 
-- *Other devices* : « Other devices can run scripts » in the Server menu (on by default; off: `checkRemoteCode` refuses
+- _Other devices_ : « Other devices can run scripts » in the Server menu (on by default; off: `checkRemoteCode` refuses
   every run of a script). A server token has no scopes, and never gives a right to bring a script.
-- *Review*: accepting a proposal that `runsAsCode` shows the whole code, the scan and what a script can reach
+- _Review_: accepting a proposal that `runsAsCode` shows the whole code, the scan and what a script can reach
   (`components/ScriptReview.tsx`). « Check the code » in the script editor does the same on demand, for code found
   elsewhere. The app has no import of script files.
-- *First run*: such a proposal is held by its hash from the moment it is made (`main/indicators/scriptHolds.ts`); its first run,
+- _First run_: such a proposal is held by its hash from the moment it is made (`main/indicators/scriptHolds.ts`); its first run,
   whoever asks for it, waits for a yes in the desktop window. The channels of the question are not in `rpcAllow.ts`.
-- *Scan* (`shared/scriptScan.ts`): suspicious constructs with their lines, on every proposal. Easy to escape: a tripwire,
+- _Scan_ (`shared/scriptScan.ts`): suspicious constructs with their lines, on every proposal. Easy to escape: a tripwire,
   not a wall. It says « nothing suspicious found », never « safe ».
-- *Log* (`main/server/remoteLog.ts`): calls of the other devices, in the Activity tab of the Agent panel, one counted line per
+- _Log_ (`main/server/remoteLog.ts`): calls of the other devices, in the Activity tab of the Agent panel, one counted line per
   address, call and day.
-- *Token hygiene*: prefer Tailscale over the Cloudflare quick tunnel (public URL, the token is the only barrier);
+- _Token hygiene_: prefer Tailscale over the Cloudflare quick tunnel (public URL, the token is the only barrier);
   Tailscale ACLs limiting port 8765 to the person's own devices; "New token" after any doubt; never share the QR code.
 
 **Plain scripts.** First lines `//@TypeScript` then `//@plain` (`isPlainScript`): no PineTS, `main(candles, inputs,
@@ -165,30 +165,30 @@ send. Anyone who sees it gets in: shown only on demand.
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /` and any path without `/api` | the web client (static files)                                                                                                                                                                                                                                                                |
 | `POST /api/rpc`                     | body `{ channel, args }` → `{ ok: true, result }` or `{ ok: false, error }`. `channel` = an IPC channel of the window allowed in `rpcAllow.ts` (`candles:get`, `indicators:run`, `prefs:set`…). Header `X-Client: <id>` names the page so replies meant for it only (scan progress) reach it |
-| `GET /api/events`                   | Server-Sent Events: `hello {epoch}`, `prefs:changed {key, value, rev, client}`, `prefs:reset`, `alerts:fired`, `caps:updated`, `cache:cleared`; to the page that asked: `screener:progress`, `strategy:optProgress`, `patterns:progress`, `rpc:done`. A comment every 20 s keeps it open                                                                                       |
+| `GET /api/events`                   | Server-Sent Events: `hello {epoch}`, `prefs:changed {key, value, rev, client}`, `prefs:reset`, `alerts:fired`, `caps:updated`, `cache:cleared`; to the page that asked: `screener:progress`, `strategy:optProgress`, `patterns:progress`, `rpc:done`. A comment every 20 s keeps it open     |
 
 ## Routes
 
-| Route                                                                        | Answer                                                                                                                                         |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/health`                                                            | `{ ok, app, version, time }` — no token, to check that the server answers                                                                      |
-| `GET /api/providers`                                                         | data sources (`ProviderInfo[]`)                                                                                                                |
-| `GET /api/search?provider=iex&q=apple`                                     | `SymbolSearchResponse`                                                                                                                         |
-| `GET /api/candles?provider=binance&symbol=BTCUSDT&timeframe=1h[&before=<s>]` | `CandlesResponse` (`candles[{time,open,high,low,close,volume}]`, time in seconds UTC); `before` pages back in history                          |
-| `GET /api/quotes?symbols=binance:BTCUSDT,iex:AAPL`                         | `QuotesResponse` (last, change %, volume, volume vs 30 days…), 100 symbols at most                                                             |
-| `GET /api/watchlists`                                                        | the watchlists of the active profile, as stored (`prefs.watchlists`)                                                                           |
-| `GET /api/drawings?provider=binance&symbol=BTCUSDT`                          | the drawings of that ticker (`Drawing[]`, anchored on time and price)                                                                          |
-| `GET /api/alerts`                                                            | `{ alerts, log }`                                                                                                                              |
-| `GET /api/layout`                                                            | the window tabs and the grid of each (`prefs.workspace`)                                                                                       |
-| `GET /api/indicators`                                                        | which indicators each chart shows (`indicatorsActive*`); the values: `POST /api/rpc`, channel `indicators:run` |
-| `GET /api/profile`                                                           | `{ name }` of the active profile                                                                                                               |
+| Route                                                                        | Answer                                                                                                                |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/health`                                                            | `{ ok, app, version, time }` — no token, to check that the server answers                                             |
+| `GET /api/providers`                                                         | data sources (`ProviderInfo[]`)                                                                                       |
+| `GET /api/search?provider=iex&q=apple`                                     | `SymbolSearchResponse`                                                                                                |
+| `GET /api/candles?provider=binance&symbol=BTCUSDT&timeframe=1h[&before=<s>]` | `CandlesResponse` (`candles[{time,open,high,low,close,volume}]`, time in seconds UTC); `before` pages back in history |
+| `GET /api/quotes?symbols=binance:BTCUSDT,iex:AAPL`                         | `QuotesResponse` (last, change %, volume, volume vs 30 days…), 100 symbols at most                                    |
+| `GET /api/watchlists`                                                        | the watchlists of the active profile, as stored (`prefs.watchlists`)                                                  |
+| `GET /api/drawings?provider=binance&symbol=BTCUSDT`                          | the drawings of that ticker (`Drawing[]`, anchored on time and price)                                                 |
+| `GET /api/alerts`                                                            | `{ alerts, log }`                                                                                                     |
+| `GET /api/layout`                                                            | the window tabs and the grid of each (`prefs.workspace`)                                                              |
+| `GET /api/indicators`                                                        | which indicators each chart shows (`indicatorsActive*`); the values: `POST /api/rpc`, channel `indicators:run`        |
+| `GET /api/profile`                                                           | `{ name }` of the active profile                                                                                      |
 
 AI agents (v3.100, `docs/agents.md`) have their own two routes, outside `/api`:
 
-| Route | Answer |
-| --- | --- |
-| `POST /mcp` | MCP (Streamable HTTP, stateless, JSON answers). Needs an **agent token** (`Authorization: Bearer mca_…`, made in the AI agent panel), never the server token. GET / DELETE → 405 |
-| `GET /llms.txt` | plain-text guide for agents, made from the tool catalogue; no token (it holds no data) |
+| Route           | Answer                                                                                                                                                                           |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /mcp`     | MCP (Streamable HTTP, stateless, JSON answers). Needs an **agent token** (`Authorization: Bearer mca_…`, made in the AI agent panel), never the server token. GET / DELETE → 405 |
+| `GET /llms.txt` | plain-text guide for agents, made from the tool catalogue; no token (it holds no data)                                                                                           |
 
 Timeframes: `1m 5m 15m 30m 1h 2h 4h 6h 12h 1d 1w 1M 3M 6M 1Y`. Errors come back as `{ ok: false, error }`
 with 400 (bad parameter), 401 (token), 403 (desktop only), 404 (route), 405 (not GET / POST rpc), 413 (over 4 MB), 429 (too many), 500.
@@ -223,7 +223,14 @@ Free for personal use. A private, encrypted network between _your_ devices.
    (and its tailnet name, e.g. `mypc.tail1234.ts.net`).
 3. On the phone: `http://100.x.y.z:8765` + the token. Works on mobile data as if at home.
 
-MyCharts only reads `tailscale status --json` to show the address; it changes nothing in Tailscale.
+MyCharts reads `tailscale status --json` and `tailscale serve status --json`. It changes one thing, on request and after showing the
+command: _Private https address_ runs `tailscale serve --bg http://127.0.0.1:<port>` (off: `tailscale serve --https=443 off`),
+never over something else already served there.
+
+**Notifications** (`main/push/`): Web Push without a library (`webPush.ts`: RFC 8291 encryption, RFC 8292 signature). A browser
+subscribes through `push:subscribe`; the PC only writes to the push services of the browsers (`isPushEndpoint`,
+`shared/push.ts`). Keys and devices are in `push.json`, the private key encrypted. A new server token forgets every device. The
+service worker is `renderer/public/sw.js`; it shows nothing while the page is on screen.
 (Optional, by hand: `tailscale serve --bg 8765` gives an `https://` address on the tailnet; not needed.)
 
 ### Cloudflare quick tunnel
@@ -245,7 +252,7 @@ A fixed address (named tunnel on your own domain, Cloudflare account) is possibl
 `node tools/server-check.mjs <port> <server token> [agent token] [revoked agent token]` attacks a running server from this
 PC (about 140 checks: tokens, other sites, files outside the page's folder, channels of the PC only, sizes, new code, agents)
 and lists what got through. On a **test instance** only (the app started with `MYCHARTS_DATA_DIR` on a throwaway folder,
-another port, *This PC only*): it sends wrong tokens and huge bodies. The channels are read from the code, so a new one
+another port, _This PC only_): it sends wrong tokens and huge bodies. The channels are read from the code, so a new one
 that should not be remote is checked without touching the script. To run before each public release and after any change
 of `server.ts` or `rpcAllow.ts`.
 

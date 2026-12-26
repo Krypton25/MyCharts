@@ -26,11 +26,16 @@ export interface ServerAddress {
   url: string
 }
 
+// The https address of this PC on the tailnet (tailscale serve): browsers only allow notifications there.
+// needsAccount: « HTTPS Certificates » is still off in the Tailscale account; taken: something else is served there
+export type TailscaleHttps = 'on' | 'off' | 'needsAccount' | 'taken'
+
 export interface TunnelState {
   installed: boolean
   path?: string // where the program was found
   running?: boolean
   url?: string // public address (Cloudflare) or the name on the tailnet (Tailscale)
+  https?: TailscaleHttps // Tailscale only: the private https address
   ip?: string // Tailscale address of this PC (100.x.y.z)
   error?: string
 }

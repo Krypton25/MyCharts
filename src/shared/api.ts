@@ -56,6 +56,7 @@ import type { StrategyChartRequest, StrategyRunResponse } from './strategy'
 import type { EarningsResponse, EconomicResponse } from './calendar'
 import type { EarningsReleasesResponse } from './earningsMoves'
 import type { LocalSearchRequest, LocalSearchResponse, SymbolIndexStatus } from './symbolSearch'
+import type { PushDevice, PushState, PushSubscriptionInfo } from './push'
 import type { AlertFiredEvent, AlertLogEntry, AlertRuntime } from './alerts'
 import type {
   AppSettingsView,
@@ -326,6 +327,17 @@ export function createApi(t: Transport) {
       newSecret: (): Promise<string> => inv('webhook:secret'),
       test: (): Promise<WebhookState> => inv('webhook:test')
     },
+    // Notifications of the alerts with the page closed (main/push/push.ts)
+    push: {
+      state: (endpoint: string | null): Promise<PushState> => inv('push:state', endpoint),
+      subscribe: (sub: PushSubscriptionInfo, name: string): Promise<void> =>
+        inv('push:subscribe', sub, name),
+      unsubscribe: (endpoint: string): Promise<void> => inv('push:unsubscribe', endpoint),
+      test: (endpoint: string): Promise<void> => inv('push:test', endpoint),
+      // desktop window only
+      devices: (): Promise<PushDevice[]> => inv('push:devices'),
+      forget: (id: string): Promise<PushDevice[]> => inv('push:forget', id)
+    },
     caps: {
       check: (): Promise<CapsCheck> => inv('caps:check'),
       rebuild: (): Promise<CapsStatus> => inv('caps:rebuild'),
@@ -341,6 +353,9 @@ export function createApi(t: Transport) {
       installTailscale: (): Promise<{ ok: boolean; message: string }> =>
         inv('server:installTailscale'),
       tailscaleCmd: (): Promise<string> => inv('server:tailscaleCmd'),
+      // private https address through Tailscale: the exact command, then on / off
+      httpsCmd: (): Promise<string> => inv('server:httpsCmd'),
+      setHttps: (on: boolean): Promise<{ ok: boolean; message: string }> => inv('server:https', on),
       onStatus: (cb: (s: ServerStatus) => void): (() => void) =>
         t.on('server:status', (p) => cb(p as ServerStatus))
     },

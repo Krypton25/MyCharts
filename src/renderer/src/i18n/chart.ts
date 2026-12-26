@@ -553,6 +553,7 @@ export const chart = {
   syncSingle: 'Applies when several charts are shown (Grid button).',
   evAnnualized: 'Annualized',
   maximizePane: 'Enlarge this indicator pane (double-click)',
+  legendWaiting: 'Waiting for the calculation of {n} indicator(s)…',
   restorePane: 'Back to the normal layout',
   restorePaneTip: 'Show all the panes again (or double-click the pane, or Esc)',
   maxPaneTip:
@@ -614,6 +615,8 @@ export const chart = {
   sessPreTip: 'Pre-market (04:00 – 09:30 New York): the last bar is outside the regular session',
   sessPostTip: 'After-hours (16:00 – 20:00 New York): the last bar is outside the regular session',
   sessOvernightTip: 'Overnight session (20:00 – 04:00 New York)',
+  weekend: 'Weekend',
+  weekendTip: 'Weekend: this is the price of the last session',
   sessHolidayTip: 'US market closed today: {name}',
   sessEarlyTip: '{name}: the regular session ends at 13:00 New York (after-hours until 17:00)',
   sessPreNow: 'US pre-market now (04:00 – 09:30 New York)',

@@ -1,4 +1,5 @@
 import { useOnline } from '../lib/online'
+import { useWeekend } from '../lib/useWeekend'
 import { useSymbolLogo } from '../lib/symbolLogos'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -137,6 +138,7 @@ function ChartCellInner({
   onChange
 }: ChartCellProps): React.JSX.Element {
   const online = useOnline()
+  const isWeekend = useWeekend()
   const { providerId, symbol, timeframe, chartType } = config
   const appearance = useAppearance()
   const extendedHours = useExtendedHours()
@@ -675,6 +677,7 @@ function ChartCellInner({
         syncTime={sync.time}
         syncRange={sync.range}
         actionsActive={active}
+        weekend={!replay && isWeekend(providerId, symbol)}
         sessionClock={isIntraday(timeframe) ? marketOf(providerId, symbol) : null}
         extQuote={extQuote}
         // the button stays in place on a daily chart (greyed): it used to vanish, which looked like a bug

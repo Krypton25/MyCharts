@@ -59,6 +59,7 @@ export interface IndicatorLegendItem {
   params: string[] // numeric parameters shown after the name (hidden with the values when there are many)
   visible: boolean
   error: boolean
+  waiting: boolean // shown, but its first answer has not come yet: nothing of it is on the chart
   drawn: boolean // its plots are on the chart right now
   dim: boolean // hidden now (eye, toolbar or timeframe): the line is shown dimmed
   hasInputs: boolean // the script has parameters
@@ -979,6 +980,7 @@ export function useIndicators(
         params: parts.params,
         visible: own?.visible ?? a.visible,
         error: r !== undefined && !r.ok,
+        waiting: a.visible && r === undefined && def !== undefined,
         drawn,
         dim: !a.visible,
         styleRows:

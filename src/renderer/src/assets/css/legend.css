@@ -527,3 +527,18 @@
   color: var(--accent);
   border-color: var(--accent);
 }
+
+/* Indicators not drawn yet: said only when it lasts */
+.legend-wait {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--bg-panel);
+  color: var(--accent);
+  font-size: 11px;
+  animation: legend-wait 0.3s 3s both;
+}
+@keyframes legend-wait {
+  from {
+    opacity: 0;
+  }
+}

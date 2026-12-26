@@ -44,6 +44,7 @@ jobs:
             dist/*.deb
             dist/*.tar.gz
           if-no-files-found: error
+          retention-days: 7 # copies for the release job, and the only files of a run by hand; a release keeps its own
 
   # One job writes the release, once the three systems are built: three at the same time could each create a draft
   release:

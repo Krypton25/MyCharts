@@ -8,14 +8,18 @@ import type { PrefsResponse, ProfilesResponse, SetPrefRequest } from '../../../s
 import { t } from '../i18n'
 import { installIosLongPress, isIos } from './iosLongPress'
 import { setLineLost } from './connection'
-import { errorText } from '../../../shared/values'
+import { asRecord, errorText } from '../../../shared/values'
+import { keepToken, keptToken } from './webToken'
 
 // The web client: the window's React UI in a browser, served by the app's local server (main/server/server.ts). window.api is
 // the same object as in the window (shared/api.ts) over HTTP: calls go to POST /api/rpc, events come from
 // GET /api/events (Server-Sent Events). Sync rules: docs/sync.md.
 
-const TOKEN_KEY = 'mycharts.token'
 const BUSY_RETRIES = 3
+// An indicator run lost on the way (phone changing network) gives no error: each try has a limit, then it is sent again.
+// The server answers at once, or says at once that the answer comes later, so this is time on the network only.
+const RUN_TRIES_MS = [12_000, 25_000, 50_000]
+const LEAVE_MS = 30_000
 const RETRY_MS = 3000
 const FIRST_RETRY_MS = 1000
 const SILENT_MS = 50_000 // the server writes to the event stream every 20 s: nothing for this long = the line is dead
@@ -130,19 +134,39 @@ function preferCpuCanvas(): void {
   } as typeof proto.getContext
 }
 
+// The app on the home screen of a phone: its name and icon
+function addManifest(): void {
+  const link = (rel: string, href: string): void => {
+    document.head.append(Object.assign(document.createElement('link'), { rel, href }))
+  }
+  link('manifest', '/manifest.webmanifest')
+  link('apple-touch-icon', '/icon-192.png')
+}
+
+// The symbol of a notification that opened the page (public/sw.js): ?open=source|SYMBOL, removed from the address
+function takeSymbol(): { providerId: string; symbol: string } | null {
+  const url = new URL(location.href)
+  const [providerId, symbol] = (url.searchParams.get('open') ?? '').slice(0, 200).split('|')
+  if (!url.searchParams.has('open')) return null
+  url.searchParams.delete('open')
+  history.replaceState(null, '', url.pathname + url.search + url.hash)
+  return providerId && symbol ? { providerId, symbol } : null
+}
+
 const randomId = (): string =>
   Array.from({ length: 4 }, () => Math.floor(Math.random() * 0x1_0000_0000).toString(16)).join('')
 
-// The token: given once in the address (?token=…, then removed from it) or typed in a small form, then kept here
+// The token: given once in the address (?token=…, or #token=… from another address of the PC, then removed from it) or typed in a small form, then kept here
 function takeToken(): string | null {
   const url = new URL(location.href)
-  const fromUrl = url.searchParams.get('token')
-  if (fromUrl) {
-    localStorage.setItem(TOKEN_KEY, fromUrl.trim())
+  const given = url.searchParams.get('token') ?? /^#token=(\w+)$/.exec(url.hash)?.[1]
+  if (given) {
+    keepToken(given.trim())
     url.searchParams.delete('token')
+    if (url.hash.startsWith('#token=')) url.hash = ''
     history.replaceState(null, '', url.pathname + url.search + url.hash)
   }
-  return localStorage.getItem(TOKEN_KEY)
+  return keptToken()
 }
 
 function askToken(error: string | null): Promise<string> {
@@ -173,7 +197,7 @@ function askToken(error: string | null): Promise<string> {
       e.preventDefault()
       const token = input.value.trim()
       if (!token) return
-      localStorage.setItem(TOKEN_KEY, token)
+      keepToken(token)
       done(token)
     })
     root.append(form)
@@ -181,12 +205,17 @@ function askToken(error: string | null): Promise<string> {
   })
 }
 
+type Limit = () => AbortSignal | undefined
+const isTimeout = (e: unknown): boolean => e instanceof DOMException && e.name === 'TimeoutError'
+
 // Starts the web client: asks for the token if needed, loads the profile, opens the event stream, installs window.api
 export async function bootWeb(): Promise<void> {
   preferCpuCanvas()
   if (isIos()) installIosLongPress()
   const client = randomId()
   const kept = takeToken()
+  let toOpen = takeSymbol()
+  addManifest()
   let token = kept ?? (await askToken(null))
 
   let heardCall = Date.now() // last answer to a call
@@ -200,14 +229,21 @@ export async function bootWeb(): Promise<void> {
     if (go) go()
     else ready.add(id)
   }
-  const fetchLater = async (id: string): Promise<Response> => {
+  const fetchLater = async (id: string, limit: Limit): Promise<Response> => {
     if (!ready.delete(id)) await new Promise<void>((ok) => waiting.set(id, ok))
     return fetch(`/api/later?id=${id}`, {
-      headers: { Authorization: `Bearer ${token}`, 'X-Client': client }
+      headers: { Authorization: `Bearer ${token}`, 'X-Client': client },
+      signal: limit()
     })
   }
 
-  const call = async (channel: string, args: unknown[]): Promise<unknown> => {
+  // `limit`: a new time limit for each request; `onReceived`: the PC has the whole call (its answer may come later)
+  const call = async (
+    channel: string,
+    args: unknown[],
+    limit: Limit = () => undefined,
+    onReceived?: () => void
+  ): Promise<unknown> => {
     const text = JSON.stringify({ channel, args })
     const zipped = await zipBody(text).catch(() => null)
     const post = (): Promise<Response> =>
@@ -221,7 +257,8 @@ export async function bootWeb(): Promise<void> {
           'X-Rows': '1',
           ...(zipped ? { 'Content-Encoding': 'gzip' } : {})
         },
-        body: zipped ?? text
+        body: zipped ?? text,
+        signal: limit()
       })
     let first = await post()
     heardCall = Date.now()
@@ -230,9 +267,13 @@ export async function bootWeb(): Promise<void> {
       await new Promise((ok) => window.setTimeout(ok, i * 400 + Math.random() * 300))
       first = await post()
     }
+    if (first.ok) onReceived?.()
     const early = first.status === 202 ? ((await first.json()) as { later: string }) : null
-    const r = early ? await fetchLater(early.later) : first
-    const body = (await r.json().catch(() => ({}))) as {
+    const r = early ? await fetchLater(early.later, limit) : first
+    const body = (await r.json().catch((e) => {
+      if (isTimeout(e)) throw e
+      return {}
+    })) as {
       ok?: boolean
       result?: unknown
       rows?: boolean
@@ -246,12 +287,23 @@ export async function bootWeb(): Promise<void> {
     return body.rows ? unpackRows(body.result) : body.result
   }
 
+  const callRun = async (req: IndicatorRunRequest, onReceived?: () => void): Promise<unknown> => {
+    for (const ms of RUN_TRIES_MS) {
+      try {
+        return await call('indicators:run', [req], () => AbortSignal.timeout(ms), onReceived)
+      } catch (e) {
+        if (!isTimeout(e)) throw e
+      }
+    }
+    throw new Error(t('webRunLost'))
+  }
+
   // Indicator runs: a chart's candles go to the PC once, the next runs (other indicators, Live) send only the last bars.
-  // Runs started together wait for the one that sends the list. A server that lost it answers 409: send it all again.
-  const sentCandles = new Map<string, Promise<unknown>>() // key -> the run that sent that list
+  // Runs started together wait until the PC has the list. A server that lost it answers 409: send it all again.
+  const sentCandles = new Map<string, Promise<unknown>>() // key -> the PC has that list
   const runIndicator = async (req: IndicatorRunRequest): Promise<unknown> => {
     const n = req.candles.length - KEEP_TAIL
-    if (n < KEEP_MIN) return call('indicators:run', [req])
+    if (n < KEEP_MIN) return callRun(req)
     const key = candlesKey(req.candles, n)
     const sending = sentCandles.get(key)
     if (
@@ -263,18 +315,21 @@ export async function bootWeb(): Promise<void> {
     ) {
       try {
         const short = { ...req, candles: req.candles.slice(n), candlesBase: { key, length: n } }
-        return await call('indicators:run', [short])
+        return await callRun(short)
       } catch (e) {
         if (!(e instanceof HttpError && e.status === 409)) throw e
       }
     }
-    const run = call('indicators:run', [{ ...req, candlesBase: { key, length: n, store: true } }])
+    let received = (): void => undefined
+    const arrived = new Promise<void>((ok) => (received = ok))
+    const run = callRun({ ...req, candlesBase: { key, length: n, store: true } }, received)
+    const sent = Promise.race([arrived, run])
     sentCandles.delete(key)
-    sentCandles.set(key, run)
+    sentCandles.set(key, sent)
     while (sentCandles.size > KEEP_MAX)
       sentCandles.delete(sentCandles.keys().next().value as string)
-    run.catch(() => {
-      if (sentCandles.get(key) === run) sentCandles.delete(key)
+    sent.catch(() => {
+      if (sentCandles.get(key) === sent) sentCandles.delete(key)
     })
     return run
   }
@@ -338,6 +393,11 @@ export async function bootWeb(): Promise<void> {
     }
     listeners.get(channel)?.forEach((l) => l(payload))
   }
+  // A notification was tapped while the page was open
+  navigator.serviceWorker?.addEventListener('message', (e: MessageEvent) => {
+    const { type, providerId, symbol } = asRecord(e.data)
+    if (type === 'open') dispatch('alerts:open', { providerId, symbol })
+  })
   // A phone that sleeps or changes network can leave the stream open but dead, without an error: calls answered later
   // then never came, nor the changes made elsewhere. A stream silent for too long is closed, which ends in a reload.
   let heard = Date.now()
@@ -425,10 +485,16 @@ export async function bootWeb(): Promise<void> {
     if (connected) void reloadWhenBack()
     else window.setTimeout(() => void openEvents(), RETRY_MS)
   }
+  // On its way to another address: Firefox cuts the stream at once, and a reload then would cancel the departure
+  let leaving = false
+  window.addEventListener('beforeunload', () => {
+    leaving = true
+    window.setTimeout(() => (leaving = false), LEAVE_MS) // still here: the other address did not answer
+  })
   // The PC app restarted or the network came back: reload once the server answers again (not on an error page)
   const reloadWhenBack = async (): Promise<void> => {
     for (let wait = FIRST_RETRY_MS; ; wait = RETRY_MS) {
-      if (await serverUp()) return location.reload()
+      if (!leaving && (await serverUp()) && !leaving) return location.reload()
       await new Promise((r) => window.setTimeout(r, wait))
     }
   }
@@ -479,6 +545,11 @@ export async function bootWeb(): Promise<void> {
       const set = listeners.get(channel) ?? new Set()
       set.add(cb)
       listeners.set(channel, set)
+      if (channel === 'alerts:open' && toOpen) {
+        const entry = toOpen
+        toOpen = null
+        window.setTimeout(() => cb(entry))
+      }
       return () => set.delete(cb)
     }
   }

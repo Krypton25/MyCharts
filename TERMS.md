@@ -1,6 +1,6 @@
 # Terms for the data services, and privacy
 
-Last updated: 25 December 2026.
+Last updated: 26 December 2026.
 
 MyCharts is free software: its code is under the GNU AGPL-3.0 ([LICENSE](LICENSE)), and nothing here limits the rights that
 licence gives you. This page is about something else: the **data services** the app reads for you, and your **privacy**. By using
@@ -53,6 +53,7 @@ are encrypted by the system; on Linux without a keyring, they are stored in plai
 | The AI provider you chose                                                         | your messages and what the agent reads in the app                                    | only if you set up the agent with an online provider    |
 | The webhook address you entered                                                   | the alerts that ask for it                                                           | only if you set one                                     |
 | Your own devices                                                                  | the content of the active profile                                                    | only if you turn on the local server and give its token |
+| The notification service of your browser (Google, Mozilla, Apple, Microsoft)      | the alerts, encrypted (it cannot read them), and your IP address                     | only if you turn on Notifications on a device           |
 | Cloudflare or Tailscale                                                           | the traffic between your devices                                                     | only if you use one of them                             |
 
 These services handle what they receive under their own privacy policies.

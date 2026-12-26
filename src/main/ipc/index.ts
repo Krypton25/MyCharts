@@ -4,12 +4,13 @@ import { sendToWindow, showMainWindow } from '../window'
 import { registerAgentIpc } from '../agent/ipc'
 import { alertRuntime, startAlertEngine } from '../alerts/engine'
 import { registerWebhook } from '../alerts/webhook'
+import { pushAlert, registerPush } from '../push/push'
 import { showNotification } from '../notify'
 import { startPaperEngine } from '../strategy/paperEngine'
 import { registerProfileIpc } from '../profiles/profileIpc'
 import { listProviders } from '../providers'
 import { getQuotes } from '../market/quotes'
-import { initServer } from '../server/server'
+import { initServer, tailscaleHttpsUrl } from '../server/server'
 import { registerCandles } from './candles'
 import { registerMarket } from './market'
 import { registerScripts } from './scripts'
@@ -36,11 +37,13 @@ export function registerIpc(): void {
   const { candlesFor, searchFor } = registerCandles(stores?.cache ?? null)
   const { runChartIndicator } = registerScripts(candlesFor)
   registerWebhook()
+  registerPush(tailscaleHttpsUrl)
   registerAgentIpc() // AI agents: tokens, log, Agent panel (main/agent)
 
   // Alerts: checked here (the window may be hidden in the system tray); the window plays the sound and shows the journal
   const announce = (e: AlertFiredEvent): void => {
     broadcast('alerts:fired', e) // the windows and the browsers (sound, banner)
+    pushAlert(e) // the phones that asked for it, page closed included
     showNotification(`${e.entry.name} · ${e.entry.symbol}`, e.entry.message, () => {
       showMainWindow()
       sendToWindow('alerts:open', e.entry)

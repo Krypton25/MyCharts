@@ -15,12 +15,34 @@ export const trading = {
   alSoundInfo:
     'Volume of the sound played by the app when an alert fires. 0% = silent. Each alert can also have its sound turned off.',
   alSoundInfoRemote:
-    'For this phone or browser only: the PC keeps its own volume. The page must be open: a phone puts a page left in the background to sleep, and its alerts wait in the Alerts panel. Each alert can also have its sound turned off.',
+    'For this phone or browser only: the PC keeps its own volume. Sound, vibration and banner need the page open; Notifications also come when it is closed. Each alert can also have its sound turned off.',
   alDevTitle: 'On this device',
   alDevTip: 'What an alert does on this phone or browser. The PC keeps its own settings.',
   alDevSound: 'Sound',
   alDevVibrate: 'Vibration',
   alDevBanner: 'Banner',
+  pushToggle: 'Notifications',
+  pushTip:
+    'Alerts of the PC shown by the phone even when this page is closed. The PC must be on with MyCharts running. The message goes through the notification service of this browser (Google, Mozilla, Apple or Microsoft), encrypted: it cannot read it.',
+  pushTest: 'Test',
+  pushTesting: 'Lock the screen now: it arrives in a few seconds.',
+  pushSent:
+    'Sent. Nothing came? Allow the notifications of the browser in the settings of the phone.',
+  pushInsecure:
+    'To get the alerts with this page closed, the PC needs an https address (the current one keeps working):',
+  pushStepPc:
+    'On the PC, in MyCharts: Server button (top right), Tailscale, « Private https address ». The steps are written there.',
+  pushStepPhone:
+    'Then open this page again on the phone: a button here takes you to the new address.',
+  pushStepAllow: 'There, turn on Notifications in the Alerts panel, and press Test.',
+  pushMove:
+    'Notifications need the https address of the PC. It opens without asking for the token; the view of this page (tabs, layout) starts again from the one of the PC.',
+  pushMoveGo: 'Open the https address',
+  pushHome:
+    'On an iPhone, add this page to the home screen first (Share, Add to Home Screen), then open it from there.',
+  pushDenied:
+    'This browser blocks the notifications of this page: allow them in the settings of the site.',
+  pushMissing: 'This browser cannot receive notifications.',
   alSoundVolume: 'Volume',
   alSoundListen: 'Listen',
   alSoundOpen: 'Volume of the alert sound (opens the settings)',

@@ -354,6 +354,25 @@ export const settings = {
     'Not installed. Recommended: install Tailscale (free for personal use) on this PC and on the phone, same account; the phone then reaches this PC as if it were at home.',
   srvTsNeedsLan:
     'Choose “Home network + Tailscale” above: “This PC only” does not listen on the Tailscale address.',
+  srvHttps: 'Private https address (phone notifications)',
+  srvHttpsTip:
+    'Browsers only allow notifications, and a real app on the home screen, on an https address. Tailscale gives one to this PC, for your own devices only. The names of this PC and of your Tailscale network are then written in a public list of certificates: rename the PC in Tailscale first if its name says too much.',
+  srvHttpsAsk:
+    'Run this command?\n\n{cmd}\n\nThe address only opens on your Tailscale devices, and the http one keeps working. This name becomes public, in a list of certificates:\n\n{name}',
+  srvHttpsYes: 'Turn on',
+  srvHttpsStepName:
+    'This name will be public, in a list of certificates: {name}. If it says too much about you, change it first: Tailscale admin console, Machines, Edit machine name.',
+  srvHttpsStepAccount:
+    'Allow it in your Tailscale account (a web page, not the Tailscale app; any device will do): at the bottom of the DNS page, HTTPS Certificates, Enable HTTPS.',
+  srvHttpsStepBack: 'Come back here, press the search button above, then tick the box.',
+  srvHttpsOpen: 'Open the DNS page',
+  srvHttpsNext:
+    'On the phone: open the page as usual, then the Alerts panel, « Open the https address ». The http address keeps working.',
+  srvHttpsTaken:
+    'Tailscale already serves something else at that address: MyCharts leaves it alone.',
+  srvPush: 'Devices with notifications',
+  srvPushError: 'Last message refused: {e}',
+  srvPushForget: 'Stop sending to this device',
   srvCfStart: 'Start a Cloudflare quick tunnel with the server',
   srvCfWaiting: 'Starting the tunnel…',
   srvCfMissing:
@@ -460,6 +479,7 @@ export const settings = {
   iexCancel: 'Cancel',
   iexProgress: '{done} days, {size} left',
   iexStored: '{done} days on this computer ({size}, not counted in the database limit)',
+  webRunLost: 'The calculation could not reach the PC: check the connection of this device',
   webPcOnly: 'This can only be changed on the computer that runs MyCharts.',
   webTokenHelp:
     'Paste the server token (MyCharts on the PC: Server button in the top bar, then Copy next to the token).',

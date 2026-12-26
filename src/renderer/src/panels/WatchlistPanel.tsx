@@ -18,6 +18,7 @@ import { symbolLabel } from '../lib/symbolLabel'
 import { ListLogo } from '../components/SymbolLogo'
 import LogoCredit from '../components/LogoCredit'
 import { useLogoPrefs } from '../lib/symbolLogos'
+import { useWeekend } from '../lib/useWeekend'
 import { useMarketClocks, type MarketClock } from '../lib/useMarketClocks'
 import { marketOf, type Market } from '../../../shared/usMarket'
 import TickerDetails, { MAX_DETAILS_HEIGHT, MIN_DETAILS_HEIGHT } from '../components/TickerDetails'
@@ -102,6 +103,7 @@ function PersonalWatchlist({
   openInTab
 }: PanelProps): React.JSX.Element {
   const [logoPrefs] = useLogoPrefs() // logo left of the ticker (Settings > Appearance)
+  const isWeekend = useWeekend()
   const clocks = useMarketClocks() // pre / after-hours dots and holiday marks of the US and Toronto stocks
   const [data, setData, loaded] = useWatchlists()
   const [quotes, setQuotes] = useState<Record<string, QuoteResult>>(() =>
@@ -1066,6 +1068,11 @@ function PersonalWatchlist({
                       )
                     )
                   })()}
+                  {isWeekend(e.providerId, e.symbol) && (
+                    <span className="wl-sess weekend" title={t('weekendTip')}>
+                      W
+                    </span>
+                  )}
                   <DelayMark minutes={ok?.delayMin} />
                 </span>
                 {shown.map((c) => (

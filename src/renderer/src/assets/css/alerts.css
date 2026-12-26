@@ -169,3 +169,16 @@
 .screener .al-field .tf-select {
   flex: 0 1 auto;
 }
+.al-device-note {
+  flex-basis: 100%;
+}
+.steps {
+  margin: 2px 0 6px;
+  padding-left: 18px;
+  flex-basis: 100%;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.steps li {
+  margin: 3px 0;
+}

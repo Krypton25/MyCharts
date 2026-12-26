@@ -14,6 +14,8 @@
 // extended session for Canadian stocks). Holidays follow the TMX calendar: a weekend holiday is taken the next
 // working day (Christmas and Boxing Day on a weekend move to the Monday and Tuesday after).
 
+import { coinBaseOf } from './cryptoSymbol'
+
 export type UsSession = 'pre' | 'regular' | 'post' | 'overnight' | 'closed'
 export type Market = 'us' | 'tsx'
 
@@ -230,4 +232,28 @@ export function marketOf(providerId: string, symbol: string): Market | null {
   if (isUsEquity(providerId, symbol)) return 'us'
   if (providerId === 'equities' && /\.(TO|V|NE|CN)$/.test(symbol)) return 'tsx'
   return null
+}
+
+export type WeekendRest = 'exchange' | 'sunday' // off until Monday; or back on Sunday evening (futures, currencies)
+
+const FIAT =
+  'USD|EUR|GBP|JPY|CHF|CAD|AUD|NZD|CNY|CNH|HKD|SGD|SEK|NOK|DKK|MXN|BRL|INR|KRW|ZAR|TRY|PLN|XAU|XAG|XPT|XPD'
+const FIAT_PAIR = new RegExp(`^(${FIAT})/(${FIAT})$`)
+
+// How a symbol rests at the weekend. null: it trades every day (coins, contracts of the crypto exchanges), or its market
+// is not known, or it works on Sundays (Riyadh, Doha, Kuwait, Cairo)
+export function weekendRest(providerId: string, symbol: string): WeekendRest | null {
+  if (marketOf(providerId, symbol)) return 'exchange'
+  if (providerId === 'twelvedata')
+    return !symbol.includes('/') ? 'exchange' : FIAT_PAIR.test(symbol) ? 'sunday' : null
+  if (providerId !== 'equities' || coinBaseOf(providerId, symbol) !== null) return null
+  if (/=[FX]$/.test(symbol)) return 'sunday'
+  return /\.(SR|QA|KW|CA)$/.test(symbol) ? null : 'exchange'
+}
+
+// Weekend, New York time. Sunday from 17:00 the currencies and futures are back, and Monday has begun in Asia.
+export function weekendNow(tSec: number): Record<WeekendRest, boolean> {
+  const { wd, minutes } = localParts('us', tSec)
+  const sunday = wd === 6 || (wd === 0 && minutes < 17 * 60)
+  return { exchange: wd === 6 || wd === 0, sunday }
 }

@@ -9,6 +9,8 @@ import BackgroundSettings from './BackgroundSettings'
 import { askConfirm } from './ConfirmHost'
 import type { ServerStatus } from '../../../shared/server'
 import { copyText } from '../lib/clipboard'
+import TailscaleHttpsRow from './TailscaleHttpsRow'
+import PushDevices from './PushDevices'
 import { IS_MAC, OS_NAME } from '../lib/platform'
 
 // Server button of the top bar (desktop window only). Its dot: grey = off, green = listening, red = could not listen.
@@ -284,7 +286,9 @@ function ServerButton(): React.JSX.Element {
                 <span className="srv-warn">{t('srvTsNeedsLan')}</span>
               )}
               <span className="wl-hint small">{t('srvTsBothDevices')}</span>
+              <TailscaleHttpsRow tailscale={st.tailscale} onChange={setSt} />
             </div>
+            <PushDevices />
             <div className="srv-tunnel">
               <b>Cloudflare</b>
               {st.cloudflare.installed ? (

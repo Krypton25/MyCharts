@@ -631,6 +631,11 @@
   font-weight: 700;
   vertical-align: baseline;
 }
+.wl-sess.weekend {
+  font-size: 9px;
+  color: var(--text-muted);
+  vertical-align: baseline;
+}
 .wl-sess.early {
   font-size: 10px;
   color: var(--warning);
