@@ -83,7 +83,7 @@ Fibonacci levels draw themselves.</td>
 
 <img src="docs/images/phone.png" width="60%" alt="The app on a phone: a chart and the alerts">
 
-The PC serves the same app to a browser, at home or through Tailscale. Alerts have their own sound settings on each device.
+The PC serves the same app to a browser, at home or through Tailscale.
 [How to set it up](docs/remote-access.md). Anyone holding the access token can run scripts on the PC: keep it private.
 
 **Also inside**: alerts on whole watchlists, bar replay, paper trading, a journal, a calendar and official news, US company
