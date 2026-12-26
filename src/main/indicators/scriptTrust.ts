@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { codeKey } from '../../shared/codeKey'
 
 // Scripts (indicators, strategies, alerts, screener filters) run isolated (indicators/sandbox.ts), and still: a remote
 // client (browser through the local server) may only run code that is already on the PC: the scripts included with the
@@ -6,6 +7,8 @@ import { createHash } from 'node:crypto'
 // code nor save some through prefs:set. docs/server.md, « Scripts from a remote client ».
 
 const trusted = new Set<string>()
+const named = new Map<string, string>() // the same codes by their short name (shared/codeKey.ts), oldest first
+const NAMED_MAX = 1000
 const hash = (code: string): string => createHash('sha256').update(code).digest('base64')
 
 let readPrefs: (() => Record<string, unknown>) | null = null
@@ -15,8 +18,17 @@ export const setTrustPrefsReader = (fn: () => Record<string, unknown>): void => 
 
 export const trustCodes = (codes: unknown): void => {
   if (Array.isArray(codes))
-    codes.filter((c): c is string => typeof c === 'string').forEach((c) => trusted.add(hash(c)))
+    codes
+      .filter((c): c is string => typeof c === 'string')
+      .forEach((c) => {
+        const h = hash(c)
+        if (trusted.has(h)) return
+        trusted.add(h)
+        named.set(codeKey(c), c)
+        if (named.size > NAMED_MAX) named.delete(named.keys().next().value as string)
+      })
 }
+export const codeNamed = (key: string): string | undefined => named.get(key)
 
 // Every script source held in a value: `code` and `original` (included script edited in place) fields, at any depth
 const codesIn = (value: unknown): string[] => {

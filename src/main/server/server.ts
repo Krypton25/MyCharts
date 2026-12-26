@@ -21,10 +21,10 @@ import { llmsText } from '../agent/llms'
 import { addSink, syncEpoch } from '../sync'
 import { WEB_EVENTS } from '../../shared/sync'
 import { isTimeframeName } from '../../shared/timeframes'
+import { NotKept, keepCandles, rememberCandles, wholeRun } from './keptCandles'
 import { packRows } from '../../shared/wireRows'
 import type { IndicatorRunRequest } from '../../shared/indicators'
 import type {
-  Candle,
   CandlesRequest,
   CandlesResponse,
   ProviderInfo,
@@ -221,28 +221,39 @@ export async function installTailscale(): Promise<{ ok: boolean; message: string
 
 // Private https address: `tailscale serve` gives the page a certificate and passes it to this server, for the devices of
 // the tailnet only. Set up on request (Server popover), never over something else already served there.
+// Tailscale only takes the encryption off and passes the connection on (`--tls-terminated-tcp`). Its full web server, used
+// by v3.176, talks HTTP/2: the browser then keeps one connection for everything, and Firefox held on to it once dead (a
+// phone changing network) until it was restarted. With separate connections a new one is opened after a few seconds.
 const HTTPS_PORT = 443
-const servedHere = (port: number): string => `http://127.0.0.1:${port}`
+const servedHere = (port: number): string => `127.0.0.1:${port}`
+const serveArgs = (port: number): string[] => [
+  'serve',
+  '--bg',
+  `--tls-terminated-tcp=${HTTPS_PORT}`,
+  `tcp://${servedHere(port)}`
+]
+let httpsOldWay = false // the address of v3.176, changed at start-up
 
 async function httpsState(ts: string, hasCertificates: boolean): Promise<TailscaleHttps> {
   const r = await run(ts, ['serve', 'status', '--json'])
-  let served: string[] = []
+  const here = servedHere(load().port)
+  let taken = false
+  let ours = false
+  httpsOldWay = false
   try {
     const { TCP, Web } = asRecord(JSON.parse(r.out) as unknown)
+    const port = asRecord(asRecord(TCP)[HTTPS_PORT])
     const site = Object.entries(asRecord(Web)).find(([at]) => at.endsWith(`:${HTTPS_PORT}`))
-    served = site
-      ? Object.entries(asRecord(asRecord(site[1]).Handlers)).map(
-          ([path, to]) => `${path} ${String(asRecord(to).Proxy)}`
-        )
-      : asRecord(TCP)[HTTPS_PORT]
-        ? ['?']
-        : []
+    const pages = Object.entries(asRecord(asRecord(site?.[1]).Handlers))
+    httpsOldWay =
+      pages.length === 1 && pages[0][0] === '/' && asRecord(pages[0][1]).Proxy === `http://${here}`
+    ours = httpsOldWay || (port.TCPForward === here && typeof port.TerminateTLS === 'string')
+    taken = Object.keys(port).length > 0 || pages.length > 0
   } catch {
     // nothing served, or a version that says it otherwise
   }
-  if (served.length === 1 && served[0] === `/ ${servedHere(load().port)}`)
-    return hasCertificates ? 'on' : 'needsAccount'
-  if (served.length > 0) return 'taken'
+  if (ours) return hasCertificates ? 'on' : 'needsAccount'
+  if (taken) return 'taken'
   return hasCertificates ? 'off' : 'needsAccount'
 }
 
@@ -251,7 +262,7 @@ export const tailscaleHttpsUrl = (): string | undefined =>
     ? `https://${tailscale.url}`
     : undefined
 
-export const tailscaleHttpsCmd = (): string => `tailscale serve --bg ${servedHere(load().port)}`
+export const tailscaleHttpsCmd = (): string => `tailscale ${serveArgs(load().port).join(' ')}`
 
 export async function setTailscaleHttps(on: boolean): Promise<{ ok: boolean; message: string }> {
   await detectTunnels()
@@ -260,17 +271,21 @@ export async function setTailscaleHttps(on: boolean): Promise<{ ok: boolean; mes
     return { ok: https === (on ? 'on' : 'off'), message: '' }
   // --bg: kept by Tailscale itself, restarts included
   const args = on
-    ? ['serve', '--bg', servedHere(load().port)]
-    : ['serve', `--https=${HTTPS_PORT}`, 'off']
+    ? serveArgs(load().port)
+    : ['serve', `--${httpsOldWay ? 'https' : 'tls-terminated-tcp'}=${HTTPS_PORT}`, 'off']
   const r = await run(path, args, 20_000)
   await detectTunnels()
   const ok = tailscale.https === (on ? 'on' : 'off')
   return { ok, message: ok ? '' : r.out.trim().slice(0, 300) || 'Tailscale did not answer' }
 }
 
-// The port of the server changed: the address goes to the new one
+// The port of the server changed, or the address is still served the old way
 async function moveHttps(): Promise<void> {
-  if (tailscale.path) await run(tailscale.path, ['serve', '--bg', servedHere(load().port)], 20_000)
+  const { path } = tailscale
+  if (path) {
+    if (httpsOldWay) await run(path, ['serve', `--https=${HTTPS_PORT}`, 'off'], 20_000)
+    await run(path, serveArgs(load().port), 20_000)
+  }
   await detectTunnels()
 }
 
@@ -599,38 +614,8 @@ function readBody(req: IncomingMessage): Promise<string> {
 }
 const bodyStatus = (e: unknown): number => (e instanceof TooLarge ? 413 : 400)
 
-// Candles of the web client's indicator runs: the phone sends a chart's bars once, then only the last ones (the
-// upload of a whole chart took seconds on mobile data for every indicator). Key = hash of the bars, made by the client.
-const keptCandles = new Map<string, Candle[]>() // oldest first
-const KEPT_CANDLES_MAX = 32
-class CandlesNotKept extends Error {}
-
-function withKeptCandles(req: IndicatorRunRequest): IndicatorRunRequest {
-  const base = req.candlesBase
-  if (!base) return req
-  const out: IndicatorRunRequest = { ...req }
-  delete out.candlesBase
-  const candles = Array.isArray(req.candles) ? req.candles : []
-  if (typeof base.key !== 'string' || !Number.isInteger(base.length) || base.length < 0)
-    throw new CandlesNotKept()
-  if (base.store) {
-    if (base.length <= candles.length) {
-      keptCandles.delete(base.key)
-      keptCandles.set(base.key, candles.slice(0, base.length))
-      while (keptCandles.size > KEPT_CANDLES_MAX)
-        keptCandles.delete(keptCandles.keys().next().value as string)
-    }
-    return out
-  }
-  const kept = keptCandles.get(base.key)
-  if (!kept || kept.length !== base.length) throw new CandlesNotKept()
-  keptCandles.delete(base.key) // most recently used goes last
-  keptCandles.set(base.key, kept)
-  out.candles = kept.concat(candles)
-  return out
-}
-
 // Long answers made of dated rows, sent as columns to a client that can read them (X-Rows: 1)
+const CANDLE_CHANNELS = new Set(['candles:get', 'candles:live'])
 const ROW_CHANNELS = new Set(['indicators:run', 'candles:get'])
 
 const errorOf = (body: unknown): string =>
@@ -651,13 +636,17 @@ async function rpc(
   let args = Array.isArray(msg.args) ? msg.args : []
   try {
     if (channel === 'indicators:run' && args[0] && typeof args[0] === 'object')
-      args = [withKeptCandles(args[0] as IndicatorRunRequest), ...args.slice(1)]
-  } catch {
-    return { status: 409, body: { ok: false, error: 'Candles not kept: send them all' } }
+      args = [wholeRun(args[0] as IndicatorRunRequest), ...args.slice(1)]
+    if (channel === 'candles:keep')
+      return { status: 200, body: { ok: true, result: keepCandles(args[0]) } }
+  } catch (e) {
+    if (!(e instanceof NotKept)) return { status: 400, body: { ok: false, error: errorText(e) } }
+    return { status: 409, body: { ok: false, error: 'Not kept: send it all' } }
   }
   try {
     const result = await callRemote(channel, args, replyTo(client))
     addRemoteCall(address, channel)
+    if (CANDLE_CHANNELS.has(channel)) rememberCandles(asRecord(result).candles)
     if (req.headers['x-rows'] === '1' && ROW_CHANNELS.has(channel))
       return { status: 200, body: { ok: true, rows: true, result: packRows(result ?? null) } }
     return { status: 200, body: { ok: true, result: result ?? null } }
@@ -719,6 +708,8 @@ function clientOf(req: IncomingMessage): string {
   if (!loop) return ip
   const cf = req.headers['cf-connecting-ip']
   if (typeof cf === 'string') return cf
+  // tailscale serve does not say which device it is (one name for all of them)
+  if (tailscale.url && req.headers.host === tailscale.url) return 'https'
   const forwarded = String(req.headers['x-forwarded-for'] ?? '')
   return isIP(forwarded) ? forwarded : ip
 }
@@ -1048,6 +1039,8 @@ export function initServer(d: ServerDeps): void {
   setRemoteScriptsReader(() => load().remoteScripts)
   deps = d
   app.on('before-quit', stop)
-  void detectTunnels()
+  void detectTunnels().then(() => {
+    if (httpsOldWay && load().enabled) void moveHttps()
+  })
   if (load().enabled) start()
 }

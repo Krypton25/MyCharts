@@ -631,6 +631,7 @@ export const chart = {
   sessRegularTip: 'Only the regular session bars (09:30 – 16:00 New York)',
   keyTest: 'Test',
   keyTestTip: 'Checks the saved key with one small request',
+  enlargeChartTip: 'Enlarge the chart over the indicator panes (or double-click it)',
   recenterTip: 'Jump to the latest bar (Home)',
   scrollUp: 'Scroll up',
   scrollDown: 'Scroll down',

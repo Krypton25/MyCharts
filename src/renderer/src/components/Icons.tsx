@@ -328,3 +328,22 @@ export function CodeIcon({ width = 12 }: { width?: number }): React.JSX.Element 
     </svg>
   )
 }
+
+// The chart takes the whole height: a frame with an arrow up and one down
+export function EnlargeHeightIcon(): React.JSX.Element {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M1 .8h10M1 11.2h10M6 2.8v6.4M4.2 4.4 6 2.6l1.8 1.8M4.2 7.6 6 9.4l1.8-1.8" />
+    </svg>
+  )
+}

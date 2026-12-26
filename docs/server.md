@@ -140,8 +140,11 @@ send. Anyone who sees it gets in: shown only on demand.
 - Speed (v3.62): answers over 1 KB, the page files and the proxied Vite modules are gzipped when the browser accepts
   it (plain http: gzip, not br); `npm run dev` passes `If-None-Match` to Vite, so a reload gets 304 for unchanged
   modules. A call over 16 KB leaves the browser gzipped (`Content-Encoding: gzip`, unzipped size limit 4 MB).
-  `indicators:run` from a browser sends a chart's candles once (`candlesBase.store`), then only the last 2 bars plus
-  `candlesBase {key, length}`; the server keeps 32 lists and answers 409 when it lost one (the client sends it all).
+  `indicators:run` from a browser only carries the last 2 bars: the candles are named (`candlesBase {key, length}`,
+  `shared/candleBlocks.ts`, `main/server/keptCandles.ts`), by blocks the PC kept when it sent them (`candles:get`,
+  `candles:live`); the few it lacks are given in small calls (`candles:keep`). The code is named too (`codeKey`), among
+  the scripts the PC trusts. 409 when the server lost something: the client gives it again. A call without an answer is
+  sent again after 12, 25 and 50 s.
   The built app is much faster to open than `npm run dev` (one minified bundle instead of hundreds of modules).
 - **`X-Rows: 1`**: a client that sends this header gets the answers of `candles:get` and `indicators:run` as columns
   instead of a list of objects, which repeats field names and times on every row (`shared/wireRows.ts`, `rows: true` in
@@ -224,14 +227,16 @@ Free for personal use. A private, encrypted network between _your_ devices.
 3. On the phone: `http://100.x.y.z:8765` + the token. Works on mobile data as if at home.
 
 MyCharts reads `tailscale status --json` and `tailscale serve status --json`. It changes one thing, on request and after showing the
-command: _Private https address_ runs `tailscale serve --bg http://127.0.0.1:<port>` (off: `tailscale serve --https=443 off`),
-never over something else already served there.
+command: _Private https address_ runs `tailscale serve --bg --tls-terminated-tcp=443 tcp://127.0.0.1:<port>`
+(off: `tailscale serve --tls-terminated-tcp=443 off`), never over something else already served there. Not the web server of
+Tailscale (`--bg <port>`, used by v3.176 and changed at start-up): it talks HTTP/2, one connection for everything, and Firefox
+holds on to it once dead (a phone changing network) until it is restarted; measured with a real Firefox: still stuck after 45 s,
+against 6 s with separate connections. In exchange, all the devices of that address have one name (`https`) in the activity list.
 
 **Notifications** (`main/push/`): Web Push without a library (`webPush.ts`: RFC 8291 encryption, RFC 8292 signature). A browser
 subscribes through `push:subscribe`; the PC only writes to the push services of the browsers (`isPushEndpoint`,
 `shared/push.ts`). Keys and devices are in `push.json`, the private key encrypted. A new server token forgets every device. The
 service worker is `renderer/public/sw.js`; it shows nothing while the page is on screen.
-(Optional, by hand: `tailscale serve --bg 8765` gives an `https://` address on the tailnet; not needed.)
 
 ### Cloudflare quick tunnel
 

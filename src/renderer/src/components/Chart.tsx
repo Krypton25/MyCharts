@@ -148,6 +148,7 @@ const MAX_GAP_AFTER_SHRINK = 1 / 3 // share of the width
 const UPKEEP_SLOWER = 3 // Performance mode: the polls that keep labels and buttons in step with the chart run 3x less often
 const AXIS_STRIP_HEIGHT = 28 // height of the A / L zone (same value in main.css)
 const EXT_ROW_HEIGHT = 20 // the Ext button above A / L, when the symbol has extended sessions
+const RESTORE_ABOVE_AXIS = 56 // the way out of an enlarged pane: at its bottom, above the event marks
 const ZONE_ROW_HEIGHT = 16 // the time zone button in the corner of the axes (.axis-zone): A / L sits above it
 
 // The boxes of the price axis (A / L, Ext, currency) are painted over the axis, one pixel narrower than it: the
@@ -251,6 +252,8 @@ interface ChartProps {
   followLast?: boolean
   viewToken?: number // changes when the view must start over (start / end of a replay): last bars, Auto scale
   recenterToken?: number // each change brings the view back to the latest bar (button at the top right of the cell)
+  enlargeToken?: number // each change enlarges the price pane over the indicator panes (button beside the one above)
+  onCanEnlarge?: (can: boolean) => void // there are indicator panes to push away, and nothing is enlarged yet
   focusTime?: number | null // a date to center once (lib/chartFocus.ts), given when its bar is loaded
   onPickTime?: (time: number) => void // bar replay: the next click on a bar reports its time
   syncId?: string // identifies this chart in the grid
@@ -284,6 +287,8 @@ function Chart({
   followLast,
   viewToken = 0,
   recenterToken = 0,
+  enlargeToken = 0,
+  onCanEnlarge,
   focusTime = null,
   onPickTime,
   syncId = '',
@@ -2076,6 +2081,13 @@ function Chart({
     prevRecenterRef.current = recenterToken
     navRef.current('nav:reset')
   }, [recenterToken])
+  // "Enlarge the chart" button: same as a double-click on the price pane, which a phone does not have
+  const prevEnlargeRef = useRef(enlargeToken)
+  useEffect(() => {
+    if (prevEnlargeRef.current === enlargeToken) return
+    prevEnlargeRef.current = enlargeToken
+    setMaxPane(0)
+  }, [enlargeToken])
   useEffect(() => {
     navRef.current = (id) => {
       const fast = id.endsWith('Fast')
@@ -2256,6 +2268,8 @@ function Chart({
   const paneRows = indicatorLegend.filter((it) => !it.overlay && it.paneIndex !== null)
 
   usePaneMemory(chartRef, indicators, paneRows, paneHeights, maxPane !== null || focusPane !== null)
+  const canEnlarge = paneRows.length > 0 && !maxed
+  useEffect(() => onCanEnlarge?.(canEnlarge), [canEnlarge, onCanEnlarge])
   const offRows = indicatorLegend.filter((it) => !it.overlay && it.paneIndex === null)
   // The volume row folds with the indicators (▴ / ▾ of the legend) and counts among them
   const volumeRow = !volSettings.removed && hasVolume
@@ -2518,17 +2532,6 @@ function Chart({
             )}
           </div>
           {maxedRow && renderIndicator(maxedRow, true)}
-          {maxPane === 0 && (
-            <div className="legend-row">
-              <button
-                className="legend-eye on"
-                title={t('restorePane')}
-                onClick={() => setMaxPane(null)}
-              >
-                ⤡ {t('restorePane')}
-              </button>
-            </div>
-          )}
           {!maxInd && !small && (
             <>
               {(compares ?? []).map((c) => {
@@ -2728,7 +2731,13 @@ function Chart({
           </>
         )}
       {maxed && maxPane !== null && paneTops[maxPane] !== undefined && (
-        <div className="pane-arrows" style={{ top: paneTops[maxPane] + 4, right: axisWidth + 8 }}>
+        <div
+          className="pane-arrows"
+          style={{
+            top: paneTops[maxPane] + (paneHeights[maxPane] ?? 0) - RESTORE_ABOVE_AXIS,
+            right: axisWidth + 8
+          }}
+        >
           <button
             className="pane-restore"
             title={t('restorePaneTip')}

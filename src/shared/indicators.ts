@@ -47,10 +47,10 @@ export interface IndicatorRunRequest {
   // Main process: say which other timeframes the script reads (`needs` in the answer) before running it on the whole
   // history without them. Runs as usual when it reads none.
   askFirst?: boolean
-  // Web client only (lib/webApi.ts, main/server/server.ts), removed before the handler sees the request: the first `length`
-  // candles are the ones the server keeps under `key`, `candles` holds only the rest. With `store`, `candles` is the
-  // whole list and the server keeps its first `length` under `key` for the next runs.
-  candlesBase?: { key: string; length: number; store?: boolean }
+  // Web client only (lib/webApi.ts, main/server/keptCandles.ts), removed before the handler sees the request: the first `length`
+  // candles are the ones the server keeps under `key` (shared/candleBlocks.ts), `candles` holds only the rest
+  candlesBase?: { key: string; length: number }
+  codeKey?: string // the same for the code: its short name (shared/codeKey.ts), `code` is empty
 }
 
 // An alert() call (or an alertcondition() whose condition is true) of a script, on one bar

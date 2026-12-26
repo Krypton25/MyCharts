@@ -56,7 +56,8 @@ gives for free, to your own devices only.
    says too much, change it first in the Tailscale admin console (*Machines* → *Edit machine name*).
 2. **Account**: admin console → [DNS](https://login.tailscale.com/admin/dns) → *HTTPS Certificates* → *Enable HTTPS*.
    Any browser will do, the phone's included.
-3. **PC**: Server popover → search button → *Private https address*. It runs `tailscale serve --bg http://127.0.0.1:8765`.
+3. **PC**: Server popover → search button → *Private https address*. It runs
+   `tailscale serve --bg --tls-terminated-tcp=443 tcp://127.0.0.1:8765`.
 4. **Phone**: open the new `https://….ts.net` address (link or QR code of the popover, or *Open the https address* in the Alerts panel of the old page: no token to type),
    then the Alerts panel → *Notifications* → *Test*, and lock the screen. On an iPhone (iOS 16.4 or later), add the page to
    the home screen first and open it from there.

@@ -1,6 +1,8 @@
 import { createApi, type Transport } from '../../../shared/api'
 import type { PrefChange } from '../../../shared/sync'
 import { isDeviceKey } from '../../../shared/sync'
+import { blocksOf, candlesKey, KEEP_TAIL, type KeepResponse } from '../../../shared/candleBlocks'
+import { codeKey } from '../../../shared/codeKey'
 import { unpackRows } from '../../../shared/wireRows'
 import type { IndicatorRunRequest } from '../../../shared/indicators'
 import type { Candle } from '../../../shared/types'
@@ -16,9 +18,9 @@ import { keepToken, keptToken } from './webToken'
 // GET /api/events (Server-Sent Events). Sync rules: docs/sync.md.
 
 const BUSY_RETRIES = 3
-// An indicator run lost on the way (phone changing network) gives no error: each try has a limit, then it is sent again.
+// A call lost on the way (phone changing network) gives no error: each try has a limit, then it is sent again.
 // The server answers at once, or says at once that the answer comes later, so this is time on the network only.
-const RUN_TRIES_MS = [12_000, 25_000, 50_000]
+const TRIES_MS = [12_000, 25_000, 50_000]
 const LEAVE_MS = 30_000
 const RETRY_MS = 3000
 const FIRST_RETRY_MS = 1000
@@ -79,9 +81,10 @@ const TOLD_FAILURES = new Set([
 ])
 
 const ZIP_UPLOAD_MIN = 16 * 1024 // a bigger call is gzipped before it leaves the phone
-const KEEP_TAIL = 2 // last bars of a chart, which Live keeps changing: always sent with an indicator run
 const KEEP_MIN = 50 // fewer bars than this are just sent
-const KEEP_MAX = 64 // candle lists remembered as sent
+const KEEP_MAX = 64 // candle lists remembered as given
+const GIVE_BLOCKS = 4 // about 500 candles, 15 KB once gzipped
+const GIVE_AT_ONCE = 3
 
 // Big calls (a chart's candles for an indicator, a long list of drawings) leave the phone gzipped when the browser
 // can do it; the server unzips them (main/server/server.ts readBody)
@@ -89,31 +92,6 @@ async function zipBody(text: string): Promise<ArrayBuffer | null> {
   if (text.length < ZIP_UPLOAD_MIN || typeof CompressionStream !== 'function') return null
   const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))
   return new Response(stream).arrayBuffer()
-}
-
-// Hash of the first `n` candles (every field), so the server can tell which list it already keeps
-const hashF64 = new Float64Array(1)
-const hashU32 = new Uint32Array(hashF64.buffer)
-function candlesKey(cs: Candle[], n: number): string {
-  let a = 0x811c9dc5 ^ n
-  let b = 0x9e3779b9
-  const mix = (v: number): void => {
-    hashF64[0] = v
-    a = Math.imul(a ^ hashU32[0], 0x01000193)
-    a = Math.imul(a ^ hashU32[1], 0x01000193)
-    b = Math.imul(b ^ hashU32[1], 0x85ebca6b) ^ (b >>> 13)
-    b = Math.imul(b ^ hashU32[0], 0xc2b2ae35) ^ (b >>> 16)
-  }
-  for (let i = 0; i < n; i++) {
-    const c = cs[i]
-    mix(c.time)
-    mix(c.open)
-    mix(c.high)
-    mix(c.low)
-    mix(c.close)
-    mix(c.volume)
-  }
-  return `${n}-${(a >>> 0).toString(36)}-${(b >>> 0).toString(36)}`
 }
 
 // Firefox (seen on Android) fills canvas paths on the GPU, and that breaks on paths made of thousands of small
@@ -237,12 +215,11 @@ export async function bootWeb(): Promise<void> {
     })
   }
 
-  // `limit`: a new time limit for each request; `onReceived`: the PC has the whole call (its answer may come later)
+  // `limit`: a new time limit for each request
   const call = async (
     channel: string,
     args: unknown[],
-    limit: Limit = () => undefined,
-    onReceived?: () => void
+    limit: Limit = () => undefined
   ): Promise<unknown> => {
     const text = JSON.stringify({ channel, args })
     const zipped = await zipBody(text).catch(() => null)
@@ -267,7 +244,6 @@ export async function bootWeb(): Promise<void> {
       await new Promise((ok) => window.setTimeout(ok, i * 400 + Math.random() * 300))
       first = await post()
     }
-    if (first.ok) onReceived?.()
     const early = first.status === 202 ? ((await first.json()) as { later: string }) : null
     const r = early ? await fetchLater(early.later, limit) : first
     const body = (await r.json().catch((e) => {
@@ -287,10 +263,11 @@ export async function bootWeb(): Promise<void> {
     return body.rows ? unpackRows(body.result) : body.result
   }
 
-  const callRun = async (req: IndicatorRunRequest, onReceived?: () => void): Promise<unknown> => {
-    for (const ms of RUN_TRIES_MS) {
+  // For calls that can be made twice: one lost on the way is sent again
+  const callSure = async (channel: string, arg: unknown): Promise<unknown> => {
+    for (const ms of TRIES_MS) {
       try {
-        return await call('indicators:run', [req], () => AbortSignal.timeout(ms), onReceived)
+        return await call(channel, [arg], () => AbortSignal.timeout(ms))
       } catch (e) {
         if (!isTimeout(e)) throw e
       }
@@ -298,40 +275,62 @@ export async function bootWeb(): Promise<void> {
     throw new Error(t('webRunLost'))
   }
 
-  // Indicator runs: a chart's candles go to the PC once, the next runs (other indicators, Live) send only the last bars.
-  // Runs started together wait until the PC has the list. A server that lost it answers 409: send it all again.
-  const sentCandles = new Map<string, Promise<unknown>>() // key -> the PC has that list
+  // Makes sure the PC holds this list of candles (shared/candleBlocks.ts). It sent most of them: only the blocks it does
+  // not know are sent, a few at a time, so that a slow network never has to start a long upload over again.
+  const giveCandles = async (cs: Candle[], key: string): Promise<void> => {
+    const list = blocksOf(cs)
+    const blocks = list.map((b) => candlesKey(b))
+    const ask = (give?: Candle[][]): Promise<KeepResponse> =>
+      callSure('candles:keep', { key, blocks: give ? [] : blocks, give }) as Promise<KeepResponse>
+    const { missing } = await ask()
+    if (missing.length === 0) return
+    for (let i = 0; i < missing.length; i += GIVE_BLOCKS * GIVE_AT_ONCE)
+      await Promise.all(
+        Array.from({ length: GIVE_AT_ONCE }, (_, k) => {
+          const from = i + k * GIVE_BLOCKS
+          const part = missing.slice(from, from + GIVE_BLOCKS)
+          return part.length > 0 ? ask(part.map((at) => list[at])) : undefined
+        })
+      )
+    if ((await ask()).missing.length > 0) throw new Error(t('webRunLost'))
+  }
+
+  const codeKeys = new Map<string, string>() // read once per script
+  const keyOfCode = (code: string): string => {
+    const key = codeKeys.get(code) ?? codeKey(code)
+    codeKeys.set(code, key)
+    return key
+  }
+
+  // Indicator runs name the script and the candles of the chart, and only carry the last bars. Runs started together
+  // share one giveCandles. A server that misses something answers 409: all is given again, once.
+  const givenCandles = new Map<string, Promise<void>>() // key -> the PC has that list
   const runIndicator = async (req: IndicatorRunRequest): Promise<unknown> => {
     const n = req.candles.length - KEEP_TAIL
-    if (n < KEEP_MIN) return callRun(req)
+    if (n < KEEP_MIN) return callSure('indicators:run', req)
     const key = candlesKey(req.candles, n)
-    const sending = sentCandles.get(key)
-    if (
-      sending &&
-      (await sending.then(
-        () => true,
-        () => false
-      ))
-    ) {
-      try {
-        const short = { ...req, candles: req.candles.slice(n), candlesBase: { key, length: n } }
-        return await callRun(short)
-      } catch (e) {
-        if (!(e instanceof HttpError && e.status === 409)) throw e
-      }
+    const given = (): Promise<void> => {
+      const known = givenCandles.get(key)
+      if (known) return known
+      const giving = giveCandles(req.candles.slice(0, n), key)
+      givenCandles.set(key, giving)
+      while (givenCandles.size > KEEP_MAX)
+        givenCandles.delete(givenCandles.keys().next().value as string)
+      giving.catch(() => givenCandles.get(key) === giving && givenCandles.delete(key))
+      return giving
     }
-    let received = (): void => undefined
-    const arrived = new Promise<void>((ok) => (received = ok))
-    const run = callRun({ ...req, candlesBase: { key, length: n, store: true } }, received)
-    const sent = Promise.race([arrived, run])
-    sentCandles.delete(key)
-    sentCandles.set(key, sent)
-    while (sentCandles.size > KEEP_MAX)
-      sentCandles.delete(sentCandles.keys().next().value as string)
-    sent.catch(() => {
-      if (sentCandles.get(key) === sent) sentCandles.delete(key)
-    })
-    return run
+    const short = { ...req, candles: req.candles.slice(n), candlesBase: { key, length: n } }
+    const named = { ...short, code: '', codeKey: keyOfCode(req.code) }
+    const giving = given()
+    await giving
+    try {
+      return await callSure('indicators:run', named)
+    } catch (e) {
+      if (!(e instanceof HttpError && e.status === 409)) throw e
+      if (givenCandles.get(key) === giving) givenCandles.delete(key)
+      await given()
+      return callSure('indicators:run', short)
+    }
   }
 
   // The token is checked on the first real call; a wrong one brings the form back

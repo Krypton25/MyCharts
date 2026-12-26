@@ -20,6 +20,7 @@ import { CALC_PROVIDER } from '../../../shared/expr'
 import { DRAG_SYMBOL, readDraggedSymbol } from '../lib/dragSymbol'
 import { onAction, type ActionId } from '../lib/actions'
 import CompareButton from './CompareButton'
+import { EnlargeHeightIcon } from './Icons'
 import { symbolLabel } from '../lib/symbolLabel'
 import { isIntraday, timeframeLabel, timeframeSeconds } from '../lib/timeframes'
 import { indexAtOrBefore } from '../../../shared/barAxis'
@@ -505,6 +506,8 @@ function ChartCellInner({
   }, [providerId, symbol, timeframe, cell])
   // The view starts over (last bars, Auto scale) when the replay starts and when it ends
   const [viewToken, setViewToken] = useState(0)
+  const [enlargeToken, setEnlargeToken] = useState(0) // "enlarge the chart" button
+  const [canEnlarge, setCanEnlarge] = useState(false)
   const [recenterToken, setRecenterToken] = useState(0) // "jump to the latest bar" button
   const startReplay = useCallback((time: number): void => {
     setReplay({ phase: 'on', time, playing: false, speed: 2 })
@@ -618,6 +621,8 @@ function ChartCellInner({
         followLast={replayOn}
         viewToken={viewToken}
         recenterToken={recenterToken}
+        enlargeToken={enlargeToken}
+        onCanEnlarge={setCanEnlarge}
         focusTime={focusTime}
         onPickTime={replay?.phase === 'pick' ? startReplay : undefined}
         chartType={chartType}
@@ -706,6 +711,16 @@ function ChartCellInner({
         )}
         {timeBased && (
           <CompareButton providers={providers} onPick={(pid, sym) => compare.add(pid, sym)} />
+        )}
+        {canEnlarge && (
+          <button
+            className="cell-max"
+            title={t('enlargeChartTip')}
+            aria-label={t('enlargeChartTip')}
+            onClick={() => setEnlargeToken((n) => n + 1)}
+          >
+            <EnlargeHeightIcon />
+          </button>
         )}
         <button
           className="cell-max"
