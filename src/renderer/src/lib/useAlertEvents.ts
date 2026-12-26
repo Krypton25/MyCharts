@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AlertLogEntry } from '../../../shared/alerts'
+import { useAlertDevice, vibrate } from './alertDevice'
 import { playAlertSound, unlockAlertSound, useAlertVolume } from './alertSound'
 
 const TOAST_MS = 9000
@@ -12,10 +13,11 @@ export function useAlertEvents(openSymbol: (providerId: string, symbol: string) 
 } {
   const [toasts, setToasts] = useState<AlertLogEntry[]>([])
   const [volume] = useAlertVolume()
-  const volumeRef = useRef(volume)
+  const [device] = useAlertDevice()
+  const reactionRef = useRef({ volume, device })
   const openRef = useRef(openSymbol)
   useEffect(() => {
-    volumeRef.current = volume
+    reactionRef.current = { volume, device }
     openRef.current = openSymbol
   })
 
@@ -31,7 +33,10 @@ export function useAlertEvents(openSymbol: (providerId: string, symbol: string) 
 
   useEffect(() => {
     const offFired = window.api.alerts.onFired((e) => {
-      if (e.sound) playAlertSound(volumeRef.current)
+      const { volume, device } = reactionRef.current
+      if (e.sound && device.sound) playAlertSound(volume)
+      if (e.sound && device.vibrate) vibrate()
+      if (!device.banner) return
       setToasts((list) => [e.entry, ...list.filter((x) => x.id !== e.entry.id)].slice(0, 4))
       window.setTimeout(
         () => setToasts((list) => list.filter((x) => x.id !== e.entry.id)),

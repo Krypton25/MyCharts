@@ -43,6 +43,8 @@ const DEVICE_EXACT = new Set([
   'marketOverview',
   'watchlistColWidths',
   'watchlistTouchReorder', // padlock of the rows, touch screens only
+  'alertVolume', // with `alertDevice`: a phone rings, vibrates or stays quiet by itself
+  'alertDevice',
   'legendCollapsed',
   'legendValuesAll',
   'moWidth',

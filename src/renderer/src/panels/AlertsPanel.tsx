@@ -12,6 +12,8 @@ import ConfirmButton from '../components/ConfirmButton'
 import { RefreshIcon } from '../components/Icons'
 import { runAction } from '../lib/actions'
 import { useAlertVolume } from '../lib/alertSound'
+import { useAlertDevice } from '../lib/alertDevice'
+import AlertDeviceToggles from '../components/AlertDeviceToggles'
 import { timeframeLabel } from '../lib/timeframes'
 import {
   ALERT_METRIC_NAME,
@@ -145,6 +147,7 @@ function AlertsPanel({
   const [webhook, setWebhook] = useState(false)
   const [webhookUrl, setWebhookUrl] = useState('') // '' = none set (or a browser, which cannot see it)
   const [volume] = useAlertVolume()
+  const [device] = useAlertDevice()
   const [alTfs, setAlTfs] = useState<Timeframe[]>([timeframe]) // timeframes of an indicator alert (a price alert has none)
   const alTf = alTfs[0]
   const [listId, setListId] = useState('') // '' = the symbol of the chart; otherwise a watchlist scanned whole
@@ -419,9 +422,10 @@ function AlertsPanel({
           title={t('alSoundOpen')}
           onClick={() => runAction('settings:alerts')}
         >
-          {volume === 0 ? '🔇' : '🔊'} {volume}%
+          {volume === 0 || !device.sound ? '🔇' : '🔊'} {volume}%
         </button>
       </div>
+      {window.api.remote && <AlertDeviceToggles />}
 
       {form && (
         <div className="al-form">

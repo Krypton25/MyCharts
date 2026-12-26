@@ -39,6 +39,13 @@
   flex-wrap: wrap;
   gap: 4px;
 }
+.al-device {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0 8px;
+}
 .al-check {
   display: flex;
   align-items: center;

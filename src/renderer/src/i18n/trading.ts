@@ -14,6 +14,13 @@ export const trading = {
   alSoundTitle: 'Alert sound',
   alSoundInfo:
     'Volume of the sound played by the app when an alert fires. 0% = silent. Each alert can also have its sound turned off.',
+  alSoundInfoRemote:
+    'For this phone or browser only: the PC keeps its own volume. The page must be open: a phone puts a page left in the background to sleep, and its alerts wait in the Alerts panel. Each alert can also have its sound turned off.',
+  alDevTitle: 'On this device',
+  alDevTip: 'What an alert does on this phone or browser. The PC keeps its own settings.',
+  alDevSound: 'Sound',
+  alDevVibrate: 'Vibration',
+  alDevBanner: 'Banner',
   alSoundVolume: 'Volume',
   alSoundListen: 'Listen',
   alSoundOpen: 'Volume of the alert sound (opens the settings)',

@@ -1,86 +1,100 @@
 # MyCharts
 
-A crypto-first charting app for Windows 11, built to feel like a full charting platform while keeping everything on your own
-computer. No account, no cloud, no telemetry: market data comes from free sources, is cached locally, and the app keeps
-working offline with what it has. Coins first, and US stocks, indices, metals and energy too. Free software (AGPL-3.0), without ads.
+A charting app for your own computer: coins first, US stocks, indices, metals and energy too. Everything runs and stays
+on your PC: no account, no cloud, no telemetry, no ads. Free software (AGPL-3.0).
 
-macOS and Linux versions are **experimental**: they are built from the same code but have not been tried on real machines yet.
+**[Download](https://github.com/Krypton25/MyCharts/releases)** for Windows 11. macOS and Linux builds are
+_experimental_: made from the same code, not tried on real machines yet. [How to install](#install)
 
-![A daily bitcoin chart with its indicators, and a watchlist](docs/images/chart.png)
+![A daily chart of SPY with auto drawings, moving averages, RSI and a watchlist](docs/images/chart.png)
 
-| Bitcoin | Rates and the economy | Screener |
-| --- | --- | --- |
-| ![Bitcoin panel](docs/images/bitcoin.png) | ![Macro panel](docs/images/macro.png) | ![Screener](docs/images/screener.png) |
+**Works without any key**: coins and contracts with their full history, contracts that follow US stocks, metals and oil at
+any hour, daily candles of thousands of US stocks and funds since September 2022.
+
+**Opens up with a free key of your own**, pasted once in Settings > Market data:
+
+| Free key | What it adds |
+| --- | --- |
+| [Alpaca](https://alpaca.markets/) | **Option chains and strategies**, gamma exposure, live US stocks, years of history on every timeframe, today's rankings and headlines |
+| [Twelve Data](https://twelvedata.com/) | Markets outside the United States, and another source for US stocks |
+
+## A look inside
+
+### Options strategies and a check of your plan
+
+<table><tr>
+<td width="50%" valign="top"><img src="docs/images/options-strategies.png" alt="Options panel: strategies on SPY with their payoff"></td>
+<td width="50%" valign="top"><img src="docs/images/plan-check.png" alt="Plan check of a swing trade on SPY, rated B"></td>
+</tr><tr>
+<td valign="top"><b>Options.</b> Paste a free Alpaca key and the panel opens: chain, volatility, and the classic strategies built from
+real strikes, with cost, breakeven, chance of profit and when each one makes sense. Prices are indicative.</td>
+<td valign="top"><b>Plan check.</b> Type an entry, a stop and a target: reward against risk, ATR, levels on the way, trend and coming events are
+rated, with what would make the plan better.</td>
+</tr></table>
+
+### Cycles and seasons
+
+<table><tr>
+<td width="50%" valign="top"><img src="docs/images/bitcoin-cycles.png" alt="Bitcoin panel: four-year cycle, market phases and bottom signals"></td>
+<td width="50%" valign="top"><img src="docs/images/seasonality.png" alt="Seasonality of SPY by month, quarter and day"></td>
+</tr><tr>
+<td valign="top"><b>Bitcoin from the inside.</b> Cycles, valuation, holders, network, derivatives and flows: more than forty series since 2010.</td>
+<td valign="top"><b>Seasonality.</b> How any symbol did by month, quarter, day or hour, next to other tickers.</td>
+</tr></table>
+
+### Test an idea before trusting it
+
+<table><tr>
+<td width="50%" valign="top"><img src="docs/images/optimize.png" alt="Heat map of 130 backtests of a moving average cross"></td>
+<td width="50%" valign="top"><img src="docs/images/patterns-backtest.png" alt="Backtest of the harmonic patterns on SPY"></td>
+</tr><tr>
+<td valign="top"><b>Strategy tester.</b> Build a strategy from rules, without code, or in Pine Script. <i>Optimize</i> runs every combination
+of two settings and compares them with buy and hold. The best square of the past is not a promise.</td>
+<td valign="top"><b>Patterns backtest.</b> Harmonics, chart patterns, candles, gaps, Fibonacci and divergences, tested with your own targets, the losing ones included.</td>
+</tr><tr>
+<td valign="top"><img src="docs/images/screener.png" alt="Screener looking for a Supertrend signal"></td>
+<td valign="top"><img src="docs/images/indicators.png" alt="Bitcoin with Bollinger Bands, SuperTrend and MACD"></td>
+</tr><tr>
+<td valign="top"><b>A screener that reads any indicator</b>, yours included: a line that crosses, a colour that turns, an alert that fires.</td>
+<td valign="top"><b>More than a hundred indicators</b>, and your own in Pine Script, JavaScript or TypeScript. Harmonics, gaps, patterns and
+Fibonacci levels draw themselves.</td>
+</tr></table>
+
+### The whole market, and the economy
+
+<table><tr>
+<td width="40%" valign="top"><img src="docs/images/market-overview.png" alt="Market overview of the United States"></td>
+<td width="60%" valign="top"><img src="docs/images/macro-yields.png" alt="Macro panel: rates and yield curves"></td>
+</tr><tr>
+<td valign="top"><b>Market overview.</b> United States, Canada, Europe, Asia, crypto, commodities and currencies.</td>
+<td valign="top"><b>Macro.</b> Yield curves of five regions, next central bank decisions, recession signals and liquidity, from the official sources.</td>
+</tr></table>
+
+### A trading course in the app
+
+<table><tr>
+<td width="50%" valign="top"><img src="docs/images/education-risk.png" alt="Education panel: position sizing with a calculator"></td>
+<td width="50%" valign="top"><img src="docs/images/education-market.png" alt="Education panel: market structure"></td>
+</tr><tr>
+<td colspan="2">Short illustrated lessons, from the first candle to risk, options and macro, on three levels, with a glossary.</td>
+</tr></table>
+
+### On your phone
+
+<img src="docs/images/phone.png" width="60%" alt="The app on a phone: a chart and the alerts">
+
+The PC serves the same app to a browser, at home or through Tailscale. Alerts have their own sound settings on each device.
+[How to set it up](docs/remote-access.md). Anyone holding the access token can run scripts on the PC: keep it private.
+
+**Also inside**: alerts on whole watchlists, bar replay, paper trading, a journal, a calendar and official news, US company
+figures from the SEC, crypto market caps and dominances, drawings, profiles and templates.
 
 ## What it is not
 
-- **Not a broker, and no real orders.** MyCharts never sends an order anywhere. Paper trading, backtests and option
-  strategies are simulations.
-- **Not financial advice.** Indicators, signals, scores, patterns and backtests are tools to study a chart. They can be
-  wrong, late or incomplete, and past results say nothing certain about the next ones. Decisions and their consequences are yours.
-- **Not a real-time terminal.** There is no tick-by-tick feed: Live mode asks the sources again at regular times. Without a
-  key, the daily candles of US stocks come during the next night.
-- **Not guaranteed to keep every source.** The app depends on free public services, which can change their terms or stop.
-- **Not an online service.** Nobody runs a server for you, and nobody can recover your data: from time to time, export
-  your profile (Settings > System > Profile) or copy the whole data folder (see _Install_). The backup of Settings > Database covers the market data only.
-
-## What makes it different
-
-- **Works out of the box, without any key.** Coins, spot and perpetual contracts, with their full history; contracts that follow
-  US stocks, indices, metals and energy, live and at any hour; daily candles of thousands of US stocks and funds since
-  September 2022. With a free key of your own, Alpaca and Twelve Data add more history and shorter timeframes. See
-  [Data and terms](#data-and-terms).
-- **Pine Script, JavaScript and TypeScript.** Indicators are written in Pine Script and run as is (PineTS), no translation step into
-  another language. They can also be written in JavaScript or TypeScript with the same functions (`ta.sma`, `plot`, `input.int`,
-  `label.new`...). Both share the editor (highlighting, completion), versions, the library of built-in scripts and the console.
-  Scripts run in a separate process, without access to your files or the internet.
-- **A screener that reads any indicator, yours included.** Beyond the usual filters (price, change, volume, RSI, MACD,
-  divergences, chart patterns), a scan can look for the signal of **any script of the library, built-in or written by you**,
-  with no code to add: a line that is drawn or not (an active gap, a supertrend side), a line above, below or crossing a level,
-  the close or another line, an `alertcondition()` that fired, or **the background colour the indicator paints**, picked by
-  colour as seen on the chart (a red zone that appears, a green zone that ends), all within the last N bars. Results fill in
-  while the scan runs and can be saved as screens.
-- **A strategy tester with automatic parameter optimization.** Backtest a Pine Script strategy, or build one **without code**
-  from entry and exit conditions (price against a moving average or a breakout level, RSI, MACD, the signal of any indicator),
-  each on its own timeframe: enter on daily bars, exit on weekly ones. The report covers net profit, drawdown, win rate,
-  profit factor, Sharpe and the trades marked on the chart. The **Optimize** tab then runs every combination of one or two
-  settings and shows the results as a heatmap, so the best settings are easy to spot. One click applies them.
-- **Auto drawings on the chart.** One button draws what the app finds by itself: Fibonacci levels, harmonic patterns, gaps and
-  chart patterns (head and shoulders, tops and bottoms, triangles, wedges, flags, cup and handle) and divergences.
-- **A backtest for the patterns themselves.** Harmonics, chart patterns, candles, gaps, Fibonacci levels and divergences are
-  tested on the symbol and timeframes you choose, with your own stops and targets, to see how each one really did. A **Seasonality** tab shows how a symbol did by month,
-  quarter and period of the year, next to other tickers.
-- **Alerts on a whole watchlist.** One alert can follow every ticker of a list, on several timeframes: indicator lines,
-  signals, patterns. Each ticker fires on its own.
-- **Bar replay.** Go back in time and play the chart bar by bar; indicators and auto drawings only see the bars played.
-- **Watchlists, yours and ready-made.** Your own lists with sections, colours and columns (market cap and fully diluted value of the
-  coins and of the US companies included), next to built-in lists: sectors, funds, world markets, coins by narrative.
-- **US stocks without a key.** The gainers, losers and most active of the last session, a screener over every one of them, market
-  value, P/E, dividend, ten years of results and the documents each company filed with the SEC.
-- **Calendar and official news.** The coming US and euro area releases, central bank decisions and expected results of your
-  stocks, and the press releases of nine public bodies, first-hand.
-- **The whole market at a glance.** The Market overview has one tab for crypto and one each for the United States, Canada, Europe, Asia,
-  commodities and currencies, with heat maps, ratios and the strength of the currencies.
-- **Crypto market caps.** TOTAL, TOTAL2, TOTAL3, the dominances (BTC.D, ETH.D, stablecoins) and the alt season index, built by the
-  app from the 200 biggest coins and charted like any symbol.
-- **A trading course inside the app.** The Trading Education panel goes from market basics to macro, with short lessons,
-  drawings, two levels and a glossary.
-- **One simple workspace, kept your way.** A single window (chart, toolbars, side panels) that splits into a grid when you want
-  several charts. Profiles keep separate setups, and templates save indicators, grids, drawing styles and the whole
-  look of the charts. Several sets of tabs can be kept and switched.
-- **Runs at the pace you choose.** The refresh rate is adjustable, from live to once a day, and a performance mode lightens the
-  work on slower computers.
-- **The same app on your phone or another computer.** The PC can serve the full interface to a web browser over your home
-  network or Tailscale, with a token: charts, indicators, drawings (with a finger too) and watchlists, with a phone layout on
-  small screens. See [docs/remote-access.md](docs/remote-access.md). Anyone holding the token can run scripts on the PC, so
-  keep it private.
-- **Bitcoin from the inside.** A panel with more than forty series of the network and of the holders since 2010 (realized price, MVRV,
-  profit and loss, hashrate, fees), cycle models, leverage, funding, order books, stablecoins and coins on the exchanges, with a few words on how to read each.
-- **Rates and the economy.** The Macro panel draws the yield curves of five regions on the dates you choose, the next decisions of
-  their central banks, recession signals and the liquidity series, straight from the central banks and treasuries.
-
-It also has drawings (lines, channels, Fibonacci, patterns, positions, shapes, stamps, images...),
-paper trading and a screener.
+- **Not a broker**: no real order is ever sent. Paper trading, backtests and option strategies are simulations.
+- **Not financial advice**: signals, scores and backtests can be wrong, late or incomplete. Your decisions stay yours.
+- **Not a real-time terminal**: Live mode asks the sources again at regular times, and free sources can change or stop.
+- **Not an online service**: nobody can recover your data. Export your profile from time to time (Settings > System > Profile).
 
 ## Install
 
@@ -114,12 +128,6 @@ npm run build:linux  # Linux AppImage, deb and tar.gz (on Linux)
 Each system builds its own installers. From Windows, `npm run build:linux:onwin` also makes a Linux `tar.gz`, but
 Windows cannot store the Unix "executable" mark: after extracting it on Linux, run
 `chmod +x mycharts chrome_crashpad_handler`, then start it with `./mycharts --no-sandbox`.
-
-**All three at once**: pushing a version tag (`git tag v3.96`, `git push origin v3.96`) makes GitHub Actions build the
-Windows, macOS and Linux installers on its own machines and attach them to a draft release
-(`.github/workflows/release.yml`); the _Run workflow_ button of the Actions tab builds them without a release.
-
-How the installers behave on a first launch: see _Install_ above.
 
 Contributions: [CONTRIBUTING.md](CONTRIBUTING.md). A security problem: [SECURITY.md](SECURITY.md), never a public issue.
 
