@@ -1414,7 +1414,7 @@ c_bear = input.color(#ef5350, 'Bearish', inline = 'div1', group = groupD)
 groupK = 'Trend card'
 show_card = input.bool(true, 'Trend card', inline = 'card', group = groupK, tooltip = 'How long the price has closed outside the cloud and how far it went, against the usual run on that side: the median of the last 50 runs of 5 closes or more. 1x = as usual. A wick into the cloud does not end a run, a close does. Then how far the price is from the fast MA, and what it all means in a few words. Point at a line of the card to read what it counts.')
 card_place = input.string('Top right', 'Card place', options = ['Top right', 'Middle right', 'Bottom right', 'Bottom left'], inline = 'card', group = groupK)
-show_marks = input.bool(true, 'M and X marks', inline = 'marks', group = groupK, tooltip = 'M: the run has lasted, or moved, a quarter more than usual. X: twice as much. A reason for care, not a signal: measured on 30 markets, the trend goes on about as often after them as after any candle.')
+show_marks = input.bool(true, 'M and X marks', inline = 'marks', group = groupK, tooltip = 'The size of the trend, not a buy or sell signal. M, mature: it has lasted, or moved, a quarter more than the usual trend on that side. X, extended: twice as much. Neither says the trend is ending: selling an X lost money on every group of markets measured.')
 mature_x = input.float(1.25, 'M from', minval = 0.1, maxval = 20, step = 0.05, inline = 'marks', group = groupK)
 extended_x = input.float(2, 'X from', minval = 0.1, maxval = 20, step = 0.1, inline = 'marks', group = groupK)
 c_mark = input.color(#b2b5be, 'Marks', inline = 'marks', group = groupK)
@@ -1664,7 +1664,7 @@ if show_card and barstate.islast and not na(ma_slowest)
     signed(x) => (x >= 0 ? '+' : '') + str.tostring(x, '0.0') + '%'
     title = run_side == 0 ? 'Inside the cloud: no clear trend' : (run_side == 1 ? 'Above the cloud' : 'Below the cloud') + (not known_run ? '' : stage == 2 ? ': extended' : stage == 1 ? ': mature' : ': developing')
     title_color = not known_run ? plain : stage == 2 ? #ff9800 : stage == 1 ? #ffd54f : #49cbbe
-    meaning = run_side == 0 ? 'A close outside the cloud starts a trend' : not known_run ? 'Too few past trends to compare' : stage == 2 ? 'Far past the usual trend: late to enter' : stage == 1 ? 'Past the usual trend, it can still go on' : math.max(time_x, price_x) < 0.75 ? 'Still young against a usual trend' : 'About as far as a usual trend'
+    meaning = run_side == 0 ? 'A close outside the cloud starts a trend' : not known_run ? 'Too few past trends to compare' : stage == 2 ? 'Far past the usual trend: strong, not a sign of its end' : stage == 1 ? 'Past the usual trend, it can still go on' : math.max(time_x, price_x) < 0.75 ? 'Still young against a usual trend' : 'About as far as a usual trend'
     // The fifth column stays empty: the tag of the highest price would cover the text there
     var table card = table.new(card_pos, 5, 5, bgcolor = color.new(#131722, 15))
     table.cell(card, 4, 3, '    ', text_size = size.small)

@@ -193,9 +193,16 @@ The price has just left the edge of its last 29 closes (the top 21 % for a beari
 - **Resistance**: the high of the candle where the RSI 14 falls back under 65.
 - Each one holds until the next. The color tells the side of the price: [#66bb6a] it closes above the level, [#ef5350] below. A broken support turns red, a broken resistance green.
 ## Gray letters: M and X
-They compare the current run of closes outside the cloud with the usual one on that side, in length and in size.
-- [#b2b5be] **M**, mature: the run has done a quarter more than usual. **X**, extended: twice as much.
-A reason for care, not a signal: a trend often goes on after them. Do not mix up this gray X with the colored crosses.
+They tell how big the trend already is, not where the price goes next. The trend is the closes in a row outside the cloud, compared with the usual trend on that side, in length and in size: one of the two is enough.
+- [#b2b5be] **M**, mature: a quarter more than usual. About one trend in two gets there.
+- [#b2b5be] **X**, extended: twice the usual. About one in four.
+- Above a candle: a rise that has run far. Under a candle: a fall that has run far.
+How to read them:
+- **Not a signal to sell a rise or to buy a fall.** After an X, half of the trends still had 10 closes or more outside the cloud. Selling an X above lost money on cryptos and on stocks.
+- **Already in the trade**: a reason to know where you get out, not to get out now.
+- **Not in yet**: the price is often far from the fast line, so a stop placed there is far too.
+- The end of the trend shows elsewhere: a close back inside the cloud, or a close long / close short.
+Do not mix up this gray X with the colored crosses.
 ## Card
 - First line: where the price is. Above or below the cloud, then [#49cbbe] developing, [#ffd54f] mature or [#ff9800] extended.
 - **Length** and **Move**: this trend so far, then what is usual on that side (the median of the last 50), then the comparison. 1.3x = a third more than usual. [#49cbbe] Up to about the usual, [#ffd54f] past it, [#ff9800] far past it.
