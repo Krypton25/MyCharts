@@ -482,7 +482,19 @@ export const settings = {
   webRunLost: 'The calculation could not reach the PC: check the connection of this device',
   webPcOnly: 'This can only be changed on the computer that runs MyCharts.',
   webTokenHelp:
-    'Paste the server token (MyCharts on the PC: Server button in the top bar, then Copy next to the token).',
+    'Paste the server token (MyCharts on the PC: Server button in the top bar, then Copy next to the token). Another browser is already connected? Its Settings > System makes a link that signs this one in.',
+  webLinkTitle: 'Connect another browser or device',
+  webLinkInfo:
+    'Makes a link that opens this app signed in, without typing the token. It works once, for 5 minutes. Whoever opens it gets the same access as this browser: keep it for your own devices.',
+  webLinkMake: 'Make a link',
+  webLinkNew: 'Another link',
+  webLinkCopy: 'Copy the link',
+  webLinkCopied: 'Copied. Paste it in the address bar of the other browser.',
+  webLinkNoCopy: 'This browser refused to copy: scan the code instead.',
+  webLinkHint:
+    'Copy the link for another browser of this device, or scan the code with another one. It works once, for 5 minutes. The other device needs Tailscale, or the same home network.',
+  webLinkOver: 'The link has expired: make another one.',
+  webLinkUsed: 'This link was already used or is too old: make another one, or type the token.',
   webTokenPlaceholder: 'Server token',
   webTokenOpen: 'Open',
   webTokenWrong: 'Wrong token, or too many tries: check it and wait a few minutes.',

@@ -223,6 +223,7 @@ export function useIndicators(
   legend: IndicatorLegendItem[]
   barColors: IndicatorBarColors
   hideOnPrice: () => () => void
+  keepHeights: (heights: Record<string, number>) => void // by indicator, beside a price pane of 1
 } {
   const feedRef = useRef(feed)
   feedRef.current = feed
@@ -1047,5 +1048,10 @@ export function useIndicators(
       })
   }, [])
 
-  return { legend, barColors, hideOnPrice }
+  // Heights chosen while the panes themselves cannot show them (one of them has the focus)
+  const keepHeights = useCallback((heights: Record<string, number>): void => {
+    Object.assign(stretchMemory.current, heights)
+  }, [])
+
+  return { legend, barColors, hideOnPrice, keepHeights }
 }

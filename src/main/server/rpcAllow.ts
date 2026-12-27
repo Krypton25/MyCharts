@@ -57,6 +57,7 @@ export const RPC_INVOKE = new Set([
   'cache:stats',
   'cache:series',
   'profiles:list',
+  'server:signInCode', // the caller already holds the token
   'push:state',
   'push:subscribe',
   'push:unsubscribe',

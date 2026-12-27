@@ -498,6 +498,28 @@
   pointer-events: none;
   z-index: 4;
 }
+.focus-separator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 9px;
+  margin-top: -5px;
+  cursor: row-resize;
+  touch-action: none;
+  z-index: 6;
+}
+.focus-separator:hover,
+.focus-separator:active {
+  background: var(--band);
+}
+/* Room for a finger, above the border: below it are the buttons of the pane */
+@media (pointer: coarse) {
+  .focus-separator::before {
+    content: '';
+    position: absolute;
+    inset: -14px 0 0;
+  }
+}
 .pane-focus-badge {
   position: absolute;
   left: 8px;

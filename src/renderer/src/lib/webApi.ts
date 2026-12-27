@@ -2,6 +2,7 @@ import { createApi, type Transport } from '../../../shared/api'
 import type { PrefChange } from '../../../shared/sync'
 import { isDeviceKey } from '../../../shared/sync'
 import { blocksOf, candlesKey, KEEP_TAIL, type KeepResponse } from '../../../shared/candleBlocks'
+import { VIEW_PREFIX } from '../../../shared/server'
 import { codeKey } from '../../../shared/codeKey'
 import { unpackRows } from '../../../shared/wireRows'
 import type { IndicatorRunRequest } from '../../../shared/indicators'
@@ -11,7 +12,8 @@ import { t } from '../i18n'
 import { installIosLongPress, isIos } from './iosLongPress'
 import { setLineLost } from './connection'
 import { asRecord, errorText } from '../../../shared/values'
-import { keepToken, keptToken } from './webToken'
+import { startKeptView } from './keptView'
+import { keepToken, keptToken, takeSignInLink } from './webToken'
 
 // The web client: the window's React UI in a browser, served by the app's local server (main/server/server.ts). window.api is
 // the same object as in the window (shared/api.ts) over HTTP: calls go to POST /api/rpc, events come from
@@ -134,14 +136,13 @@ function takeSymbol(): { providerId: string; symbol: string } | null {
 const randomId = (): string =>
   Array.from({ length: 4 }, () => Math.floor(Math.random() * 0x1_0000_0000).toString(16)).join('')
 
-// The token: given once in the address (?token=…, or #token=… from another address of the PC, then removed from it) or typed in a small form, then kept here
+// The token: given once in the address (?token=…, then removed from it) or typed in a small form, then kept here
 function takeToken(): string | null {
   const url = new URL(location.href)
-  const given = url.searchParams.get('token') ?? /^#token=(\w+)$/.exec(url.hash)?.[1]
+  const given = url.searchParams.get('token')
   if (given) {
     keepToken(given.trim())
     url.searchParams.delete('token')
-    if (url.hash.startsWith('#token=')) url.hash = ''
     history.replaceState(null, '', url.pathname + url.search + url.hash)
   }
   return keptToken()
@@ -191,10 +192,11 @@ export async function bootWeb(): Promise<void> {
   preferCpuCanvas()
   if (isIos()) installIosLongPress()
   const client = randomId()
+  const signedIn = await takeSignInLink()
   const kept = takeToken()
   let toOpen = takeSymbol()
   addManifest()
-  let token = kept ?? (await askToken(null))
+  let token = kept ?? (await askToken(signedIn === false ? t('webLinkUsed') : null))
 
   let heardCall = Date.now() // last answer to a call
 
@@ -354,8 +356,10 @@ export async function bootWeb(): Promise<void> {
   }
   const epoch = prefs.ok ? prefs.epoch : undefined
 
+  startKeptView(profileId)
+
   // This screen's own view (docs/sync.md): kept in localStorage per profile, the profile's value until changed here
-  const viewKey = (key: string): string => `mycharts.view.${profileId}.${key}`
+  const viewKey = (key: string): string => `${VIEW_PREFIX}${profileId}.${key}`
   const readView = (): Record<string, unknown> => {
     const out: Record<string, unknown> = {}
     const prefix = viewKey('')

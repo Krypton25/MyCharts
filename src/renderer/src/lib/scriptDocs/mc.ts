@@ -139,6 +139,10 @@ Small gaps and those left by a weak candle are filtered out (settings group Filt
 - First line: the oscillators that diverge, with their length (RSI14 + MACD hist). More of them, a clearer signal.
 - Faded, gray text: it goes against a strong trend (ADX at 25 or more).
 - **✕**, dotted line and no background: failed, the price then went beyond that swing.
+## Labels: Symbols
+No text, to keep the chart clear. A chevron points at the bar and grows with the number of oscillators that diverge at the same time, from 1 to 5 and more.
+- Thick: regular. Thin: hidden. Thin with a bar at its tip: failed.
+- **˄** under the bar: bullish. **˅** above it: bearish. Same colors as above.
 Hover over a label for the size of each gap.
 The label sits on the swing, but it is known only 5 bars later (2 with \`Early entry\`).`,
 

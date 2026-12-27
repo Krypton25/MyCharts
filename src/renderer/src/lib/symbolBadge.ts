@@ -13,6 +13,8 @@ import { flagOf } from './badgeFlags'
 
 const BADGE_MARK = ';kind=badge'
 export const isBadge = (src: string): boolean => src.slice(0, 60).includes(BADGE_MARK)
+// The badges that say which symbol they stand for: a tab can show them alone
+export const badgeNamesSymbol = (providerId: string): boolean => providerId === 'cryptocap'
 
 // White letters stay readable on all of them, and they stand out on the dark and the light themes
 const COLORS = [
@@ -61,7 +63,6 @@ const ICONS = {
     stroke('M11.4 4.2L4.6 11.8') +
     '<circle cx="5.2" cy="5" r="1.6" fill="#fff"/><circle cx="10.8" cy="11" r="1.6" fill="#fff"/>',
   money: stroke('M3.4 5.2H12.6M3.4 8H12.6M3.4 10.8H12.6', 1.8),
-  share: solid('M7.4 3.2V8.6H12.8A5.4 5.4 0 1 1 7.4 3.2zM9 2.4A5.2 5.2 0 0 1 13.6 7H9z'),
   chain: stroke('M7 5.4H5.2a2.6 2.6 0 0 0 0 5.2H7M9 5.4h1.8a2.6 2.6 0 0 1 0 5.2H9M6 8h4', 1.5),
   pool: stroke('M9.4 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM12.6 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', 1.4),
   formula:
@@ -87,6 +88,39 @@ function letters(text: string, back: (color: string) => string): string {
     back(colorOf(text)) +
       `<text x="8" y="${8 + size * 0.36}" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" ` +
       `font-weight="700" font-size="${size}" fill="#fff">${shown.replace(/[<&]/g, '')}</text>`
+  )
+}
+
+// Market cap series: a short name (T, T2, T3 for TOTAL, TOTAL2, TOTAL3), in a disc for a dominance (.D), underlined
+// without the stablecoins (ES), over an orange band when measured in bitcoin
+const CAP_NAMES: Record<string, string> = {
+  TOTAL: 'T',
+  TOTAL2: 'T2',
+  TOTAL3: 'T3',
+  TOTALE50: '50',
+  TOTALE100: '100',
+  OTHERS: 'Ot',
+  'STABLE.C': '$'
+}
+function capBadge(sym: string): string {
+  const share = sym.endsWith('.D')
+  const inBtc = !share && /.BTC$/.test(sym)
+  const series = sym.replace(share ? /\.D$/ : inBtc ? /BTC$/ : /$^/, '')
+  const noStables = /^(TOTAL\w*|OTHERS)ES$/.test(series)
+  const base = noStables ? series.slice(0, -2) : series
+  const name = CAP_NAMES[base] ?? base.slice(0, 3)
+  const size = [11, 8.8, 6.8][Math.min(name.length, 3) - 1]
+  const middle = noStables || inBtc ? 7 : 8
+  return svg(
+    (share ? disc : tile)(colorOf(base)) +
+      (inBtc
+        ? '<path d="M0 12.6H16A3.5 3.5 0 0 1 12.5 16H3.5A3.5 3.5 0 0 1 0 12.6z" fill="#f7931a"/>'
+        : '') +
+      (noStables
+        ? `<rect x="4" y="${inBtc ? 10.8 : 12}" width="8" height="1.4" fill="#fff"/>`
+        : '') +
+      `<text x="8" y="${middle + size * 0.36}" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" ` +
+      `font-weight="700" font-size="${size}" fill="#fff">${name.replace(/[<&]/g, '')}</text>`
   )
 }
 
@@ -162,8 +196,7 @@ function draw(providerId: string, sym: string): string {
   if (providerId === 'calc') return iconBadge('formula', '#5c6670')
   if (providerId === 'dexpools') return iconBadge('pool', colorOf(sym))
   if (providerId === 'onchain') return iconBadge('chain', '#8f5d12')
-  if (providerId === 'cryptocap')
-    return sym.endsWith('.D') ? iconBadge('share', colorOf(sym)) : iconBadge('index', colorOf(sym))
+  if (providerId === 'cryptocap') return capBadge(sym)
   if (providerId === 'macro')
     return MACRO_RATE.test(sym) ? iconBadge('rate', '#5a5fb0') : iconBadge('money', '#2e7d6b')
 

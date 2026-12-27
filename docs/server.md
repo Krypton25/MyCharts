@@ -175,6 +175,7 @@ send. Anyone who sees it gets in: shown only on demand.
 | Route                                                                        | Answer                                                                                                                |
 | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `GET /api/health`                                                            | `{ ok, app, version, time }` — no token, to check that the server answers                                             |
+| `POST /api/signin` | `{ code }` → `{ ok, token }` — no token: the code of a link made by a connected browser (`server:signInCode`, `signInCodes.ts`), one use, 5 minutes, in memory only, forgotten with a new token. A wrong code counts as a wrong token |
 | `GET /api/providers`                                                         | data sources (`ProviderInfo[]`)                                                                                       |
 | `GET /api/search?provider=iex&q=apple`                                     | `SymbolSearchResponse`                                                                                                |
 | `GET /api/candles?provider=binance&symbol=BTCUSDT&timeframe=1h[&before=<s>]` | `CandlesResponse` (`candles[{time,open,high,low,close,volume}]`, time in seconds UTC); `before` pages back in history |

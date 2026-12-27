@@ -11,7 +11,7 @@ import type { SourceHealth } from './sourceHealth'
 import type { CurveResponse } from './yields'
 import type { RecessionResponse } from './recession'
 import type { CapsCheck, CapsStatus } from './caps'
-import type { ServerSettingsView, ServerStatus } from './server'
+import type { BrowserView, ServerSettingsView, ServerStatus } from './server'
 import type {
   CandlesRequest,
   CandlesResponse,
@@ -349,6 +349,8 @@ export function createApi(t: Transport) {
       set: (patch: Partial<ServerSettingsView>): Promise<ServerStatus> => inv('server:set', patch),
       token: (): Promise<string> => inv('server:token'),
       newToken: (): Promise<string> => inv('server:newToken'),
+      // one use, a few minutes; `view`: goes along to the other address
+      signInCode: (view?: BrowserView): Promise<string> => inv('server:signInCode', view),
       detect: (): Promise<ServerStatus> => inv('server:detect'),
       installTailscale: (): Promise<{ ok: boolean; message: string }> =>
         inv('server:installTailscale'),

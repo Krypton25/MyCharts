@@ -44,7 +44,7 @@ import { publishIndicators } from '../lib/indicatorsStore'
 import { registerAgentChart } from '../lib/agentBridge'
 import { cellKey, type CellConfig, type SyncFlags } from '../lib/layoutState'
 import CurrencyPicker from './CurrencyPicker'
-import { guessCurrency, useCurrency } from '../lib/useCurrency'
+import { CURRENCIES, guessCurrency, useCurrency } from '../lib/useCurrency'
 import { useAlertLevels } from '../lib/useAlertLines'
 import { tradingDayOf } from '../../../shared/zones'
 import { capModePrefKey, useMarketCap } from '../lib/useMarketCap'
@@ -67,10 +67,13 @@ import { CALENDAR_REFRESH_MS } from '../lib/calendarData'
 import { useVisibleInterval } from '../lib/visibility'
 import { CALENDAR_MAX_BAR_SEC, calendarCurrencies, filterCalendar } from '../lib/calendarMarks'
 import type { ThemeName } from '../lib/chartTheme'
-import { onScaleRequest, scaleFor, type PriceScaleKind } from '../lib/priceScale'
+import { isPriceScaleKind, onScaleRequest, scaleFor, type PriceScaleKind } from '../lib/priceScale'
 import { onchainMetric } from '../../../shared/onchain'
 import type { Candle, ProviderInfo, Timeframe, Warning } from '../../../shared/types'
 import { isShown } from '../lib/visibility'
+import { useKeptView } from '../lib/keptView'
+import { isRefreshRate } from '../../../shared/refresh'
+import { asRecord } from '../../../shared/values'
 import { RATE_LIMITED } from '../../../shared/live'
 import { MAX_BACKTEST_BARS } from '../../../shared/strategy'
 
@@ -226,7 +229,7 @@ function ChartCellInner({
     }
   }, [provider, timeframe, index, onChange])
 
-  const needMore = useCallback((): void => void loadMore(), [loadMore])
+  const needMore = useCallback((until?: number): void => void loadMore(until), [loadMore])
 
   // Chart types that are not based on time (Renko, Kagi...): no indicators, no drawings, no volume
   const timeBased = isTimeBased(chartType)
@@ -444,6 +447,31 @@ function ChartCellInner({
   const linear = providerId === 'onchain' && onchainMetric(symbol.toLowerCase())?.linear === true
   const [ownScale, setOwnScale] = useState<{ symbol: string; kind: PriceScaleKind } | null>(null)
   if (ownScale && (!linear || ownScale.symbol !== symbol)) setOwnScale(null)
+  // A browser that loads the page again (lib/keptView.ts)
+  useKeptView(
+    `cell:${cell}`,
+    ready,
+    () => ({
+      currency,
+      gexOn,
+      ownScale,
+      rate: live.rate,
+      indicatorsHidden: indicators.hiddenAll,
+      drawingsHidden: drawings.hidden,
+      hideLocked: drawings.hideLocked
+    }),
+    (kept) => {
+      const own = asRecord(kept.ownScale)
+      if (CURRENCIES.some((c) => c.code === kept.currency)) setCurrency(kept.currency as string)
+      if (own.symbol === symbol && isPriceScaleKind(own.kind))
+        setOwnScale({ symbol, kind: own.kind })
+      if (kept.rate === null || isRefreshRate(kept.rate)) live.setRate(kept.rate)
+      setGexOn(kept.gexOn === true)
+      indicators.setHiddenAll(kept.indicatorsHidden === true)
+      drawings.setHideLocked(kept.hideLocked === true)
+      drawings.setHidden(kept.drawingsHidden === true)
+    }
+  )
   const changeScale = useCallback(
     (kind: PriceScaleKind): void =>
       linear ? setOwnScale({ symbol, kind }) : onScaleModeChange(kind),
@@ -674,6 +702,7 @@ function ChartCellInner({
         announcedDelay={info?.delayMin}
         source={providerId === CALC_PROVIDER ? t('calcSource') : provider?.name}
         onNeedMoreHistory={needMore}
+        ready={ready}
         liveUpdate={replay ? null : liveUpdate}
         drawings={chartDrawings}
         syncId={multi ? `cell${index}` : ''}

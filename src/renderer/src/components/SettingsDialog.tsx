@@ -30,6 +30,7 @@ import IexHistorySection from './IexHistorySection'
 import AboutSection from './AboutSection'
 import LogoSettings from './LogoSettings'
 import AlertSoundSettings from './AlertSoundSettings'
+import ConnectBrowser from './ConnectBrowser'
 import WebhookSettings from './WebhookSettings'
 import TabTitleSettings from './TabTitleSettings'
 import TopBarSettings from './TopBarSettings'
@@ -214,6 +215,7 @@ function SettingsDialog({
                     </select>
                   </label>
                 </div>
+                {window.api.remote && <ConnectBrowser />}
                 <AlertSoundSettings />
                 {!window.api.remote && <WebhookSettings />}
                 <div className="setting" id={blockId('performance')}>

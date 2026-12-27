@@ -133,6 +133,9 @@ export function logoTarget(providerId: string, symbol: string): LogoTarget | nul
     if (share) return { kind: 'stock', symbol: share }
     return base ? { kind: 'crypto', base } : null
   }
+  // the market caps source also has the price of two coins; its other series are aggregates and shares
+  if (providerId === 'cryptocap' && /^(BTC|ETH)USD$/.test(sym))
+    return { kind: 'crypto', base: sym.slice(0, 3) }
   if (!STOCK_SOURCES.has(providerId)) return null
   // Equities crypto ("BTC-USD"), Alpaca crypto ("BTC/USD")
   const pair = /^([A-Z0-9]{2,12})[-/](USD|USDT|USDC|EUR|GBP|JPY|CAD|AUD|BTC|ETH)$/.exec(sym)

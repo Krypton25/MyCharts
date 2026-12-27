@@ -167,7 +167,7 @@ export interface IndicatorLabel {
   style: string
   color: string | null
   textColor: string | null
-  size: string
+  size: string // a name, or a number of px
   note?: string // app's own drawings: grey text after the last line, in the same box (harmonics: price scales)
   sub?: { text: string; color: string } // app's own drawings: one more line under the text, in its own colour
   tooltip?: string // shown while the mouse is over the label (label.new tooltip=, harmonics' details); \n = new line

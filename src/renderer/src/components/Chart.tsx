@@ -125,7 +125,9 @@ import { PaperMarksPrimitive, type PaperMarkItem } from '../lib/PaperMarksPrimit
 import { GexPrimitive, type GexDraw } from '../lib/GexPrimitive'
 import { useEventMarks, extendedRanges } from '../lib/chartEvents'
 import { usePaneMemory } from '../lib/usePaneMemory'
+import { PRICE_PANE, sanitizeKeptChart, useKeptView, type KeptChart } from '../lib/keptView'
 import ChartEventMarks from './ChartEventMarks'
+import FocusSeparator from './FocusSeparator'
 import PriceAxisMenu from './PriceAxisMenu'
 import {
   homeRange,
@@ -138,12 +140,13 @@ import { sessionAt, type Market } from '../../../shared/usMarket'
 import type { VolumeApi } from '../lib/useVolumeSettings'
 import { CodeIcon, EyeIcon, EyeOffIcon, GearIcon, TrashIcon } from './Icons'
 import { openSettingsMenu, settingsAt, type SettingsBlock } from '../lib/settingsBlocks'
-import { autoUid } from '../../../shared/indicators'
+import { autoUid, PANE_STRETCH_MAX, PANE_STRETCH_MIN } from '../../../shared/indicators'
 
 const LOAD_MORE_THRESHOLD = 30 // ask for older data when this close to the left edge (in bars)
 // Under this size, the legend of a chart in a grid keeps its symbol and timeframe only
 const SMALL_WIDTH = 420
 const SMALL_HEIGHT = 240
+const KEPT_HOLD_MS = 10_000 // settings that arrive late (Ext...) draw the bars again: the view put back is put again
 const MAX_GAP_AFTER_SHRINK = 1 / 3 // share of the width
 const UPKEEP_SLOWER = 3 // Performance mode: the polls that keep labels and buttons in step with the chart run 3x less often
 const AXIS_STRIP_HEIGHT = 28 // height of the A / L zone (same value in main.css)
@@ -192,8 +195,8 @@ function formatIndicator(v: number): string {
 // Right-click on the plot: how close to a candle or a line still counts as on it, px; chart types drawn with candles
 const CLICK_SLACK = 4
 // The bars that end on a date, `width` of them
-const rangeEndingAt = (bars: Candle[], time: number, width: number): IRange<number> => {
-  const to = Math.max(0, indexAtOrBefore(bars, time))
+const rangeEndingAt = (bars: Candle[], time: number, width: number, shift = 0): IRange<number> => {
+  const to = Math.max(0, indexAtOrBefore(bars, time)) + shift
   return { from: to - width, to }
 }
 
@@ -242,7 +245,8 @@ interface ChartProps {
   watermark?: string // text written large behind the candles: source:ticker
   source?: string // name of the data source, shown just before the date in the legend
   sourceId?: string // id of the source: says how late its free data is (lib/dataDelay.ts)
-  onNeedMoreHistory: () => void
+  onNeedMoreHistory: (until?: number) => void // until: back to that date (seconds)
+  ready: boolean // the profile is loaded: the props are the real ones
   liveUpdate: LiveUpdate | null // fresh candles from Live mode (applied without rebuilding the chart)
   drawings: DrawingsApi // drawings of the ticker on the chart (tools, selection, saving)
   indicators: IndicatorsApi // indicators on the chart (library, parameters, order)
@@ -335,7 +339,8 @@ function Chart({
   watermark,
   source,
   sourceId = '',
-  onNeedMoreHistory
+  onNeedMoreHistory,
+  ready
 }: ChartProps): React.JSX.Element {
   const logScale = scaleMode === 'log' // the drawings only need to know whether the axis is logarithmic
   const extendedHours = useExtendedHours()
@@ -393,6 +398,9 @@ function Chart({
     },
     []
   )
+  // The view the page had before it loaded again (web client, lib/keptView.ts), until the user moves the chart
+  const keptRef = useRef<{ view: KeptChart; until: number } | null>(null)
+  const keptPanesRef = useRef<Pick<KeptChart, 'maxPane' | 'focusPane'> | null>(null)
   const needMoreRef = useRef(onNeedMoreHistory)
   // What stands on the time axis: the candles, or the bricks of a type built from price moves
   const timeBased = isTimeBased(chartType)
@@ -427,9 +435,13 @@ function Chart({
     const el = containerRef.current
     if (!el) return
     let release = 0
+    const moved = (): void => {
+      if (keptRef.current && keptRef.current.until > 0) keptRef.current = null // not before its bars are there
+    }
     const down = (): void => {
       window.clearTimeout(release)
       draggingRef.current = true
+      moved()
     }
     const up = (): void => {
       window.clearTimeout(release)
@@ -438,11 +450,13 @@ function Chart({
       }, 150) // the chart keeps moving a little after the button is released
     }
     el.addEventListener('pointerdown', down)
+    el.addEventListener('wheel', moved, { passive: true })
     window.addEventListener('pointerup', up)
     window.addEventListener('pointercancel', up)
     return () => {
       window.clearTimeout(release)
       el.removeEventListener('pointerdown', down)
+      el.removeEventListener('wheel', moved)
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', up)
     }
@@ -491,14 +505,23 @@ function Chart({
   )
   const volumeMaRef = useRef<ISeriesApi<'Line'> | null>(null)
   // Indicator pane enlarged over the whole chart (the other panes shrink to 2 px, out of sight); null = normal layout
-  const [maxPane, setMaxPane] = useState<number | null>(null)
+  const [maxPane, putMaxPane] = useState<number | null>(null)
   const maxed = maxPane !== null
   const maxInd = maxPane !== null && maxPane > 0 // an indicator pane over the whole chart (the price legend steps aside)
   // Focused indicator pane: it takes the height of all the indicator panes, the price pane keeps its own
-  const [focusPane, setFocusPane] = useState<number | null>(null)
+  const [focusPane, putFocusPane] = useState<number | null>(null)
+  // Chosen by the user: nothing left to put back from before the page loaded again
+  const setMaxPane = useCallback((next: React.SetStateAction<number | null>): void => {
+    keptPanesRef.current = null
+    putMaxPane(next)
+  }, [])
+  const setFocusPane = useCallback((next: React.SetStateAction<number | null>): void => {
+    keptPanesRef.current = null
+    putFocusPane(next)
+  }, [])
   useEffect(() => {
-    setMaxPane(null)
-    setFocusPane(null)
+    putMaxPane(null)
+    putFocusPane(null)
     setSettingsWin(null)
   }, [cellId])
   const focused = focusPane !== null && !maxed
@@ -798,7 +821,7 @@ function Chart({
             sep === 'none' || maxed ? c.background : sep === 'strong' ? c.text : c.border,
           // the hover / drag band is drawn by the app, over the axis buttons (useSeparatorHighlight)
           separatorHoverColor: 'transparent',
-          enableResize: !maxed
+          enableResize: !maxed && !focused // a focus has its own border (FocusSeparator)
         }
       },
       grid: {
@@ -824,7 +847,8 @@ function Chart({
     appearance.gridColor,
     appearance.separator,
     appearance.axisFont,
-    maxed
+    maxed,
+    focused
   ])
 
   // 2a. Lines of the crosshair (shown or not: lib/chartCursor.ts)
@@ -839,7 +863,7 @@ function Chart({
     chartRef.current?.applyOptions({ crosshair: { vertLine: line, horzLine: line } })
   }, [crossStyle, crossWidth, crossColor, crossLabelColor])
 
-  const sepBand = useSeparatorHighlight(containerRef, !maxed)
+  const sepBand = useSeparatorHighlight(containerRef, !maxed && !focused)
   const sepBandColor =
     appearance.separator === 'none' ? CHART_COLORS[theme].grid : 'rgba(178, 181, 189, 0.2)'
 
@@ -1085,7 +1109,23 @@ function Chart({
     }
 
     const timeScale = chart.timeScale()
-    if (savedRange && savedGap > 0) {
+    if (keptRef.current && keptRef.current.view.series !== resetKey) keptRef.current = null
+    const kept = keptRef.current
+    if (kept) {
+      const { width, gap, end, shift, start, price } = kept.view
+      const covered = bars[0].time <= start
+      if (!covered) needMoreRef.current(start)
+      timeScale.setVisibleLogicalRange(
+        gap === null
+          ? rangeEndingAt(bars, end, width, shift)
+          : { from: bars.length - 1 + gap - width, to: bars.length - 1 + gap }
+      )
+      manualRangeRef.current = price
+      setAutoOn(price === null)
+      extHomeRef.current = null
+      if (kept.until === 0) kept.until = Date.now() + KEPT_HOLD_MS
+      else if (covered && Date.now() > kept.until) keptRef.current = null
+    } else if (savedRange && savedGap > 0) {
       // Same series, the last bar on screen: the space on its right has no date, a range of dates would lose it
       timeScale.scrollToPosition(savedGap, false)
     } else if (savedRange && savedLogical && seen && !(timeBased && isTimeBased(seen.type))) {
@@ -1824,6 +1864,11 @@ function Chart({
   const [drawMenu, setDrawMenu] = useState<{ id: string; x: number; y: number } | null>(null) // right-click on a drawing
   // The indicator panes (given by useIndicators after each rebuild of its series): drawings can be made there too
   const [drawPanes, setDrawPanes] = useState<IndicatorPane[]>([])
+  const drawnRef = useRef(drawPanes) // the same, known at once
+  const takePanes = useCallback((panes: IndicatorPane[]): void => {
+    drawnRef.current = panes
+    setDrawPanes(panes)
+  }, [])
   useDrawingTools({
     containerRef,
     chartRef,
@@ -1912,7 +1957,8 @@ function Chart({
   const {
     legend: indicatorLegend,
     barColors,
-    hideOnPrice
+    hideOnPrice,
+    keepHeights
   } = useIndicators(
     chartRef,
     shown,
@@ -1924,7 +1970,7 @@ function Chart({
     orderTarget,
     logScale,
     CHART_COLORS[theme].background,
-    setDrawPanes
+    takePanes
   )
   // Alerts with a known level: dotted lines (after the series of this render were built)
   useAlertLines(chartRef, mainSeriesRef, alertLevels, rawPrices, indicatorLegend, indicators)
@@ -1993,10 +2039,15 @@ function Chart({
     const chart = chartRef.current
     if (!chart) return
     const panes = chart.panes()
+    const drawnAt = drawnRef.current
     const restore = (): void => {
       try {
         panes.forEach((p, i) => {
-          const was = stretchRef.current.get(i)
+          // The indicators were drawn again since: their panes have their own heights back already, beside a price pane
+          // of 1 (useIndicators)
+          const redrawn = drawnRef.current !== drawnAt && drawnRef.current.length > 0
+          if (i > 0 && redrawn) return
+          const was = redrawn ? 1 : stretchRef.current.get(i)
           if (was !== undefined) p.setStretchFactor(was)
         })
       } catch {
@@ -2005,10 +2056,10 @@ function Chart({
       stretchRef.current.clear()
     }
     const focusOk = focusPane !== null && focusPane > 0 && focusPane < panes.length
-    if (focusPane !== null && !focusOk) setFocusPane(null)
+    if (focusPane !== null && !focusOk) putFocusPane(null)
     if ((maxPane === null || maxPane >= panes.length) && (maxPane !== null || !focusOk)) {
       restore()
-      if (maxPane !== null) setMaxPane(null)
+      if (maxPane !== null) putMaxPane(null)
       return
     }
     panes.forEach((p, i) => {
@@ -2019,12 +2070,13 @@ function Chart({
     } else {
       const saved = (i: number): number => stretchRef.current.get(i) ?? 1
       const total = panes.reduce((sum, _p, i) => (i > 0 ? sum + saved(i) : sum), 0)
+      // times 1e6: useIndicators keeps the heights the user gave, and must not take these for one
       panes.forEach((p, i) =>
-        p.setStretchFactor(i === 0 ? saved(0) : i === focusPane ? total : 1e-6)
+        p.setStretchFactor(i === 0 ? saved(0) * 1e6 : i === focusPane ? total * 1e6 : 1e-6)
       )
     }
     return restore
-  }, [maxPane, focusPane, indicatorLegend.length, resetKey])
+  }, [maxPane, focusPane, indicatorLegend.length, resetKey, drawPanes])
 
   // A double-click anywhere in an indicator pane enlarges it (or puts it back)
   useEffect(() => {
@@ -2092,6 +2144,7 @@ function Chart({
     navRef.current = (id) => {
       const fast = id.endsWith('Fast')
       if (fast) id = id.slice(0, -4)
+      keptRef.current = null
       const chart = chartRef.current
       if (!chart) return
       const ts = chart.timeScale()
@@ -2268,6 +2321,57 @@ function Chart({
   const paneRows = indicatorLegend.filter((it) => !it.overlay && it.paneIndex !== null)
 
   usePaneMemory(chartRef, indicators, paneRows, paneHeights, maxPane !== null || focusPane !== null)
+  useKeptView(
+    `chart:${cellId}`,
+    ready,
+    () => {
+      const uidOf = (pane: number | null): string | null =>
+        pane === 0 ? PRICE_PANE : (paneRows.find((it) => it.paneIndex === pane)?.uid ?? null)
+      const now = {
+        ...(keptPanesRef.current ?? { maxPane: uidOf(maxPane), focusPane: uidOf(focusPane) }),
+        openValues: [...openValues]
+      }
+      if (keptRef.current) return { ...keptRef.current.view, ...now }
+      const range = chartRef.current?.timeScale().getVisibleLogicalRange()
+      const list = axisShownRef.current
+      if (!range || list.length === 0) return undefined
+      const last = list.length - 1
+      const at = (i: number): number => list[Math.max(0, Math.min(last, Math.round(i)))].time
+      return {
+        series: resetKey,
+        width: range.to - range.from,
+        gap: range.to >= last && !followLast ? range.to - last : null, // a replay ends at its own last bar
+        end: at(range.to),
+        shift: range.to - Math.round(range.to),
+        start: at(range.from),
+        price: manualRangeRef.current,
+        ...now
+      }
+    },
+    (raw) => {
+      const view = sanitizeKeptChart(raw)
+      if (!view) return
+      keptRef.current = { view, until: 0 }
+      if (view.maxPane !== null || view.focusPane !== null) keptPanesRef.current = view
+      setOpenValues(new Set(view.openValues))
+    }
+  )
+  // The panes come with the answers of the indicators, in any order: put back at each one, until the last
+  const paneOrder = paneRows.map((it) => `${it.uid}@${it.paneIndex}`).join('|')
+  const allDrawn = indicatorLegend.every((it) => !it.waiting)
+  useEffect(() => {
+    const kept = keptPanesRef.current
+    if (!kept) return
+    const { maxPane: max, focusPane: focus } = kept
+    const paneOf = (uid: string | null): number | null =>
+      uid === PRICE_PANE ? 0 : (paneRows.find((it) => it.uid === uid)?.paneIndex ?? null)
+    const [maxAt, focusAt] = [paneOf(max), paneOf(focus)]
+    if (maxAt !== null) putMaxPane(maxAt)
+    if (focusAt !== null) putFocusPane(focusAt)
+    const found = (max === null || maxAt !== null) && (focus === null || focusAt !== null)
+    if (allDrawn && found && paneRows.length > 0) keptPanesRef.current = null
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paneOrder, allDrawn, ready])
   const canEnlarge = paneRows.length > 0 && !maxed
   useEffect(() => onCanEnlarge?.(canEnlarge), [canEnlarge, onCanEnlarge])
   const offRows = indicatorLegend.filter((it) => !it.overlay && it.paneIndex === null)
@@ -2293,6 +2397,31 @@ function Chart({
     if (idx === null || idx < 1) return
     setMaxPane(null)
     setFocusPane((f) => (f === idx ? null : idx))
+  }
+  // Border of the focused pane dragged: it stands for all the indicator panes, which share the new height in the
+  // proportions they had
+  const resizeFocus = (ratio: number): void => {
+    if (focusPane === null) return
+    const panes = chartRef.current?.panes() ?? []
+    const base = (stretchRef.current.get(0) ?? 1) * 1e6
+    panes[0]?.setStretchFactor(base)
+    panes[focusPane]?.setStretchFactor(base * ratio)
+  }
+  const keepFocusHeight = (ratio: number): void => {
+    const was = stretchRef.current
+    const base = was.get(0) ?? 1
+    const total = [...was].reduce((sum, [i, f]) => (i > 0 ? sum + f : sum), 0)
+    if (total <= 0) return
+    const scale = (ratio * base) / total
+    was.forEach((f, i) => i > 0 && was.set(i, f * scale))
+    const heights = paneRows.flatMap((it): [string, number][] => {
+      const f = it.paneIndex === null ? undefined : was.get(it.paneIndex)
+      return f === undefined
+        ? []
+        : [[it.uid, Math.min(PANE_STRETCH_MAX, Math.max(PANE_STRETCH_MIN, f / base))]]
+    })
+    keepHeights(Object.fromEntries(heights))
+    heights.forEach(([uid, pane]) => indicators.patch(uid, { pane }))
   }
   const shownValues = (uid: string): boolean => valuesAll !== openValues.has(uid)
   const renderIndicator = (it: IndicatorLegendItem, restore = false): React.JSX.Element => (
@@ -2752,6 +2881,13 @@ function Chart({
         paneTops[focusPane] !== undefined &&
         paneHeights[focusPane] !== undefined && (
           <>
+            <FocusSeparator
+              top={paneTops[focusPane]}
+              color={sepBandColor}
+              heights={{ price: paneHeights[0] ?? 0, focus: paneHeights[focusPane] }}
+              onResize={resizeFocus}
+              onDone={keepFocusHeight}
+            />
             <div
               className="pane-focus-frame"
               style={{

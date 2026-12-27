@@ -26,6 +26,11 @@ export interface ServerAddress {
   url: string
 }
 
+export const SIGN_IN_MINUTES = 5 // life of a link that signs another browser in (main/server/signInCodes.ts)
+// What a browser keeps for itself (docs/sync.md): its localStorage under this prefix
+export const VIEW_PREFIX = 'mycharts.view.'
+export type BrowserView = Record<string, string>
+
 // The https address of this PC on the tailnet (tailscale serve): browsers only allow notifications there.
 // needsAccount: « HTTPS Certificates » is still off in the Tailscale account; taken: something else is served there
 export type TailscaleHttps = 'on' | 'off' | 'needsAccount' | 'taken'

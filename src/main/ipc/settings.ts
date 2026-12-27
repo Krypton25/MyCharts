@@ -18,6 +18,7 @@ import {
   setServerSettings,
   TAILSCALE_INSTALL_CMD
 } from '../server/server'
+import { newSignInCode } from '../server/signInCodes'
 import { FRED_SERVICE, SERVICES, SERVICE_KEY_FIELDS } from '../providers/services'
 import { sendToWindow } from '../window'
 import type { ServerSettingsView, ServerStatus } from '../../shared/server'
@@ -88,6 +89,7 @@ export function registerSettings(): void {
   )
   handle('server:token', (): string => serverToken(true))
   handle('server:newToken', (): string => regenerateToken())
+  handle('server:signInCode', (_event, view: unknown): string => newSignInCode(view))
   handle('server:installTailscale', async () => installTailscale())
   handle('server:tailscaleCmd', () => TAILSCALE_INSTALL_CMD)
   handle('server:httpsCmd', () => tailscaleHttpsCmd())

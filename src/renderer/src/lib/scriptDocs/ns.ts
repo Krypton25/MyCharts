@@ -96,7 +96,7 @@ export const NS_DOCS: Record<string, string> = {
   'builtin:ns-rsi': `RSI (14) with its own moving average, to see at a glance whether momentum rises or falls.
 ## Lines
 - [white] RSI 14. A fainter line is the second RSI (7 bars), off by default.
-- RSI EMA (9), thick: [lime] rising, [red] falling. Its change of color is the change of momentum.${OBOS}${DIVERGENCES}`,
+- RSI EMA (9), thick: [lime] rising, [red] falling. Its change of color is the change of momentum.${OBOS}${DIVERGENCES}${SECOND}`,
 
   'builtin:ns-macd': `Distance between two averages (12 and 26 EMA) in % of the slow one: a MACD that can be compared from one ticker to another.
 ## Lines and columns

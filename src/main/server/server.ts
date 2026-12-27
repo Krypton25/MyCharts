@@ -21,6 +21,7 @@ import { llmsText } from '../agent/llms'
 import { addSink, syncEpoch } from '../sync'
 import { WEB_EVENTS } from '../../shared/sync'
 import { isTimeframeName } from '../../shared/timeframes'
+import { forgetSignInCodes, takeSignInCode } from './signInCodes'
 import { NotKept, keepCandles, rememberCandles, wholeRun } from './keptCandles'
 import { packRows } from '../../shared/wireRows'
 import type { IndicatorRunRequest } from '../../shared/indicators'
@@ -850,7 +851,8 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
     return
   }
   const isRpc = url.pathname === '/api/rpc'
-  if (req.method !== 'GET' && !(isRpc && req.method === 'POST'))
+  const isSignIn = url.pathname === '/api/signin'
+  if (req.method !== (isSignIn ? 'POST' : 'GET') && !(isRpc && req.method === 'POST'))
     return send(res, 405, { ok: false, error: 'GET, or POST /api/rpc' })
   // the web client's files hold no data, and npm run dev serves them as hundreds of modules: not counted
   if (!url.pathname.startsWith('/api')) return serveStatic(url, req, res)
@@ -868,6 +870,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   }
   if (!url.pathname.startsWith('/api/'))
     return send(res, 404, { ok: false, error: 'Unknown route' })
+  if (isSignIn) return signIn(req, res, client)
   if (!tokenOk(req)) {
     const error = 'Missing or wrong token'
     return badToken(client, url.pathname, error)
@@ -891,6 +894,25 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   } catch (e) {
     send(res, 500, { ok: false, error: errorText(e) })
   }
+}
+
+// A link made by a browser already signed in (signInCodes.ts): its code is exchanged for the token, once. A wrong code
+// counts as a wrong token.
+async function signIn(req: IncomingMessage, res: ServerResponse, client: string): Promise<void> {
+  if (blocked(client)) return send(res, 429, { ok: false, error: TOO_MANY_BAD })
+  let code: unknown
+  try {
+    code = asRecord(JSON.parse(await readBody(req))).code
+  } catch (e) {
+    return send(res, bodyStatus(e), { ok: false, error: errorText(e) })
+  }
+  const taken = takeSignInCode(code)
+  if (!taken) {
+    badToken(client, '/api/signin', 'Sign-in link already used or too old')
+    return send(res, 401, { ok: false, error: 'Link already used or too old' })
+  }
+  addRemoteCall(client, '/api/signin')
+  await sendJson(req, res, 200, { ok: true, token: serverToken(), view: taken.view })
 }
 
 // AI agents (main/agent/mcp.ts): their own tokens with permissions, never the server token. POST only: the answers
@@ -1023,6 +1045,7 @@ export function setServerSettings(patch: Partial<ServerSettingsView>): ServerSta
 // A new token: every client has to be given it again. The pages open with the old one stop receiving at once, and the
 // addresses refused meanwhile may try again.
 export function regenerateToken(): string {
+  forgetSignInCodes()
   token = randomBytes(32).toString('hex')
   tokenError = undefined
   load().token = encrypt(token)

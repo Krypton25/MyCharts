@@ -57,7 +57,7 @@
 }
 .phone .wtab {
   max-width: 140px;
-  padding: 0 10px;
+  padding: 0 8px;
   font-size: 13px;
 }
 .phone .wtab-add,
@@ -421,9 +421,8 @@
 }
 
 /* Targets big enough for a finger (they were 12 to 20 px high) */
-.phone .wtab-x {
-  min-width: 28px;
-  min-height: 28px;
+.phone .wtab-x::after {
+  inset: -8px -3px -8px -10px; /* not over the next tab */
 }
 .phone .pill {
   min-height: 28px;

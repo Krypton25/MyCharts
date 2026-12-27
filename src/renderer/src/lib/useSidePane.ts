@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { panelById } from '../panels/registry'
 import { setPrefShared } from './prefsBus'
 
-const STARTUP_PANEL = 'watchlists' // the app always opens on the Personal watchlists
+const STARTUP_PANEL = 'watchlists' // the window always opens on the Personal watchlists
 
 export const MIN_PANE_WIDTH = 240
 const MAX_PANE_WIDTH = 640
@@ -44,10 +44,12 @@ export function useSidePane(
       const prefs = res.ok ? res.prefs : {}
       const rawPanel = prefs.activePanel
       const rawWidth = prefs.paneWidth
-      // At startup: the Personal watchlists. On a profile switch: the panel that profile had open
-      if (!started.current) setPrefShared('watchlistTab', 'personal', {})
+      // At startup: the Personal watchlists. On a profile switch, and in a browser (a phone reloads the page each time it
+      // wakes up): the panel that was open, or none
+      const fresh = !started.current && !window.api.remote
+      if (fresh) setPrefShared('watchlistTab', 'personal', {})
       const saved = typeof rawPanel === 'string' && panelById(rawPanel) ? rawPanel : null
-      setActivePanel(started.current ? saved : STARTUP_PANEL)
+      setActivePanel(fresh ? STARTUP_PANEL : saved)
       started.current = true
       setPaneWidth(
         typeof rawWidth === 'number' && Number.isFinite(rawWidth) ? rawWidth : DEFAULT_PANE_WIDTH

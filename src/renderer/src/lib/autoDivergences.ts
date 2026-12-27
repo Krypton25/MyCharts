@@ -41,6 +41,11 @@ const sourceLines = (names: string[]): string =>
 
 const barsText = (n: number): string => `${n} ${n === 1 ? 'bar' : 'bars'}`
 
+// Labels as symbols only: a chevron pointing at the bar (none of NS MA Cloud's symbols), larger with each source that
+// diverges
+const SYMBOL_PX = [9, 13, 17, 21, 26] // 1, 2, 3, 4, 5 sources and more
+const symbolPx = (count: number): string => String(SYMBOL_PX[Math.min(count, SYMBOL_PX.length) - 1])
+
 const KINDS = {
   'regular:up': ['Bull div', 'Bullish', '#26a69a'],
   'hidden:up': ['Hidden bull div', 'Hidden bullish', '#1895bf99'],
@@ -77,6 +82,7 @@ export function runDivergences(candles: Candle[], v: Values): Drawn & { warnings
   const minAdx = Math.max(1, num(v, 'Strong trend ADX', 25))
   const lines = bool(v, 'Line between the two swings', true)
   const background = bool(v, 'Label background', true)
+  const symbols = str(v, 'Labels', 'Text') === 'Symbols'
   const pivot = Math.max(2, Math.round(num(v, 'Pivot bars', 5)))
   const withFailed = bool(v, 'Failed divergences', true)
   const failureOf = failedPairs(candles, pivot)
@@ -147,6 +153,15 @@ export function runDivergences(candles: Candle[], v: Values): Drawn & { warnings
         nudge: true,
         ...(boxed ? {} : { color: 'rgba(0,0,0,0)', textColor: d.color }),
         ...(d.faded && !d.failed ? { textColor: FADED_TEXT } : {}),
+        ...(symbols
+          ? {
+              text: '',
+              color: d.color,
+              style: `chevron_${d.b.high ? 'down' : 'up'}${d.failed ? '_barred' : d.kind === 'hidden' ? '_thin' : ''}`,
+              size: symbolPx(d.found.length),
+              nudge: false // always against its bar, whatever the other labels
+            }
+          : {}),
         tooltip: `${d.name}: ${names}\nGap: ${gaps.join(', ')}\nKnown ${barsText(bars)} after the swing${failure}${d.faded && !d.failed ? '\nFaded: against a strong trend' : ''}`
       }
     })

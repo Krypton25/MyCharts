@@ -259,7 +259,7 @@ button.oc-tile {
 .wtab {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   padding: 0 8px;
   max-width: 190px;
   color: var(--text-muted);
@@ -285,13 +285,21 @@ button.oc-tile {
   color: var(--text-muted);
 }
 .wtab-x {
+  position: relative;
+  margin: 0 -6px 0 -2px; /* close to the name and to the edge of the tab */
   background: none;
   border: none;
   color: var(--text-muted);
   font-size: 13px;
   line-height: 1;
-  padding: 0 2px;
+  padding: 0;
   cursor: pointer;
+}
+/* what can be clicked is larger than the cross, without taking room in the tab */
+.wtab-x::after {
+  content: '';
+  position: absolute;
+  inset: -8px -3px;
 }
 .wtab-x:hover {
   color: var(--text);

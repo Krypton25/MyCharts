@@ -180,9 +180,9 @@ function TabStrip({
                 show={title}
                 quote={quotes[keyOf(head.providerId, head.symbol)]}
               />
-              <span className="wtab-sub">
-                {cells > 1 ? `${tb.layout.cols}×${tb.layout.rows}` : ''}
-              </span>
+              {cells > 1 && (
+                <span className="wtab-sub">{`${tb.layout.cols}×${tb.layout.rows}`}</span>
+              )}
               {workspace.tabs.length > 1 && (
                 <button
                   className="wtab-x"

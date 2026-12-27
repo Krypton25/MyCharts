@@ -36,7 +36,7 @@ export const trading = {
     'Then open this page again on the phone: a button here takes you to the new address.',
   pushStepAllow: 'There, turn on Notifications in the Alerts panel, and press Test.',
   pushMove:
-    'Notifications need the https address of the PC. It opens without asking for the token; the view of this page (tabs, layout) starts again from the one of the PC.',
+    'Notifications need the https address of the PC. It opens signed in, with this page as you left it (tabs, layout, alert settings).',
   pushMoveGo: 'Open the https address',
   pushHome:
     'On an iPhone, add this page to the home screen first (Share, Add to Home Screen), then open it from there.',

@@ -2,6 +2,7 @@ import OnlineSwitch from './components/OnlineSwitch'
 import PerformanceSwitch from './components/PerformanceSwitch'
 import { setOnlineLocal } from './lib/online'
 import { usePref } from './lib/usePref'
+import { forgetKeptView, useKeptView } from './lib/keptView'
 import { useTopBarView } from './lib/topBarView'
 import { onPrefShared, resetSharedPrefs, setPrefShared, tellNotRead } from './lib/prefsBus'
 import { DEFAULT_QUICK_KEYS, TF_QUICK_KEYS, cleanQuickKeys, digitAt } from './lib/tfQuickKeys'
@@ -257,6 +258,19 @@ function App(): React.JSX.Element {
   useEffect(() => {
     if (maximizedCell !== null && (count < 2 || maximizedCell >= count)) setMaximizedCell(null)
   }, [count, maximizedCell])
+  useKeptView(
+    'app',
+    ready,
+    () => ({ maximizedCell, drawOpen }),
+    (kept) => {
+      if (typeof kept.maximizedCell === 'number') setMaximizedCell(kept.maximizedCell)
+      setDrawOpen(kept.drawOpen === true)
+    }
+  )
+  // The effects of the charts run before this one: each has taken what the last page left
+  useEffect(() => {
+    if (ready) forgetKeptView()
+  }, [ready])
   const activeCell = layout.cells[layout.active]
   const { providerId, symbol, timeframe, chartType } = activeCell
   const provider = providers.find((p) => p.id === providerId) ?? null

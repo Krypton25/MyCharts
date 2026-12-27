@@ -44,6 +44,8 @@ const FONT_PX: Record<string, number> = {
   large: 14,
   huge: 18
 }
+const labelPx = (size: string): number =>
+  FONT_PX[size] ?? (Number(size) > 0 ? Number(size) : FONT_PX.normal)
 const EDGE_PX = 9 // distance of top / bottom markers from the pane edge
 const IMAGE_MIN_MARKERS = 150 // from this many markers in view, a move of the crosshair paints an image of them
 
@@ -726,6 +728,27 @@ export class PinePrimitive implements ISeriesPrimitive<Time> {
         ctx.rect(x - half, y - half, half * 2, half * 2)
         ctx.fill()
         break
+      // app's own drawings: ˄ or ˅, thick, thin, or thin with a bar in front of its tip
+      case 'chevron_up':
+      case 'chevron_down':
+      case 'chevron_up_thin':
+      case 'chevron_down_thin':
+      case 'chevron_up_barred':
+      case 'chevron_down_barred': {
+        const dir = shape.startsWith('chevron_up') ? -1 : 1 // where the tip is on the screen
+        const thick = shape === 'chevron_up' || shape === 'chevron_down'
+        const tip = y + dir * half * 0.55
+        ctx.lineWidth = thick ? Math.max(3, half * 0.46) : Math.max(1.8, half * 0.24)
+        ctx.moveTo(x - half, y - dir * half * 0.55)
+        ctx.lineTo(x, tip)
+        ctx.lineTo(x + half, y - dir * half * 0.55)
+        if (shape.endsWith('_barred')) {
+          ctx.moveTo(x - half, tip + dir * 3)
+          ctx.lineTo(x + half, tip + dir * 3)
+        }
+        ctx.stroke()
+        break
+      }
       case 'diamond':
         ctx.moveTo(x, y - half * 1.3)
         ctx.lineTo(x + half * 1.3, y)
@@ -910,7 +933,7 @@ export class PinePrimitive implements ISeriesPrimitive<Time> {
     const x = X(l.x)
     const y0 = Y(l.y)
     if (x === null || y0 === null || taken.length === 0) return { dx: 0, dy: 0 }
-    const size = bubbleSize(ctx, l.text, FONT_PX[l.size] ?? FONT_PX.normal, l.note, l.sub)
+    const size = bubbleSize(ctx, l.text, labelPx(l.size), l.note, l.sub)
     const h = size.h
     const GAP = 3
     const sideways = l.style === 'label_left'
@@ -950,7 +973,7 @@ export class PinePrimitive implements ISeriesPrimitive<Time> {
     const x = X(l.x)
     const y = Y(l.y)
     if (x === null || y === null) return null
-    const fontPx = FONT_PX[l.size] ?? FONT_PX.normal
+    const fontPx = labelPx(l.size)
     const st = l.style
     const textOnly = st === 'none' || st === 'text_outline'
     if (textOnly) {

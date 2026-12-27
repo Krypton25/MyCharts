@@ -401,11 +401,15 @@ rsiemacolor = rsiout >= rsiout[1] ? rsiemabullcolor : rsiemabearcolor
 plot(rsi2, color = rsicolor2, title = 'RSI2', linewidth = 1)
 plot(rsi, color = rsicolor, title = 'RSI', linewidth = math.max(1, rsiwidth))
 plot(show_rsiema ? rsiout : na, title = 'RSI EMA', color = rsiemacolor, linewidth = math.max(1, rsiemawidth))
-${divergenceBlock([
-  ['RSI', 'rsi'],
-  ['RSI2', 'rsi2'],
-  ['RSI EMA', 'rsiout']
-])}
+${divergenceBlock(
+  [
+    ['RSI', 'rsi'],
+    ['RSI2', 'rsi2'],
+    ['RSI EMA', 'rsiout']
+  ],
+  'RSI',
+  'RSI EMA'
+)}
 `
   ),
   make(

@@ -42,6 +42,8 @@ No port is opened on the router.
   other within a second.
 - **Per device**: what you look at (tabs, grid, symbol, timeframe, the indicators of each chart, theme). The PC does not
   jump to the ticker you open on the phone. A new device starts from the PC's view.
+- **Another browser or device**: on a connected one, Settings → System → *Connect another browser or device* makes a link and its
+  QR code. It signs the other one in without the token, works once and expires after 5 minutes.
 - **PC only**: profiles, API keys, server settings, cache and backups.
 - If both sides change the same thing at the same instant, the first one wins and the other screen shows that result.
 - The page reloads by itself when the PC app restarts, when the profile changes on the PC, or after the connection
