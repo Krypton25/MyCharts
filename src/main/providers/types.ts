@@ -11,7 +11,7 @@ export interface GetCandlesOptions {
   maxCandles?: number
   before?: number // only candles older than this time (seconds)
   since?: number // only candles from this time (seconds) onwards
-  extendedHours?: boolean // include the pre-market and after-hours sessions (Equities intraday)
+  extendedHours?: boolean // include the pre-market and after-hours sessions (Equities and IEX, intraday)
   background?: boolean // nobody is waiting for it: it lets the others go first (Equities)
 }
 

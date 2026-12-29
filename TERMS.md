@@ -21,10 +21,12 @@ the app reads it from your computer. If you enter your own API key, your agreeme
 - **Bitview** and **alternative.me**: bitcoin series and sentiment, under the CC BY 4.0 licence. **Bitstamp**: its public market data.
 - **Coin Metrics**: community data (market caps, exchange flows) under the CC BY-NC 4.0 licence, for non-commercial use. The market cap
   indices are calculated by the app from it.
-- **SEC EDGAR**: public filings of the US companies. Market values and ratios are calculated by the app.
+- **SEC EDGAR**: public filings of the US companies and trades of their insiders. Market values and ratios are calculated by the app.
 - **Central banks and public bodies** (US Treasury, New York Fed, Federal Reserve Board, BLS, BEA, Census Bureau, CFTC, Statistics Canada, ECB, Deutsche Bundesbank, Eurostat, Bank of
-  England, Bank of Japan, Japan Ministry of Finance, Bank of Canada, OECD): their published series, schedules and press releases, with the source shown next to them.
+  England, Bank of Japan, Japan Ministry of Finance, Bank of Canada, OECD, US Department of Labor, US Energy Information Administration): their published series, schedules and press releases, with the source shown next to them.
   Spreads, net liquidity, global M2 and the recession signals are calculated by the app from these series; they are not official figures.
+- **The GDELT Project** ([gdeltproject.org](https://www.gdeltproject.org/)): titles of the press, with a link to the page of their publisher,
+  who keeps every right on the article.
 
 The data is given « as is ». It may be late, incomplete or wrong, and some figures are the app's own calculations. MyCharts is not
 affiliated with any of these services, nor endorsed by them. Crypto-assets are very volatile and you can lose everything you put in them.

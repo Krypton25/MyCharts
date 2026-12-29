@@ -208,14 +208,18 @@ button.oc-tile {
 /* The tab bar is also the title bar of the window: logo and name, the tabs, then the profile and the settings.
    In the window (.titlebar) it drags the window, and keeps room for the buttons of the system. */
 .tabbar {
-  --titlebar-h: 34px; /* = TITLEBAR_H in main/index.ts */
+  --titlebar-h: 34px; /* = TAB_BAR_H in shared/titleBar.ts */
+  --tab-k: var(
+    --bar-k,
+    1
+  ); /* size of the tabs: --bar-h and --bar-k are set once the bar is resized (TabBar.tsx) */
   position: relative;
   z-index: 47; /* its menus (profile) open over the bar below (.topbar: 46) */
   flex: none;
   display: flex;
   align-items: stretch;
   gap: 2px;
-  height: var(--titlebar-h);
+  height: var(--bar-h, var(--titlebar-h));
   padding: 0 6px 0 10px;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
@@ -232,6 +236,39 @@ button.oc-tile {
 .tabbar.titlebar input,
 .tabbar.titlebar .server-wrap {
   -webkit-app-region: no-drag;
+}
+/* its bottom border, dragged to resize it; over the bar below by a few px */
+.tabbar-resize {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 7px;
+  cursor: row-resize;
+  touch-action: none;
+  -webkit-app-region: no-drag;
+}
+.tabbar-resize::after {
+  content: '';
+  position: absolute;
+  inset: 2px 0;
+}
+.tabbar-resize:hover::after,
+.tabbar-resize:active::after {
+  background: var(--accent);
+}
+@media (pointer: coarse) {
+  .tabbar-resize {
+    bottom: -7px;
+    height: 12px;
+  }
+  .tabbar-resize::after {
+    inset: 4px 0 5px;
+  }
+}
+.wtab .sym-logo {
+  width: calc(16px * var(--tab-k));
+  height: calc(16px * var(--tab-k));
 }
 .tabbar .brand {
   flex: none;
@@ -259,12 +296,12 @@ button.oc-tile {
 .wtab {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: calc(5px * var(--tab-k));
   padding: 0 8px;
   max-width: 190px;
   color: var(--text-muted);
   border-bottom: 2px solid transparent;
-  font-size: 12px;
+  font-size: calc(12px * var(--tab-k));
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
@@ -281,7 +318,7 @@ button.oc-tile {
   text-overflow: ellipsis;
 }
 .wtab-sub {
-  font-size: 10px;
+  font-size: calc(10px * var(--tab-k));
   color: var(--text-muted);
 }
 .wtab-x {
@@ -290,7 +327,7 @@ button.oc-tile {
   background: none;
   border: none;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--tab-k));
   line-height: 1;
   padding: 0;
   cursor: pointer;
@@ -335,6 +372,10 @@ button.oc-tile {
 .strat-settings .al-field > span {
   width: auto;
   flex: none;
+}
+.pill.warn {
+  color: var(--warning);
+  border-color: var(--warning);
 }
 .pill.danger {
   color: var(--down);

@@ -51,6 +51,7 @@ export const sources = {
     'Reference rates of the European Central Bank (one a day, crossed through the US dollar by the app); coins at their Binance price. Drawings and alerts keep the prices of the original currency.',
   rfTip:
     'Refresh rate. “Live” uses the fastest rate the source allows (for example 1 s for Binance). Performance mode ⚡ slows Live down (Settings > System > Performance). Open/close refreshes at the market open and close (stocks 9:30 and 16:00 New York, crypto 00:00 UTC).',
+  rfDailyOnly: 'This list has one set of figures a day: the intraday rates are off.',
   rfStockNote: 'Slower on this source, to limit requests',
   rfStockNoteChart: 'Slower on this source, to limit requests',
   extBtnTip: 'Extended session: pre-market and after-hours bars',
@@ -118,7 +119,7 @@ export const sources = {
   scrSlowConfirm:
     'Slow mode: {n} symbols will go through the indicator filters, {downloads} candle series downloaded at most ({stored} are already stored). Roughly {min} min.\n\nNarrow the quote filters (average volume, price) first when you can.',
   mnSource:
-    'Releases of the public bodies themselves, the first to publish: Federal Reserve, SEC, BEA, CFTC, Bank of Canada, Statistics Canada, European Central Bank, Bank of England, Bank of Japan. Click a title to read it in the browser.',
+    'Releases of the public bodies themselves, the first to publish: Federal Reserve, SEC, BEA, CFTC, Bank of Canada, Statistics Canada, European Central Bank, Bank of England, Bank of Japan. The titles of the press are found by the GDELT Project. Click a title to read it on the site of its publisher.',
   valSource:
     'Bar: cheap → expensive against its own history. Source: financial accounts of the Federal Reserve (Z.1), carried to today with the S&P 500 fund SPY.',
   cbOddsInfo: 'What traders bet: the price of each outcome read as a probability.',

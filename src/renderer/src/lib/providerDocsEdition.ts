@@ -26,9 +26,9 @@ export const EDITION_DOCS: SourceDoc[] = [
     id: 'macro',
     name: 'Macro series',
     gives:
-      'Money supply, central bank balance sheets, policy rates, yields and yield curves (US, euro area, UK, Japan, Canada), euro area inflation, global liquidity (GLI, GLOBALM2). Feeds the Macro analysis panel, with the coming decisions of the central banks and the recession risk.',
+      'Money supply, central bank balance sheets, policy rates, yields and yield curves (US, euro area, UK, Japan, Canada), euro area inflation, spot oil and natural gas (WTI, BRENT, NATGAS), global liquidity (GLI, GLOBALM2). Feeds the Macro analysis panel, with the coming decisions of the central banks and the recession risk.',
     limits:
-      'From their publishers: US Treasury (with FiscalData), New York Fed, Federal Reserve Board, Bureau of Labor Statistics, ECB data portal, Deutsche Bundesbank, Eurostat, Bank of England, Bank of Japan, Japan Ministry of Finance, Bank of Canada, OECD. Free public files, no key, daily to monthly points, updated with a delay. The federal funds rate starts in 2016. GLI, GLOBALM2, net liquidity, spreads, the Sahm rule and the Buffett indicator (financial accounts Z.1) are calculated by the app. Slow servers: the app waits up to 60 s and tries three times.',
+      'From their publishers: US Treasury (with FiscalData), New York Fed, Federal Reserve Board, Bureau of Labor Statistics, ECB data portal, Deutsche Bundesbank, Eurostat, Bank of England, Bank of Japan, Japan Ministry of Finance, Bank of Canada, OECD, US Energy Information Administration (oil and gas), US Department of Labor (weekly claims). Free public files, no key, daily to monthly points, updated with a delay. The federal funds rate starts in 2016. GLI, GLOBALM2, net liquidity, spreads, the Sahm rule and the Buffett indicator (financial accounts Z.1) are calculated by the app. Slow servers: the app waits up to 60 s and tries three times.',
     key: 'none',
     group: 'other'
   },

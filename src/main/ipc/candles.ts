@@ -22,6 +22,7 @@ import {
 import { mergeBars, planCustom } from '../../shared/timeframes'
 import { withQuoteUnits } from '../../shared/quoteVolume'
 import { errorText } from '../../shared/values'
+import { hasExtendedBars } from '../../shared/usMarket'
 import type { LiveCandlesRequest } from '../../shared/live'
 import type {
   LocalSearchRequest,
@@ -78,7 +79,7 @@ export function registerCandles(cache: CandleCache | null): {
       // Extended sessions are asked for bar by bar and never written to the cache: the same symbol would end
       // up holding two different series, one with the pre-market bars and one without.
       const extended =
-        getAppSettings().extendedHours && provider.id === 'equities' && isIntraday(req.timeframe)
+        getAppSettings().extendedHours && hasExtendedBars(provider.id) && isIntraday(req.timeframe)
       if (extended) return await passthrough(provider, req, true)
       const res = await getCandlesWithCache(provider, cache, req)
       // the cache keeps no delay: the one Equities announced for this symbol is added back

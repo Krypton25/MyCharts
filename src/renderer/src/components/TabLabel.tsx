@@ -1,13 +1,13 @@
 import type { QuoteResult } from '../../../shared/watchlists'
 import { formatPercent, formatPrice } from '../lib/format'
-import { badgeNamesSymbol, isBadge } from '../lib/symbolBadge'
+import { badgeNamesSymbol } from '../lib/symbolBadge'
 import { useSymbolLogo } from '../lib/symbolLogos'
 import type { TabTitle } from '../lib/tabTitle'
 import { LogoImage } from './SymbolLogo'
 
 // Title of a chart tab: logo, ticker, last price, change of the day, as chosen in Settings.
 // A tab is never left empty: the ticker comes back while nothing else has something to show
-// (most drawn badges do not tell which symbol it is).
+// (the badge of an unreadable formula does not tell which symbol it is).
 function TabLabel({
   name,
   providerId,
@@ -22,7 +22,7 @@ function TabLabel({
   quote?: QuoteResult
 }): React.JSX.Element {
   const logo = useSymbolLogo(providerId, symbol, show.logo)
-  const named = logo !== null && (!isBadge(logo) || badgeNamesSymbol(providerId))
+  const named = logo !== null && badgeNamesSymbol(logo)
   const price = show.price && quote?.ok ? quote.last : null
   const change = show.change && quote?.ok ? quote.changePct : null
   return (

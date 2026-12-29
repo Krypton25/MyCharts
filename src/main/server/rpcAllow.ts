@@ -23,6 +23,7 @@ export const RPC_INVOKE = new Set([
   'caps:status',
   'caps:altseason',
   'fundamentals:get',
+  'insiders:get',
   'news:get',
   'news:market',
   'movers:get',

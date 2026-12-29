@@ -1,6 +1,7 @@
 import { kvDelete, kvGet, kvSet } from '../cache/kvCache'
 import { servedOld } from '../oldCopy'
 import type { Candle } from '../../shared/types'
+import { robotSeries } from '../providers/dataRepo'
 import { BROWSER_UA, getJson, getText } from '../providers/util'
 import { fredSeries } from './fred'
 import { fetchBbk, fetchBoe, fetchBoj, fetchEurostat, fetchMof } from './macroIntl'
@@ -23,6 +24,7 @@ import {
 //   Bank of Canada Valet (JSON)    — Canadian M2, policy rate, T-bill and benchmark bond yields
 //   ECB Data Portal (CSV)          — also the euro area AAA yield curve, €STR, deposit rate, 10-year convergence yields
 //   Bundesbank, Bank of England, Eurostat, Bank of Japan, Japan MOF — see macroIntl.ts
+//   EIA (spot oil and natural gas) — half a megabyte a page: read by the robot of the data repository (dataRepo.ts)
 // Each value becomes a flat candle (open = high = low = close) on its observation date. Money amounts are in
 // units of currency (USD, EUR, CAD), yields in %. Composites (GLOBALM2, USNETLIQ, GLI) are worked out here from
 // their parts, each part carried forward to the dates of the others.
@@ -36,6 +38,7 @@ type Source =
   | { kind: 'eurostat'; dataset: string; query: string; scale?: number }
   | { kind: 'boj'; db: string; code: string; scale?: number }
   | { kind: 'mof'; col: string; scale?: number }
+  | { kind: 'robot'; id: string; scale?: number }
 
 export interface MacroDef {
   symbol: string
@@ -218,6 +221,27 @@ export const MACRO_SYMBOLS: MacroDef[] = [
     unit: 'index',
     group: 'US',
     source: { kind: 'fred', id: 'DTWEXBGS' }
+  },
+  {
+    symbol: 'WTI',
+    name: 'WTI crude oil, spot price per barrel (EIA)',
+    unit: 'USD',
+    group: 'US',
+    source: { kind: 'robot', id: 'wti' }
+  },
+  {
+    symbol: 'BRENT',
+    name: 'Brent crude oil, spot price per barrel (EIA)',
+    unit: 'USD',
+    group: 'Global',
+    source: { kind: 'robot', id: 'brent' }
+  },
+  {
+    symbol: 'NATGAS',
+    name: 'Natural gas, Henry Hub spot price per million BTU (EIA)',
+    unit: 'USD',
+    group: 'US',
+    source: { kind: 'robot', id: 'natgas' }
   },
   // Euro area
   {
@@ -801,6 +825,9 @@ async function fetchBoc(id: string): Promise<Point[]> {
   return out.sort((a, b) => a.time - b.time)
 }
 
+const fetchRobot = async (id: string): Promise<Point[]> =>
+  (await robotSeries(id)).map(({ t, values: [value] }) => ({ time: t, value }))
+
 async function load(def: MacroDef, prev?: Point[]): Promise<Point[]> {
   const s = def.source
   if (!s) throw new Error(`${def.symbol} is not a stored series`)
@@ -838,7 +865,9 @@ async function load(def: MacroDef, prev?: Point[]): Promise<Point[]> {
                 ? await fetchEurostat(s.dataset, s.query)
                 : s.kind === 'boj'
                   ? await fetchBoj(s.db, s.code)
-                  : await fetchMof(s.col)
+                  : s.kind === 'robot'
+                    ? await fetchRobot(s.id)
+                    : await fetchMof(s.col)
   const k = s.scale ?? 1
   return k === 1 ? raw : raw.map((p) => ({ time: p.time, value: p.value * k }))
 }

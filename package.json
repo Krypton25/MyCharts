@@ -1,6 +1,6 @@
 {
   "name": "mycharts-public",
-  "version": "0.179.12",
+  "version": "0.179.30",
   "description": "Personal, local-first charting app for Windows, macOS and Linux: free data sources, Pine Script indicators, no account",
   "main": "./out/main/index.js",
   "author": "MyCharts contributors",

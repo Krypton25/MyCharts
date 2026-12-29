@@ -9,7 +9,7 @@ import { barPath, equityAfter } from '../../shared/strategyStats'
 import type { Candle } from '../../shared/types'
 import { decimalsAt, tickDecimals } from '../../shared/mintick'
 import { atr, highest, lowest, type Series } from '../../shared/ta'
-import { entryUnits } from './entrySize'
+import { entryUnits, volatilityShares } from './entrySize'
 
 // Native broker for strategies built from rules (shared/ruleStrategy.ts). It plays the signals exactly as the generated
 // Pine strategy (ruleSignals.ts ruleStrategyCode) does through PineTS's broker emulator, without the interpreter:
@@ -33,7 +33,7 @@ import { entryUnits } from './entrySize'
 //   right after each fill; Sharpe / Sortino from the equity at each month's last bar (risk-free 2 %, monthly);
 //   buy & hold from the first fill price to the last close.
 // Checked against PineTS on real series (tools/check-rule-broker.mjs).
-// The trade plan (RiskPlan: stop, targets in steps, scale-in in steps, v3.114) has no Pine counterpart and is played
+// The trade plan (RiskPlan: stop, targets in steps, scale-in in steps, v3.114, size by volatility, v0.179.21) has no Pine counterpart and is played
 // here only; without it, nothing above changes. Its levels act inside the bar, along the bar's path (open, nearer
 // extreme, farther extreme, close): a level the price gapped through fills at the open; a stop fills with the
 // slippage against it, a target or a scale-in level against the trade as a limit order (at its price), a scale-in
@@ -53,6 +53,7 @@ interface Lot {
   comm: number // entry commission (what is left of it after a partial close)
   time: number // fill bar time, seconds
   id: string // entry name of its trade rows
+  share?: number // of the order size (size by volatility)
 }
 type Order =
   | { kind: 'close'; dir: 1 | -1 } // the side of the position it closes
@@ -142,6 +143,9 @@ export function nativeRuleBacktest(
     (risk?.scaleIn.first ?? 100) + steps.reduce((s, st) => s + st.weight, 0)
   )
   const levels = risk?.targets.on ? risk.targets.levels : []
+  // size by volatility: the share of each entry, by the bar closed before its fill
+  const shares = risk?.volatility.on ? volatilityShares(candles, risk.volatility) : null
+  const used: number[] = []
   const onGrid = priceGrid(decimals)
   const stopMode = risk?.stop.on ? risk.stop.mode : null
   const stopLen = risk?.stop.length ?? 14
@@ -276,6 +280,7 @@ export function nativeRuleBacktest(
         profit,
         fees: entryComm + exitComm,
         entryId: lot.id,
+        ...(lot.share === undefined ? {} : { sizeShare: lot.share }),
         ...exit
       })
       const left = Number((lot.qty - q).toFixed(10))
@@ -288,10 +293,25 @@ export function nativeRuleBacktest(
   }
   const closeAll = (price: number, time: number, exit: Exit): void =>
     closeQty(price, time, held(), exit)
-  const openLot = (dir: 1 | -1, qty: number, price: number, time: number, id?: string): void => {
+  const openLot = (
+    dir: 1 | -1,
+    qty: number,
+    price: number,
+    time: number,
+    id?: string,
+    share?: number
+  ): void => {
     const comm = commOf(qty, price)
     netprofit -= comm
-    lots.push({ dir, qty, entry: price, comm, time, id: id ?? (dir === 1 ? 'Long' : 'Short') })
+    lots.push({
+      dir,
+      qty,
+      entry: price,
+      comm,
+      time,
+      id: id ?? (dir === 1 ? 'Long' : 'Short'),
+      share
+    })
     if (firstFill === null) firstFill = price
     tick(price)
   }
@@ -511,13 +531,13 @@ export function nativeRuleBacktest(
 
   // the units an entry opens at `price`, next to the lots held: the size the rules give, and the part of it bought now
   // (a scale-in plan buys the rest by its own steps)
-  const sizeAt = (price: number, mark: number): { full: number; base: number } => {
+  const sizeAt = (price: number, mark: number, share = 1): { full: number; base: number } => {
     const full = floorQty(
       entryUnits({
         equity: equityAt(mark),
         held: held() * mark,
         price,
-        pct: settings.qtyPercent,
+        pct: settings.qtyPercent * share,
         commissionPct: commPct,
         marginPct: 100
       })
@@ -547,13 +567,15 @@ export function nativeRuleBacktest(
     const adding = now === o.dir
     if (adding && lots.length >= maxLots) return
     if (now === -o.dir) closeAll(price, k.time, { exitKind: 'reverse' })
-    const { full, base } = sizeAt(price, k.open)
+    const share = shares?.[i - 1]
+    const { full, base } = sizeAt(price, k.open, share)
     if (base <= 0) {
       skippedAt.push(k.time)
       tick(price)
       return
     }
-    openLot(o.dir, base, price, k.time)
+    openLot(o.dir, base, price, k.time, undefined, share)
+    if (share !== undefined) used.push(share)
     tick(price)
     // a new position starts its plan; an add of the pyramiding counts in the average entry
     const p = live as Live | null
@@ -674,7 +696,8 @@ export function nativeRuleBacktest(
     size: l.qty,
     profit: null,
     fees: l.comm,
-    entryId: l.id
+    entryId: l.id,
+    ...(l.share === undefined ? {} : { sizeShare: l.share })
   }))
   const openFees = fees()
 
@@ -733,8 +756,17 @@ export function nativeRuleBacktest(
     bars: n,
     from: candles[0].time,
     to: last.time,
-    warnings: planOn ? [planSummary(hits)] : []
+    warnings: [
+      ...(planOn ? [planSummary(hits)] : []),
+      ...(used.length > 0 ? [sizeSummary(used)] : [])
+    ]
   }
+}
+
+const sizeSummary = (used: number[]): string => {
+  const pct = (v: number): string => `${Math.round(v * 100)}%`
+  const mean = used.reduce((s, v) => s + v, 0) / used.length
+  return `Size by volatility — ${pct(Math.min(...used))} to ${pct(Math.max(...used))} of the order size, ${pct(mean)} on average`
 }
 
 // What the plan did over the backtest, for the report's notes

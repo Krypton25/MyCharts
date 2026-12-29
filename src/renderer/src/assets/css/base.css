@@ -310,6 +310,20 @@ body {
 .axis-btn.idle {
   opacity: var(--dimmed); /* no effect on this timeframe, still switchable */
 }
+/* a newer version is published (SettingsButton.tsx) */
+.icon-btn.has-update {
+  position: relative;
+}
+.icon-btn.has-update::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
 .icon-btn {
   display: inline-flex;
   align-items: center;
@@ -412,6 +426,22 @@ body {
   font-weight: 600;
   color: var(--text);
   flex-wrap: wrap;
+  row-gap: 0;
+  /* stops before the buttons at the top right (lib/headRoom.ts) */
+  max-width: calc(max(var(--head-room, 100vw), 90px) / var(--zoom-legend, 1));
+}
+.legend-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sym-logo + .legend-name {
+  max-width: calc(100% - 26px); /* on the line of its logo */
+}
+.legend-holiday {
+  font-weight: 400;
+  color: var(--warning);
 }
 .status.warn {
   color: var(--warning);

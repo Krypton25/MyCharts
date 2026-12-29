@@ -66,6 +66,8 @@ export function isRefreshRate(v: unknown): v is RefreshRate {
   )
 }
 
+export const isIntradayRate = (r: RefreshRate): boolean => r !== 'openclose' && r !== 'daily'
+
 // Seconds between two refreshes for the rates that are periodic (null for 'openclose')
 export function periodSeconds(rate: RefreshRate, providerId: string): number | null {
   if (rate === 'openclose') return null

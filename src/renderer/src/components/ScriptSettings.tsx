@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { t } from '../i18n'
 import type { InputValue, ScriptDef } from '../../../shared/indicators'
+import { hiddenLines, showLines } from '../../../shared/scriptLines'
 import { InputsEditor } from './IndicatorInputs'
 import { GearIcon } from './Icons'
 
@@ -40,6 +41,30 @@ export function ScriptSelect({
 
 type Inputs = Record<string, InputValue>
 const orNone = (v: Inputs): Inputs | undefined => (Object.keys(v).length > 0 ? v : undefined)
+
+// A line the filter or the condition reads is off in those parameters: it has no value, so nothing ever matches
+export function HiddenLines({
+  script,
+  inputs,
+  lines,
+  onChange
+}: {
+  script: ScriptDef
+  inputs: Inputs | undefined
+  lines: string[]
+  onChange: (inputs: Inputs | undefined) => void
+}): React.JSX.Element | null {
+  const names = hiddenLines(script.code, inputs, lines).map((h) => h.line)
+  return names.length === 0 ? null : (
+    <button
+      className="pill warn"
+      title={t('scrLineOffTip')}
+      onClick={() => onChange(showLines(script.code, inputs, lines))}
+    >
+      {t('scrLineOff').replace('{line}', names.join(', '))}
+    </button>
+  )
+}
 
 // ⚙ of that script: its parameters for this filter or condition only (undefined: those of the script)
 export function ScriptSettings({

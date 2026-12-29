@@ -24,9 +24,12 @@ import {
   RULE_SIDES,
   groupsOf,
   MAX_SPAN,
+  LINE_EVENTS,
+  LINE_REFS,
   PRICE_EVENTS,
   PRICE_REFS,
   eventHasSpan,
+  isLineEvent,
   type PriceEvent,
   type PriceRef,
   type PriceField,
@@ -54,7 +57,11 @@ const FIELD_LABEL: Record<PriceField, TextKey> = {
   changePct: 'ruleFieldChange',
   volume: 'ruleFieldVolume'
 }
-type Kind = RuleCondition['kind']
+// 'slope': a priceVs condition whose event reads the line alone (isLineEvent)
+type Kind = RuleCondition['kind'] | 'slope'
+const kindOf = (c: RuleCondition): Kind =>
+  c.kind === 'priceVs' && isLineEvent(c.event) ? 'slope' : c.kind
+const SIDE_EVENTS = PRICE_EVENTS.filter((e) => !isLineEvent(e))
 
 const EVENT_LABEL: Record<PriceEvent, TextKey> = {
   above: 'ruleEvAbove',
@@ -67,13 +74,21 @@ const EVENT_LABEL: Record<PriceEvent, TextKey> = {
   vUp: 'ruleEvVUp',
   vDown: 'ruleEvVDown',
   holdAbove: 'ruleEvHoldAbove',
-  holdBelow: 'ruleEvHoldBelow'
+  holdBelow: 'ruleEvHoldBelow',
+  rising: 'ruleEvRising',
+  falling: 'ruleEvFalling'
 }
 const EVENT_TIP: Partial<Record<PriceEvent, TextKey>> = {
   bounceUp: 'ruleEvBounceUpTip',
   bounceDown: 'ruleEvBounceDownTip',
   vUp: 'ruleEvVUpTip',
   vDown: 'ruleEvVDownTip'
+}
+const SPAN_LABEL: Partial<Record<PriceEvent, TextKey>> = {
+  vUp: 'ruleSpanV',
+  vDown: 'ruleSpanV',
+  rising: 'ruleSpanSlope',
+  falling: 'ruleSpanSlope'
 }
 const REF_LABEL: Record<PriceRef, TextKey> = {
   level: 'ruleRefLevel',
@@ -85,13 +100,13 @@ const REF_LABEL: Record<PriceRef, TextKey> = {
 }
 
 function newCondition(kind: Kind): RuleCondition {
-  if (kind === 'priceVs')
+  if (kind === 'priceVs' || kind === 'slope')
     return {
-      kind,
-      event: 'crossUp',
+      kind: 'priceVs',
+      event: kind === 'slope' ? 'rising' : 'crossUp',
       ref: 'sma',
       value: 50,
-      span: 5,
+      span: kind === 'slope' ? 1 : 5,
       lookback: 1,
       scriptId: '',
       name: '',
@@ -197,7 +212,8 @@ export default function StrategyRules({
       </select>
       <select
         className="tf-select"
-        value={c.kind}
+        value={kindOf(c)}
+        title={kindOf(c) === 'slope' ? t('ruleKindSlopeTip') : undefined}
         onChange={(e) =>
           set({
             ...newCondition(e.target.value as Kind),
@@ -206,6 +222,9 @@ export default function StrategyRules({
         }
       >
         <option value="priceVs">{t('ruleKindPriceVs')}</option>
+        <option value="slope" title={t('ruleKindSlopeTip')}>
+          {t('ruleKindSlope')}
+        </option>
         <option value="price">{t('ruleKindPrice')}</option>
         <option value="measure">{t('scrKindMeasure')}</option>
         <option value="script">{t('scrKindScript')}</option>
@@ -247,7 +266,7 @@ export default function StrategyRules({
             title={EVENT_TIP[c.event] ? t(EVENT_TIP[c.event] as TextKey) : undefined}
             onChange={(e) => set({ ...c, event: e.target.value as PriceEvent })}
           >
-            {PRICE_EVENTS.map((ev) => (
+            {(isLineEvent(c.event) ? LINE_EVENTS : SIDE_EVENTS).map((ev) => (
               <option key={ev} value={ev}>
                 {t(EVENT_LABEL[ev])}
               </option>
@@ -268,7 +287,7 @@ export default function StrategyRules({
               set({ ...c, ref, value })
             }}
           >
-            {PRICE_REFS.map((r) => (
+            {(isLineEvent(c.event) ? LINE_REFS : PRICE_REFS).map((r) => (
               <option key={r} value={r}>
                 {t(REF_LABEL[r])}
               </option>
@@ -296,8 +315,11 @@ export default function StrategyRules({
           )}
           {eventHasSpan(c.event) && (
             <>
-              <span className="oc-label" title={t('ruleSpanTip')}>
-                {t(c.event === 'vUp' || c.event === 'vDown' ? 'ruleSpanV' : 'ruleSpanHold')}
+              <span
+                className="oc-label"
+                title={t(isLineEvent(c.event) ? 'ruleSpanSlopeTip' : 'ruleSpanTip')}
+              >
+                {t(SPAN_LABEL[c.event] ?? 'ruleSpanHold')}
               </span>
               {numberInput(
                 c.span,
@@ -308,7 +330,9 @@ export default function StrategyRules({
                   }),
                 46
               )}
-              <span className="oc-label">{t('ruleBars')}</span>
+              <span className="oc-label">
+                {t(isLineEvent(c.event) ? 'ruleBarsBefore' : 'ruleBars')}
+              </span>
             </>
           )}
           {lookbackInput(c.lookback, (v) => set({ ...c, lookback: v }))}

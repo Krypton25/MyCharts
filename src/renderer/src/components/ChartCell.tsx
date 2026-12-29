@@ -1,11 +1,13 @@
 import { useOnline } from '../lib/online'
 import { useWeekend } from '../lib/useWeekend'
+import { useMarketClocks } from '../lib/useMarketClocks'
+import { keepHeadRoom } from '../lib/headRoom'
 import { useSymbolLogo } from '../lib/symbolLogos'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Chart from './Chart'
 import LiqHeatmapCell, { isLiqHeat } from './LiqHeatmapCell'
-import { isUsEquity, marketOf } from '../../../shared/usMarket'
+import { hasExtendedBars, isUsEquity, marketOf } from '../../../shared/usMarket'
 import LiveControl from './LiveControl'
 import DrawingToolbar, { DisabledToolbar } from './DrawingToolbar'
 import IndicatorsButton from './IndicatorsButton'
@@ -144,6 +146,9 @@ function ChartCellInner({
   const online = useOnline()
   const isWeekend = useWeekend()
   const { providerId, symbol, timeframe, chartType } = config
+  const clocks = useMarketClocks()
+  const market = marketOf(providerId, symbol)
+  const clock = market && clocks[market]
   const appearance = useAppearance()
   const extendedHours = useExtendedHours()
   const cell = cellKey(config)
@@ -712,10 +717,12 @@ function ChartCellInner({
         syncRange={sync.range}
         actionsActive={active}
         weekend={!replay && isWeekend(providerId, symbol)}
-        sessionClock={isIntraday(timeframe) ? marketOf(providerId, symbol) : null}
+        holiday={!replay && clock?.day?.kind === 'holiday' ? clock.day.name : undefined}
+        marketOpen={!clock || clock.session === 'regular'}
+        sessionClock={isIntraday(timeframe) ? market : null}
         extQuote={extQuote}
         // the button stays in place on a daily chart (greyed): it used to vanish, which looked like a bug
-        sessionSwitch={providerId === 'equities' && isUsEquity(providerId, symbol)}
+        sessionSwitch={hasExtendedBars(providerId) && isUsEquity(providerId, symbol)}
         sessionSwitchOff={!isIntraday(timeframe)}
         // the levels are in the symbol's own currency
         gex={currency === null ? gex.draw : null}
@@ -732,7 +739,7 @@ function ChartCellInner({
           onExit={exitReplay}
         />
       )}
-      <div className="cell-tools">
+      <div className="cell-tools" ref={keepHeadRoom}>
         {multi && (
           <div className="cell-badge" title={`${provider?.name ?? providerId} · ${symbol}`}>
             {shown} · {timeframeLabel(timeframe as Timeframe)}

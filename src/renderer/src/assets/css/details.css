@@ -146,6 +146,46 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.td-insiders {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+}
+.td-insiders-sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: var(--text-muted);
+}
+.td-insiders b.up {
+  color: var(--up);
+}
+.td-insiders b.down {
+  color: var(--down);
+}
+.td-insiders a {
+  color: var(--text-soft);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.td-insiders a:hover {
+  color: var(--accent);
+}
+.td-more {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+.td-more:hover {
+  color: var(--accent);
+}
 .td-news-time {
   margin-right: 6px;
   color: var(--text-muted);

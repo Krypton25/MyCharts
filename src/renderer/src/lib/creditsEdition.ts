@@ -22,6 +22,11 @@ export const EDITION_DATA_CREDITS: DataCredit[] = [
     name: 'vibistic-iex-data',
     terms: 'daily bars of the past years, made from IEX Historical Data',
     url: 'https://github.com/vibistic-hq/vibistic-iex-data'
+  },
+  {
+    name: 'The GDELT Project',
+    terms: 'titles of the press, free use with this citation',
+    url: 'https://www.gdeltproject.org/'
   }
 ]
 

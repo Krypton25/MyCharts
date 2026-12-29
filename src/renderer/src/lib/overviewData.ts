@@ -108,7 +108,7 @@ async function refreshTiles(
   tiles: OverviewTile[],
   fresh: boolean,
   stopped: () => boolean,
-  onTile: (key: string) => void
+  onTile: (key: string, settled: boolean) => void // settled: not tried again
 ): Promise<void> {
   const failed: OverviewTile[] = []
   const job =
@@ -122,7 +122,7 @@ async function refreshTiles(
       // a failed refresh keeps what was shown
       if (!((missed || res === null) && memo.get(key)) && (res !== null || fresh))
         memo.set(key, res)
-      onTile(key)
+      onTile(key, !missed || retry)
     }
   await pool(tiles, job(false), stopped)
   if (failed.length > 0 && !stopped()) await pool(failed, job(true), stopped)
@@ -173,9 +173,10 @@ export async function prefetchOverview(
     x.id === 'crypto' && crypto.ok ? crypto.value : x.tiles
   )
   let n = 0
-  await refreshTiles(tiles, true, stopped, (key) =>
-    opts.onProgress?.({ n: ++n, total: tiles.length, source: key.slice(key.indexOf('|') + 1) })
-  )
+  await refreshTiles(tiles, true, stopped, (key, settled) => {
+    if (settled) n++ // a tile that is tried again counts once
+    opts.onProgress?.({ n, total: tiles.length, source: key.slice(key.indexOf('|') + 1) })
+  })
 }
 
 // The crypto tab: top 8 by market cap without stablecoins (through the market snapshot), else Bitcoin only

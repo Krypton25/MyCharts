@@ -172,6 +172,10 @@ export function priceVsBars(
           if (!(c.event === 'holdAbove' ? above(j) : below(j))) return false
         return true
       }
+      case 'rising':
+        return ok(i - span) && v > (r[i - span] as number)
+      case 'falling':
+        return ok(i - span) && v < (r[i - span] as number)
     }
   })
 }

@@ -16,19 +16,25 @@ const NOT_A_SHARE = /^[A-Z]{4}[WRU]$/
 // The rankings leave the tiny companies to the screener: their jumps would fill every list
 const ranked = ({ last, volume, marketCap }: MoverRow): boolean =>
   last !== null && last >= 1 && (marketCap ?? Infinity) >= 300e6 && last * (volume ?? 0) >= 250_000
-let kept: { at: number; rows: Promise<MoverRow[]> } | null = null
+interface Session {
+  day?: number // of the bars (s, midnight UTC)
+  rows: MoverRow[]
+}
+let kept: { at: number; session: Promise<Session> } | null = null
 
-async function everyStock(): Promise<MoverRow[]> {
+async function everyStock(): Promise<Session> {
   const [sessions, companies] = await Promise.all([lastSessions(SESSIONS), iexCompanies()])
   const shares = await sharesOf(companies.map((c) => c.symbol)).catch(
     () => new Map<string, number>()
   )
-  return companies.flatMap(({ symbol, name, exchange }): MoverRow[] => {
+  let day: number | undefined
+  const rows = companies.flatMap(({ symbol, name, exchange }): MoverRow[] => {
     const bars = sessions.flatMap((bar) => bar(symbol) ?? [])
     const last = sessions.at(-1)?.(symbol)
     const before = bars.at(-2)
     if (NOT_A_SHARE.test(symbol) || !last || !before || last.close * last.volume < MIN_TRADED_USD)
       return []
+    day = last.time
     const month = bars.slice(0, -1)
     const average = month.reduce((sum, b) => sum + b.volume, 0) / month.length
     const held = shares.get(symbol)
@@ -49,14 +55,15 @@ async function everyStock(): Promise<MoverRow[]> {
       }
     ]
   })
+  return { day, rows }
 }
-function lastSession(): Promise<MoverRow[]> {
+function lastSession(): Promise<Session> {
   if (!kept || Date.now() - kept.at > TTL_MS) {
-    const rows = everyStock()
-    kept = { at: Date.now(), rows }
-    rows.catch(() => (kept = null))
+    const session = everyStock()
+    kept = { at: Date.now(), session }
+    session.catch(() => (kept = null))
   }
-  return kept.rows
+  return kept.session
 }
 
 // Main currencies against the dollar and the euro, from the reference rates of the ECB (one a day)
@@ -64,12 +71,14 @@ const PAIRS =
   'EURUSD GBPUSD AUDUSD NZDUSD USDJPY USDCHF USDCAD USDSEK USDNOK USDMXN USDBRL USDCNY USDINR USDKRW USDZAR USDTRY USDPLN USDSGD USDHKD EURGBP EURJPY EURCHF EURCAD EURSEK EURNOK EURAUD'.split(
     ' '
   )
-async function currencies(): Promise<MoverRow[]> {
+async function currencies(): Promise<Session> {
+  let day: number | undefined
   const rows = await Promise.all(
     PAIRS.map(async (symbol): Promise<MoverRow[]> => {
       const { candles, info } = await ecb.getCandles(symbol, '1d', { maxCandles: 2 })
       const [before, last] = candles
       if (!last) return []
+      day = last.time
       return [
         {
           providerId: 'ecb',
@@ -85,21 +94,20 @@ async function currencies(): Promise<MoverRow[]> {
       ]
     })
   )
-  return rows.flat()
+  return { day, rows: rows.flat() }
 }
 
 const withKey = (): boolean => hasKeys('alpaca', ['keyId', 'secret'])
 
-export async function stockMovers(
-  req: MoversRequest
-): Promise<{ rows: MoverRow[]; note?: string }> {
+export async function stockMovers(req: MoversRequest): Promise<Session & { note?: string }> {
   if (req.assetClass === 'forex')
-    return { rows: await currencies(), note: req.list === 'actives' ? 'noVolume' : undefined }
+    return { ...(await currencies()), note: req.list === 'actives' ? 'noVolume' : 'ecbRates' }
   if (req.assetClass !== 'stocks') throw new Error('No source of this app ranks this market')
   // the lists of Alpaca are short and already ranked: the change of volume needs every stock
   if (withKey() && req.list !== 'volumeChange') return { rows: await alpacaMovers(req.list) }
-  return { rows: (await lastSession()).filter(ranked), note: 'lastSession' }
+  const { day, rows } = await lastSession()
+  return { day, rows: rows.filter(ranked), note: 'lastSession' }
 }
 
-export const usStockUniverse = lastSession
+export const usStockUniverse = async (): Promise<MoverRow[]> => (await lastSession()).rows
 export const wideStockUniverse = async (): Promise<MoverRow[]> => []

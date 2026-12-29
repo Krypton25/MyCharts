@@ -9,7 +9,7 @@ export interface AppSettingsView {
   trayMode: boolean
   cacheMaxMB: number // 0 = no limit
   cacheMaxAgeDays: number // 0 = never
-  extendedHours: boolean // Equities intraday: include the pre-market and after-hours sessions
+  extendedHours: boolean // Equities and IEX, intraday: include the pre-market and after-hours sessions
   online: boolean // Main: Online / Offline
   performanceMode: boolean // lighter Live and fewer visual refreshes
   protectUnrecoverable: boolean // the automatic cleanup keeps series that cannot be downloaded again

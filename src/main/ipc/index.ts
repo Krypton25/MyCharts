@@ -3,6 +3,8 @@ import { broadcast } from '../sync'
 import { sendToWindow, showMainWindow } from '../window'
 import { registerAgentIpc } from '../agent/ipc'
 import { alertRuntime, startAlertEngine } from '../alerts/engine'
+import { EDITION } from '../../shared/edition'
+import { registerUpdates } from '../updates'
 import { registerWebhook } from '../alerts/webhook'
 import { pushAlert, registerPush } from '../push/push'
 import { showNotification } from '../notify'
@@ -34,6 +36,7 @@ export function registerIpc(): void {
   registerStorage(stores, profileStore)
   registerMarket(stores, quotesFor)
   registerSettings()
+  if (EDITION.updates) registerUpdates()
   const { candlesFor, searchFor } = registerCandles(stores?.cache ?? null)
   const { runChartIndicator } = registerScripts(candlesFor)
   registerWebhook()

@@ -11,11 +11,12 @@ export interface AppSettings {
   trayMode: boolean // closing the window keeps the app running in the system tray (alerts keep being checked)
   cacheMaxMB: number // size limit of the market data cache (0 = none)
   cacheMaxAgeDays: number // series not refreshed for this long are purged (0 = never)
-  extendedHours: boolean // Equities intraday: include the pre-market and after-hours sessions
+  extendedHours: boolean // Equities and IEX, intraday: include the pre-market and after-hours sessions
   online: boolean // Main: Online / Offline (offline: no request leaves the app)
   protectUnrecoverable: boolean // the automatic cleanup keeps the series that cannot be downloaded again
   performanceMode: boolean // lighter Live and fewer visual refreshes (renderer: lib/performanceMode.ts)
   symbolIndex: SymbolIndexMode // local list of symbols for the search (main/market/symbolIndex.ts)
+  updateCheck: boolean // looks for a newer version once a day (main/updates.ts)
   iexHistory: IexHistory // days of the free US stocks kept here (main/providers/iex.ts)
 }
 
@@ -28,6 +29,7 @@ const DEFAULTS: AppSettings = {
   protectUnrecoverable: true,
   performanceMode: true,
   symbolIndex: 'on',
+  updateCheck: true,
   iexHistory: 'demand'
 }
 const limit = (v: unknown, max: number): number | null =>

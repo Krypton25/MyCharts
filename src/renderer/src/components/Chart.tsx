@@ -136,7 +136,7 @@ import {
   useAxisMouse,
   type PriceRange
 } from '../lib/useAxisMouse'
-import { sessionAt, type Market } from '../../../shared/usMarket'
+import { type Market } from '../../../shared/usMarket'
 import type { VolumeApi } from '../lib/useVolumeSettings'
 import { CodeIcon, EyeIcon, EyeOffIcon, GearIcon, TrashIcon } from './Icons'
 import { openSettingsMenu, settingsAt, type SettingsBlock } from '../lib/settingsBlocks'
@@ -268,6 +268,8 @@ interface ChartProps {
   actionsActive?: boolean // this chart answers the keyboard actions of the bus (the active cell of the grid)
   extQuote?: { price: number; state: 'pre' | 'post' } | null // pre/post price drawn as an extra axis label
   weekend?: boolean // the symbol rests for the weekend: a small word after the date
+  holiday?: string // its exchange is closed today: name of the holiday, after the date
+  marketOpen?: boolean // false outside the regular session of its exchange: an old last bar is not a delay then
   sessionClock?: Market | null // a US or Toronto stock on an intraday timeframe: the bars outside the regular session are shaded
   announcedDelay?: number // minutes of delay the source announced for this symbol (Equities: per symbol; absent = unknown)
   orderTarget?: { providerId: string; symbol: string } // right-click on the chart: buy / sell this symbol in a paper portfolio
@@ -302,6 +304,8 @@ function Chart({
   syncRange = false,
   actionsActive = false,
   weekend = false,
+  holiday,
+  marketOpen = true,
   sessionClock = null,
   extQuote = null,
   sessionSwitch = false,
@@ -365,6 +369,8 @@ function Chart({
   const manualRangeRef = useRef<PriceRange | null>(null)
   // Last range the chart computed on its own in Auto mode (used to freeze the view)
   const lastAutoRangeRef = useRef<PriceRange | null>(null)
+  // The whole axis (indicators included) as it was when it left Auto: the backtest lines follow it from there
+  const leftAutoRangeRef = useRef<PriceRange | null>(null)
   const prevResetKeyRef = useRef<string | null>(null)
   const prevViewTokenRef = useRef(viewToken)
   const pendingResetRef = useRef(true)
@@ -601,6 +607,19 @@ function Chart({
 
   const setManualRange = useCallback(
     (range: PriceRange | null): void => {
+      if (range && !manualRangeRef.current) {
+        // read on screen: in Auto the marks of trades also widen the axis by a few pixels, which no range tells
+        const chart = chartRef.current
+        const height = chart?.panes()[0]?.getHeight() ?? 0
+        const margins = chart?.priceScale('right').options().scaleMargins
+        const [a, b] = margins
+          ? [height * margins.top, height * (1 - margins.bottom)].map(
+              (y) => mainSeriesRef.current?.coordinateToPrice(y) ?? null
+            )
+          : [null, null]
+        leftAutoRangeRef.current =
+          a !== null && b !== null && a !== b ? { min: Math.min(a, b), max: Math.max(a, b) } : null
+      }
       manualRangeRef.current = range
       setAutoOn(range === null)
       refreshPriceScale()
@@ -1457,7 +1476,8 @@ function Chart({
     timeBased && backtest?.valueView === 'shown' ? backtest.value : null,
     axisShown,
     logScale,
-    seriesToken
+    seriesToken,
+    { manualRangeRef, leftAutoRangeRef }
   )
 
   // The bands of a new bar outside the session
@@ -1499,21 +1519,17 @@ function Chart({
     return () => window.clearInterval(id)
   }, [])
   const delay = useMemo(
-    () => {
-      const now = Date.now()
-      const inSession =
-        !sessionClock || sessionAt(sessionClock, Math.floor(now / 1000)) === 'regular'
-      return chartDelay(
+    () =>
+      chartDelay(
         sourceId,
         shown[shown.length - 1]?.time,
         timeframe,
-        now,
+        Date.now(),
         announcedDelay,
-        inSession
-      )
-    },
+        marketOpen
+      ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sourceId, shown, timeframe, delayTick, announcedDelay, sessionClock]
+    [sourceId, shown, timeframe, delayTick, announcedDelay, marketOpen]
   )
 
   // 8. Entries and exits of a backtest, orders of paper trading, trades of the Patterns backtest. Each mark is snapped to
@@ -2594,7 +2610,9 @@ function Chart({
           <div className="legend-head" data-settings="status legend">
             <div className="legend-title">
               {logo && <LogoImage src={logo} />}
-              {(small || appearance.stTitle) && <span>{small ? shortTitle : title}</span>}
+              {(small || appearance.stTitle) && (
+                <span className="legend-name">{small ? shortTitle : title}</span>
+              )}
               {performanceMode && (
                 <span
                   className="legend-perf"
@@ -2613,6 +2631,11 @@ function Chart({
               {weekend && !small && (
                 <span className="legend-time" title={t('weekendTip')}>
                   · {t('weekend')}
+                </span>
+              )}
+              {holiday && !small && (
+                <span className="legend-holiday" title={t('holidayTip')}>
+                  {t('holidayToday').replace('{name}', holiday)}
                 </span>
               )}
               {/* how late what is on screen is: the delay the source announces, or the age of the last bar */}

@@ -38,6 +38,7 @@ import {
   DEFAULT_COLUMNS,
   EXTRA_COLUMNS,
   compareCells,
+  toneClass,
   sanitizeColumns,
   type ColKey,
   type SortKey
@@ -1013,7 +1014,6 @@ function PersonalWatchlist({
             const k = keyOf(e.providerId, e.symbol)
             const q = quotes[k]
             const ok = q && q.ok ? q : null
-            const dir = ok && ok.changePct !== null ? (ok.changePct >= 0 ? 'wl-up' : 'wl-down') : ''
             const current = e.providerId === providerId && e.symbol === symbol
             const mark = markById(marks[k])
             return (
@@ -1078,7 +1078,7 @@ function PersonalWatchlist({
                 {shown.map((c) => (
                   <span
                     key={c.key}
-                    className={(c.num ? 'wl-num' : 'wl-txt') + (c.tone ? ' ' + dir : '')}
+                    className={(c.num ? 'wl-num' : 'wl-txt') + (ok ? toneClass(c, ok) : '')}
                     title={
                       c.num
                         ? undefined

@@ -658,6 +658,14 @@ const ALL_LISTS: AutoList[] = [
         ])
       ),
       sec(
+        'Energy, spot prices',
+        make('macro', [
+          ['WTI', 'WTI crude oil'],
+          ['BRENT', 'Brent crude oil'],
+          ['NATGAS', 'Natural gas (Henry Hub)']
+        ])
+      ),
+      sec(
         'Canada and euro area',
         make('macro', [
           ['CA02Y', 'Canada 2-year'],

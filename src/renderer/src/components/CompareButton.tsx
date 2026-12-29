@@ -19,7 +19,7 @@ function CompareButton({
         title={t('cmpAddTip')}
         onClick={() => pop.setOpen(!pop.open)}
       >
-        + {t('cmpAdd')}
+        +<span className="cmp-add-text">&nbsp;{t('cmpAdd')}</span>
       </button>
       {pop.open && (
         <div className="cmp-pop" ref={pop.popRef}>

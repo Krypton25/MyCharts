@@ -16,7 +16,8 @@ import {
   type ScriptVs
 } from '../../../shared/screener'
 import type { InputValue, ScriptDef } from '../../../shared/indicators'
-import { ScriptSelect, ScriptSettings } from '../components/ScriptSettings'
+import { showLines } from '../../../shared/scriptLines'
+import { HiddenLines, ScriptSelect, ScriptSettings } from '../components/ScriptSettings'
 import { uniq, useScriptLook } from '../lib/scriptLook'
 
 const OP_LABEL: Record<ScriptSignalOp, TextKey> = {
@@ -189,6 +190,14 @@ export default function ScreenerScriptFilter({
   // a level, the close or another line: only for the comparisons and crossings of a line
   const compare = f.op === '>' || f.op === '<' || f.op === 'crossUp' || f.op === 'crossDown'
 
+  // the lines read; one hidden by the script's own box is turned on when it is picked: it would have no value
+  const linesOf = (x: ScriptFilter): string[] =>
+    x.vs === 'plot' && compare ? [x.plot, x.plot2] : [x.plot]
+  const pickLine = (patch: Partial<ScriptFilter>): void => {
+    const next = { ...f, ...patch }
+    onChange(def ? { ...next, inputs: showLines(def.code, f.inputs, linesOf(next)) } : next)
+  }
+
   return (
     <>
       <ScriptSelect
@@ -285,7 +294,7 @@ export default function ScreenerScriptFilter({
           className="tf-select"
           value={f.plot}
           title={typeof plots === 'string' ? plots : undefined}
-          onChange={(e) => onChange({ ...f, plot: e.target.value })}
+          onChange={(e) => pickLine({ plot: e.target.value })}
         >
           {plots === null && def && <option value={f.plot}>{t('loading')}</option>}
           {typeof plots === 'string' && <option value={f.plot}>{f.plot || t('scrNoLines')}</option>}
@@ -314,7 +323,7 @@ export default function ScreenerScriptFilter({
         <select
           className="tf-select"
           value={f.plot2}
-          onChange={(e) => onChange({ ...f, plot2: e.target.value })}
+          onChange={(e) => pickLine({ plot2: e.target.value })}
         >
           <option value="">{t('scrPickLine')}</option>
           {withKept(
@@ -337,6 +346,14 @@ export default function ScreenerScriptFilter({
         48
       )}
       <span className="oc-label">{t('scrLastBars')}</span>
+      {def && lineMode && f.op !== 'noValue' && (
+        <HiddenLines
+          script={def}
+          inputs={f.inputs}
+          lines={linesOf(f)}
+          onChange={(inputs) => onChange({ ...f, inputs })}
+        />
+      )}
       {def && (
         <ScriptSettings
           script={def}

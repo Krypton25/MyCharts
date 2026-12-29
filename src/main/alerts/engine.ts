@@ -26,6 +26,7 @@ import {
   type AlertRuntime
 } from '../../shared/alerts'
 import { newId } from '../../shared/newId'
+import { isServed } from '../../shared/timeframes'
 import type { Candle, Timeframe } from '../../shared/types'
 import { asArray, asRecord, errorText } from '../../shared/values'
 
@@ -115,10 +116,16 @@ function fire(
 }
 
 // The symbol × timeframe pairs one alert examines: its own symbol, or every ticker of its watchlist, on each of
-// its timeframes. Each pair is checked as an alert of its own (own memory, own message). null: the watchlist is gone.
+// its timeframes. Each pair is checked as an alert of its own (own memory, own message). Timeframes the source of a
+// symbol does not have are left out, unless none is left: the alert then says why it cannot fire. null: the watchlist
+// is gone.
 interface Target {
   key: string
   def: AlertDef
+}
+const canCheck = ({ def }: Target): boolean => {
+  const served = getProvider(def.providerId)?.timeframes
+  return !served || !hasTimeframes(def.condition) || isServed(def.timeframe, served)
 }
 function targetsOf(a: AlertDef, watchlists: unknown): Target[] | null {
   const list = a.watchlistId
@@ -133,15 +140,15 @@ function targetsOf(a: AlertDef, watchlists: unknown): Target[] | null {
       ? [`${providerId}|${symbol}`]
       : []
   })
-  return [...new Set(pairs)]
-    .flatMap((pair) =>
-      alertTimeframes(a).map((timeframe): Target => {
-        const at = pair.indexOf('|')
-        const def = { ...a, providerId: pair.slice(0, at), symbol: pair.slice(at + 1), timeframe }
-        return { key: `${a.id}|${pair}|${timeframe}`, def }
-      })
-    )
-    .slice(0, MAX_ALERT_TARGETS)
+  const targets = [...new Set(pairs)].flatMap((pair) =>
+    alertTimeframes(a).map((timeframe): Target => {
+      const at = pair.indexOf('|')
+      const def = { ...a, providerId: pair.slice(0, at), symbol: pair.slice(at + 1), timeframe }
+      return { key: `${a.id}|${pair}|${timeframe}`, def }
+    })
+  )
+  const possible = targets.filter(canCheck)
+  return (possible.length > 0 ? possible : targets).slice(0, MAX_ALERT_TARGETS)
 }
 
 const missingLists = new Map<string, string>() // alert id -> error (its watchlist was deleted)

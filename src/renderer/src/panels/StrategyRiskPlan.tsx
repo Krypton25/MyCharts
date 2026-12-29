@@ -11,6 +11,9 @@ import {
   TARGET_DEFAULTS,
   TARGET_LENGTH_MAX,
   TARGET_MODES,
+  VOL_LENGTH_MAX,
+  VOL_LENGTH_MIN,
+  VOL_TARGET_MAX,
   newScaleStep,
   newTarget,
   stepHasSide,
@@ -25,7 +28,7 @@ import {
 } from '../../../shared/ruleStrategy'
 
 // The optional trade plan of a rule strategy (shared/ruleStrategy.ts RiskPlan): a stop-loss as invalidation, take
-// profit in steps, buying in up to five parts. Each block has its own checkbox; all off = the rules alone.
+// profit in steps, buying in up to five parts, a size that follows the volatility. Each block has its own checkbox; all off = the rules alone.
 
 interface Props {
   risk: RiskPlan
@@ -102,7 +105,9 @@ export default function StrategyRiskPlan({
   numberInput,
   groupBlock
 }: Props): React.JSX.Element {
-  const { stop, targets, scaleIn } = risk
+  const { stop, targets, scaleIn, volatility } = risk
+  const setVol = (patch: Partial<RiskPlan['volatility']>): void =>
+    onChange({ ...risk, volatility: { ...volatility, ...patch } })
   const setStop = (patch: Partial<RiskPlan['stop']>): void =>
     onChange({ ...risk, stop: { ...stop, ...patch } })
   // a new mode starts from its own sensible numbers (a fixed price keeps the number typed)
@@ -463,6 +468,33 @@ export default function StrategyRiskPlan({
           </div>
         </div>
       )}
+
+      {/* the size of each entry: smaller when the market moves a lot */}
+      <div className="risk-row">
+        {toggle(volatility.on, (on) => setVol({ on }), 'riskVol', 'riskVolTip')}
+        {volatility.on && (
+          <>
+            <span className="oc-label" title={t('riskVolTargetTip')}>
+              {t('riskVolTarget')}
+            </span>
+            {numberInput(
+              volatility.target,
+              (v) => setVol({ target: Math.max(1, Math.min(VOL_TARGET_MAX, v)) }),
+              50
+            )}
+            <span className="oc-label">{t('riskVolOver')}</span>
+            {numberInput(
+              volatility.length,
+              (v) =>
+                setVol({
+                  length: Math.max(VOL_LENGTH_MIN, Math.min(VOL_LENGTH_MAX, Math.round(v)))
+                }),
+              40
+            )}
+            <span className="oc-label">{t('riskVolBars')}</span>
+          </>
+        )}
+      </div>
     </div>
   )
 }

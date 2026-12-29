@@ -19,9 +19,13 @@ const load = (): KeyMap =>
     ])
   ))
 
+let changes = 0
+export const keyChanges = (): number => changes // an answer kept from before a key changed is not used again
+
 function save(next: KeyMap): void {
   if (!writeJson(FILE, next)) throw new Error('The key could not be saved')
   cache = next
+  changes++
 }
 
 // Decrypted values of a source (null if one of its fields is missing)

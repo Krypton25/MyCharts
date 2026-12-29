@@ -26,6 +26,7 @@ import { useUiScale } from './lib/uiScale'
 import { isPriceScaleKind, requestScale, type PriceScaleKind } from './lib/priceScale'
 import { setExtendedHoursLocal } from './lib/extendedHours'
 import { setPerformanceModeLocal } from './lib/performanceMode'
+import TabBar from './components/TabBar'
 import TabStrip from './components/TabStrip'
 import StatusBar from './components/StatusBar'
 import TabBarsMenu from './components/TabBarsMenu'
@@ -45,6 +46,7 @@ import { addToActiveWatchlist } from './lib/watchlistStore'
 import IndicatorsMenu from './components/IndicatorsMenu'
 import ToolsMenu from './components/ToolsMenu'
 import TemplatesMenu from './components/TemplatesMenu'
+import SettingsButton from './components/SettingsButton'
 import SettingsDialog from './components/SettingsDialog'
 import ScrollStrip from './components/ScrollStrip'
 import ScriptReviewHost from './components/ScriptReview'
@@ -143,16 +145,6 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[], fallback
 // Saves one preference in the active profile (fire and forget)
 function savePref(key: string, value: unknown): void {
   void window.api.prefs.set({ key, value })
-}
-
-function GearIcon(): React.JSX.Element {
-  return (
-    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <circle cx="12" cy="12" r="8" strokeWidth="3.3" strokeDasharray="3.14 3.14" />
-      <circle cx="12" cy="12" r="6.6" strokeWidth="2.2" />
-      <circle cx="12" cy="12" r="2.6" strokeWidth="2" />
-    </svg>
-  )
 }
 
 // Left pane of the market overview (open / closed)
@@ -855,7 +847,7 @@ function App(): React.JSX.Element {
     <div className="app">
       {/* the window has no system title bar: this bar is the title bar (drag, double-click to maximize), with the
           buttons of Windows drawn over its right end (titleBarOverlay in main/index.ts) */}
-      <div className={'tabbar' + (window.api.remote ? '' : ' titlebar')}>
+      <TabBar>
         <span className="brand">
           <img className="brand-logo" src={logo} alt="" />
           <span className="brand-name">{t('appName')}</span>
@@ -888,15 +880,9 @@ function App(): React.JSX.Element {
               onSaveCopy={saveProfileCopy}
             />
           )}
-          <button
-            className="icon-btn"
-            onClick={() => setSettingsOpen(true)}
-            title={`${t('settings')} (${keysFor('Ctrl+,')})`}
-          >
-            <GearIcon />
-          </button>
+          <SettingsButton shortcut={keysFor('Ctrl+,')} onOpen={() => setSettingsOpen(true)} />
         </div>
-      </div>
+      </TabBar>
       <header className={`topbar ${topBarView}`} data-settings="topbar">
         <ScrollStrip
           axis="x"

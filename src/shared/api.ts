@@ -7,6 +7,7 @@ import type {
   PatternsBacktestRequest,
   PatternsBacktestResponse
 } from './patternsBacktest'
+import type { UpdateStatus } from './updates'
 import type { SourceHealth } from './sourceHealth'
 import type { CurveResponse } from './yields'
 import type { RecessionResponse } from './recession'
@@ -31,6 +32,7 @@ import type {
 } from './profiles'
 import type { QuotesRequest, QuotesResponse } from './watchlists'
 import type { FundamentalsResponse, NewsResponse } from './fundamentals'
+import type { InsidersResponse } from './insiders'
 import type { MarketNewsResponse, NewsRegion } from './news'
 import type { CoinDetailsResponse } from './coinDetails'
 import type {
@@ -344,6 +346,17 @@ export function createApi(t: Transport) {
       recompute: (): Promise<CapsStatus> => inv('caps:recompute'),
       status: (): Promise<CapsStatus> => inv('caps:status')
     },
+    // Updates of the app (main/updates.ts): desktop window only
+    updates: {
+      status: (): Promise<UpdateStatus> => inv('updates:status'),
+      check: (): Promise<UpdateStatus> => inv('updates:check'),
+      download: (): Promise<UpdateStatus> => inv('updates:download'),
+      cancel: (): Promise<void> => inv('updates:cancel'),
+      install: (): Promise<UpdateStatus> => inv('updates:install'),
+      setAuto: (on: boolean): Promise<UpdateStatus> => inv('updates:auto', on),
+      onChanged: (cb: (s: UpdateStatus) => void): (() => void) =>
+        t.on('updates:changed', (p) => cb(p as UpdateStatus))
+    },
     server: {
       status: (): Promise<ServerStatus> => inv('server:status'),
       set: (patch: Partial<ServerSettingsView>): Promise<ServerStatus> => inv('server:set', patch),
@@ -365,15 +378,17 @@ export function createApi(t: Transport) {
       getSettings: (): Promise<AppSettingsView> => inv('app:getSettings'),
       setSettings: (patch: Partial<AppSettingsView>): Promise<AppSettingsView> =>
         inv('app:setSettings', patch),
-      // window only: the app is drawn (ends the splash screen), colours of the title bar buttons
+      // window only: the app is drawn (ends the splash screen), colours or height of the title bar buttons
       ready: (): void => t.send('app:ready'),
-      titleBar: (c: { color: string; symbolColor: string }): void => t.send('app:titleBar', c)
+      titleBar: (c: { color: string; symbolColor: string } | { height: number }): void =>
+        t.send('app:titleBar', c)
     },
     fundamentals: (req: {
       providerId: string
       symbol: string
       force?: boolean
     }): Promise<FundamentalsResponse> => inv('fundamentals:get', req),
+    insiders: (symbol: string): Promise<InsidersResponse> => inv('insiders:get', { symbol }),
     news: (req: { symbol: string; limit?: number; providerId?: string }): Promise<NewsResponse> =>
       inv('news:get', req),
     coinDetails: (req: { providerId: string; symbol: string }): Promise<CoinDetailsResponse> =>

@@ -231,6 +231,9 @@ export const watchlist = {
   scrSettingsDefault: 'Settings of the indicator for this filter (now: its defaults)',
   scrSettingsChanged: 'Settings of the indicator for this filter: {n} changed from the defaults',
   scrSettingsTitle: 'Settings used by this filter',
+  scrLineOff: '{line} is off: turn it on',
+  scrLineOffTip:
+    'This line is hidden in the settings of the script, so it has no value and this condition is never true. Click to turn it on.',
   scrFromChart: "Copy the chart's settings",
   scrFromChartTip:
     'Takes the settings of this indicator as it is on the active chart. They are then kept with the filter (and the saved screen): changing the chart later does not change them.',
@@ -329,7 +332,10 @@ export const watchlist = {
     'Volume against its 30-day average. Only the symbols whose daily history is in the local cache have it: use "Fill volume %" to download the others.',
   hotNoVolume: 'This source gives no volume for currency pairs.',
   hotLastSession:
-    'US stocks above 300 M$ and 1 $ at the last session (the Screener has the others): price and volume of the trades made on IEX, a few percent of the market. A free Alpaca key gives the day under way.',
+    'Latest data: close of {day}. US stocks above 300 M$ and 1 $ (the Screener has the others): price and volume of the trades made on IEX, a few percent of the market.',
+  hotKeyForToday: 'A free Alpaca key gives the day under way.',
+  hotEcbRates:
+    'Latest data: reference rates of {day}. The European Central Bank sets them once each working day at 14:15 Frankfurt time and publishes them around 16:00; the change is against the previous ones.',
   hotEmpty: 'Nothing to show for this market.',
   hotVolumeChange: 'Volume change',
   hotActives: 'Most active',
@@ -417,6 +423,17 @@ export const watchlist = {
   scrProgress: 'Scanning {done}/{total} · {kept} found',
   tdNews: 'News',
   tdFilings: 'Filed with the SEC',
+  tdInsiders: 'Insiders',
+  tdInsidersTip:
+    'Shares bought and sold on the market by the directors, the officers and the holders of more than 10%, as reported to the SEC. Grants, options and gifts are left out. Published by quarter, so the last weeks are missing. A purchase says more than a sale, which can have many reasons. * planned in advance.',
+  tdInsidersBought: 'Bought',
+  tdInsidersSold: 'Sold',
+  tdInsidersNone: 'No purchase or sale on the market reported.',
+  tdInsidersPlanned: 'Planned in advance (rule 10b5-1)',
+  tdInsidersMore: 'Show {n}',
+  tdInsidersLess: 'Show less',
+  tdInsiderBuy: 'Buy',
+  tdInsiderSell: 'Sell',
   keptTitle: 'Series to keep',
   keptAbout:
     'Ticked series are never deleted by the automatic cleanup. Everything else can go when the age or size limit is reached. A protected watchlist keeps every series of its tickers (the same setting as Protect data in the watchlist menu).',

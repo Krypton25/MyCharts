@@ -1,4 +1,5 @@
 import { t } from '../i18n'
+import { EDITION } from '../../../shared/edition'
 import { NEWS_REGIONS, isNewsRegion, type NewsRegion } from '../../../shared/news'
 import { useOnline } from '../lib/online'
 import { usePref } from '../lib/usePref'
@@ -88,7 +89,14 @@ function MarketNews(): React.JSX.Element {
             {t('mnFailed')} {data.failed.join(', ')}
           </div>
         )}
-        <div className="mn-source">{t('mnSource')}</div>
+        <div className="mn-source">
+          {t('mnSource')}{' '}
+          {EDITION.newsCredit && (
+            <a href={EDITION.newsCredit.url} target="_blank" rel="noreferrer">
+              {EDITION.newsCredit.name}
+            </a>
+          )}
+        </div>
       </div>
     </>
   )

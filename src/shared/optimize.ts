@@ -16,7 +16,7 @@ export type OptTarget =
   // the pyramiding of a rule strategy (trades open at once on one side)
   | { kind: 'pyramiding' }
   // a number of the trade plan: the stop's distance (or price), a target's distance, a scale-in step's % or price
-  | { kind: 'risk'; field: 'stop' | 'target' | 'step'; index: number }
+  | { kind: 'risk'; field: 'stop' | 'target' | 'step' | 'volatility'; index: number }
 export type OptCondField = 'lookback' | 'value' | 'length' | 'span'
 
 export interface OptAxis {
@@ -163,18 +163,23 @@ export function applyAxes(
         risk:
           tg.field === 'stop'
             ? { ...r, stop: { ...r.stop, value: v } }
-            : tg.field === 'target'
-              ? {
-                  ...r,
-                  targets: { ...r.targets, levels: at(r.targets.levels, (l) => ({ ...l, pct: v })) }
-                }
-              : {
-                  ...r,
-                  scaleIn: {
-                    ...r.scaleIn,
-                    steps: at(r.scaleIn.steps, (st) => ({ ...st, value: v }))
+            : tg.field === 'volatility'
+              ? { ...r, volatility: { ...r.volatility, target: v } }
+              : tg.field === 'target'
+                ? {
+                    ...r,
+                    targets: {
+                      ...r.targets,
+                      levels: at(r.targets.levels, (l) => ({ ...l, pct: v }))
+                    }
                   }
-                }
+                : {
+                    ...r,
+                    scaleIn: {
+                      ...r.scaleIn,
+                      steps: at(r.scaleIn.steps, (st) => ({ ...st, value: v }))
+                    }
+                  }
       }
       return
     }

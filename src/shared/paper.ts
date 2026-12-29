@@ -707,7 +707,9 @@ export function liveTrades(
         ) ?? g)
   const unitsOf = (g: Group): number => {
     const opener = openerOf(g)
-    const units = (run.sizeUsd / opener.first.entryPrice) * (firstShare ?? 1)
+    // a size by volatility: the share of its size the backtest gave that entry
+    const units =
+      (run.sizeUsd / opener.first.entryPrice) * (firstShare ?? 1) * (opener.first.sizeShare ?? 1)
     return opener === g ? units : (units * g.whole) / (opener.whole || 1)
   }
   const isNew = (g: Group): boolean => openerOf(g).first.entryTime * 1000 >= run.startedAt

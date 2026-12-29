@@ -66,8 +66,9 @@ export interface MoversRequest {
   limit?: number // rows wanted (default 50, max 200)
 }
 
+// day: the source gives one set of figures a day, and these are of that day (s, midnight UTC)
 export type MoversResponse =
-  | { ok: true; rows: MoverRow[]; asOf: number; universe: number; note?: string }
+  | { ok: true; rows: MoverRow[]; asOf: number; universe: number; note?: string; day?: number }
   | { ok: false; error: string }
 
 export const MAX_MOVER_ROWS = 500

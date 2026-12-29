@@ -43,6 +43,7 @@ export interface StrategyTrade {
   profit: number | null
   fees: number // commissions paid so far: entry and exit, or entry only while open
   entryId: string
+  sizeShare?: number // share of the order size it was given (size by volatility of a trade plan), absent = whole
   exitId?: string // name of the exit: the trade plan's (TP 1, Stop...) or the one the script gave its exit order
   exitKind?: ExitKind // what closed it, when the engine tells and no name was given
 }
@@ -115,7 +116,10 @@ export interface SavedStrategy {
   rules?: RuleSet
 }
 
-export const MAX_STRATEGIES = 30
+// No limit on their number: only the room of a preference counts (2,000,000 characters, main/profiles/profileStore.ts)
+const MAX_SAVED_CHARS = 1_900_000
+export const strategiesFit = (list: SavedStrategy[]): boolean =>
+  JSON.stringify(list).length <= MAX_SAVED_CHARS
 
 export const EXAMPLE_STRATEGY = `//@version=6
 strategy("SMA cross", overlay = true)
@@ -137,7 +141,7 @@ export function sanitizeStrategies(raw: unknown): SavedStrategy[] {
   if (!Array.isArray(raw)) return []
   const out: SavedStrategy[] = []
   for (const r of raw) {
-    if (typeof r !== 'object' || r === null || out.length >= MAX_STRATEGIES) continue
+    if (typeof r !== 'object' || r === null) continue
     const x = r as Record<string, unknown>
     if (typeof x.id !== 'string' || typeof x.name !== 'string' || typeof x.code !== 'string')
       continue

@@ -3,10 +3,11 @@ import type { NewsItem } from '../../shared/fundamentals'
 import { hasKeys } from '../providers/keys'
 import { alpacaNews } from './alpacaMarket'
 import { recentFilings } from './edgar'
-import { feedNews, type Feed } from './rss'
+import { pressHeadlines } from './gdelt'
+import { feedNews, latestNews, type Feed } from './rss'
 
 // The feeds of the news sites are for personal readers: only those of the public bodies are read here, the first to
-// publish what moves the markets (rates, statistics, rules).
+// publish what moves the markets (rates, statistics, rules). The titles of the press come from the GDELT Project.
 const FEEDS: Feed[] = [
   {
     region: 'us',
@@ -38,9 +39,23 @@ const FEEDS: Feed[] = [
   },
   { region: 'asia', publisher: 'Bank of Japan', url: 'https://www.boj.or.jp/en/rss/whatsnew.xml' }
 ]
-export const marketNews = (
+const PRESS_ALL = 40 // "All": the press publishes a hundred titles for one release
+export async function marketNews(
   region: NewsRegion
-): Promise<{ items: MarketNewsItem[]; failed: string[] }> => feedNews(FEEDS, region)
+): Promise<{ items: MarketNewsItem[]; failed: string[] }> {
+  const [bodies, press] = await Promise.allSettled([feedNews(FEEDS, region), pressHeadlines()])
+  if (bodies.status === 'rejected' && press.status === 'rejected') throw bodies.reason
+  const titles = press.status === 'fulfilled' ? press.value : []
+  const official = bodies.status === 'fulfilled' ? bodies.value : { items: [], failed: [] }
+  const chosen =
+    region === 'all'
+      ? latestNews(titles).slice(0, PRESS_ALL)
+      : titles.filter((x) => x.region === region)
+  return {
+    items: latestNews([...official.items, ...chosen]),
+    failed: [...official.failed, ...(press.status === 'rejected' ? ['GDELT'] : [])]
+  }
+}
 
 const withKey = (): boolean => hasKeys('alpaca', ['keyId', 'secret'])
 
@@ -51,4 +66,18 @@ export const symbolNews = async (symbol: string, limit: number): Promise<NewsIte
 export const coinNews = async (
   coin: { base: string; name?: string; id?: string },
   limit: number
-): Promise<NewsItem[]> => (withKey() ? alpacaNews(`${coin.base}USD`, limit) : [])
+): Promise<NewsItem[]> => {
+  if (withKey()) return alpacaNews(`${coin.base}USD`, limit)
+  const name = coin.name?.toLowerCase()
+  if (!name) return []
+  const about = (await pressHeadlines()).filter(
+    (x) =>
+      x.region === 'crypto' &&
+      x.title
+        .toLowerCase()
+        .split(/[^\p{L}\d]+/u)
+        .join(' ')
+        .includes(name)
+  )
+  return latestNews(about).slice(0, limit)
+}

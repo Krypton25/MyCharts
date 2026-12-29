@@ -38,7 +38,7 @@ async function getJson(url: string): Promise<unknown> {
 }
 
 // EDGAR's own search box answers ticker -> company number (CIK) without the bulk ticker file
-async function cikOf(symbol: string): Promise<string | null> {
+export async function cikOf(symbol: string): Promise<string | null> {
   const s = symbol.toUpperCase()
   const hit = cikCache.get(s)
   if (hit !== undefined) return hit

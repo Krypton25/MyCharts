@@ -1,5 +1,5 @@
 import { t } from '../i18n'
-import { refreshLabel, type RefreshRate } from '../../../shared/refresh'
+import { isIntradayRate, refreshLabel, type RefreshRate } from '../../../shared/refresh'
 import { perfSuffix, type LivePlace } from '../lib/liveRates'
 import { usePerformanceMode } from '../lib/performanceMode'
 
@@ -20,6 +20,7 @@ interface RefreshSelectProps {
   autoLabel?: string // adds an "Auto" entry first (alerts): value null
   title?: string
   className?: string
+  daily?: string // the source gives one set of figures a day: no intraday rate, and this text says why
   place?: LivePlace // where the menu is: "Live" shows its Performance mode rate (lib/liveRates.ts)
 }
 
@@ -35,6 +36,7 @@ function RefreshSelect({
   chart = false,
   title,
   className,
+  daily,
   place
 }: RefreshSelectProps): React.JSX.Element {
   const perf = usePerformanceMode()
@@ -43,7 +45,7 @@ function RefreshSelect({
       className={className ?? 'tf-select'}
       value={key(value)}
       // first line of the tooltip: why Equities does not follow the fastest rates
-      title={`⚠ ${chart ? t('rfStockNoteChart') : t('rfStockNote')}\n\n${title ?? t('rfTip')}`}
+      title={`⚠ ${daily ?? (chart ? t('rfStockNoteChart') : t('rfStockNote'))}\n\n${title ?? t('rfTip')}`}
       onChange={(e) => {
         const v = e.target.value
         if (v === 'off') onChange(null)
@@ -53,7 +55,7 @@ function RefreshSelect({
     >
       {autoLabel && <option value="off">{autoLabel}</option>}
       {options.map((r) => (
-        <option key={String(r)} value={String(r)}>
+        <option key={String(r)} value={String(r)} disabled={!!daily && isIntradayRate(r)}>
           {rateText(r, place, perf)}
         </option>
       ))}

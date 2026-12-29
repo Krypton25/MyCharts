@@ -1,5 +1,6 @@
 import { kvGet, kvSet } from '../cache/kvCache'
 import { servedOld, withCopyAge } from '../oldCopy'
+import { robotSeries } from '../providers/dataRepo'
 import { getBytes, getText } from '../providers/util'
 import { fetchEurostat } from './macroIntl'
 import { fredSeries } from './fred'
@@ -18,8 +19,8 @@ import { sheetDay, sheetRows } from './xlsx'
 //   OECD SDMX API (CSV)        — harmonised unemployment (US, UK, JP, CA), leading indicator, business confidence
 //                                → DBnomics (a free mirror of the OECD and Eurostat databases, a few weeks behind)
 //   Eurostat (JSON-stat)       — euro area unemployment rate → DBnomics
-//   FRED ICSA                  — weekly initial claims (Department of Labor figures) → the Labor site itself
-//                                (ETA 539, every state summed; its CDN refuses most automated clients with 403)
+//   FRED ICSA                  — weekly initial claims (Department of Labor figures) → the file of the Labor
+//                                site, summed by the robot of the data repository (its CDN refuses the apps with 403)
 //   New York Fed (xlsx)        — stress of the high-yield bonds (Corporate Bond Market Distress Index)
 //   ECB Data Portal            — CISS financial stress index (euro area, US, UK): works where FRED is unreachable
 
@@ -181,24 +182,11 @@ export function sahmSeries(rate: Pt[]): Pt[] {
   return out
 }
 
-// DOL ETA 539: one row per state and week; column c3 (5th) = initial claims, not seasonally adjusted
+// The file of the Department of Labor (ETA 539, every state summed): 13 MB, refused to the apps, read by the robot
 const dolClaims = (): Promise<Pt[]> =>
-  cached('usClaims', async () => {
-    const text = await retry(() =>
-      getText('https://oui.doleta.gov/unemploy/csv/ar539.csv', { headers: HEADERS }, 120_000)
-    )
-    const byWeek = new Map<number, number>()
-    for (const line of text.split(/\r?\n/)) {
-      const c = line.split(',')
-      const m = /^"?(\d{4})-(\d{2})-(\d{2})"?$/.exec(c[1] ?? '')
-      const v = Number(c[4])
-      if (!m || !Number.isFinite(v)) continue
-      const t = Date.UTC(+m[1], +m[2] - 1, +m[3]) / 1000
-      byWeek.set(t, (byWeek.get(t) ?? 0) + v)
-    }
-    if (byWeek.size < 120) throw new Error('the answer has no weekly claims')
-    return [...byWeek.entries()].map(([t, v]) => ({ t, v })).sort((a, b) => a.t - b.t)
-  })
+  cached('usClaims', async () =>
+    (await robotSeries('claims')).map(({ t, values: [v] }) => ({ t, v }))
+  )
 
 const weeklyClaims = (): Promise<Pt[]> =>
   firstOf([

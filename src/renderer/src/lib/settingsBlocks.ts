@@ -28,6 +28,7 @@ const BLOCKS = {
   alerts: { section: 'system', label: 'alSoundTitle' },
   webhook: { section: 'system', label: 'whTitle' },
   performance: { section: 'system', label: 'setPerformance' },
+  updates: { section: 'system', label: 'setUpdates' },
   profiles: { section: 'system', label: 'settingsProfile' }
 } as const satisfies Record<string, { section: SettingsSection; label: TextKey }>
 

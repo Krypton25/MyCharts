@@ -1,7 +1,8 @@
 import { t } from '../i18n'
 import { useScriptLook } from '../lib/scriptLook'
-import { ScriptSelect, ScriptSettings } from '../components/ScriptSettings'
+import { HiddenLines, ScriptSelect, ScriptSettings } from '../components/ScriptSettings'
 import type { InputValue, ScriptDef } from '../../../shared/indicators'
+import { showLines } from '../../../shared/scriptLines'
 
 export interface ScriptLine {
   scriptId: string
@@ -49,7 +50,11 @@ export default function ScriptLinePicker({
           className="tf-select"
           value={value.plot}
           title={typeof look === 'string' ? look : undefined}
-          onChange={(e) => onChange({ ...value, plot: e.target.value })}
+          onChange={(e) => {
+            const plot = e.target.value
+            // a line hidden by the script's own box is turned on: it would have no value
+            onChange({ ...value, plot, inputs: showLines(def.code, value.inputs, [plot]) })
+          }}
         >
           {look === null && <option value={value.plot}>{t('loading')}</option>}
           {typeof look === 'string' && (
@@ -61,6 +66,14 @@ export default function ScriptLinePicker({
             </option>
           ))}
         </select>
+      )}
+      {def && (
+        <HiddenLines
+          script={def}
+          inputs={value.inputs}
+          lines={[value.plot]}
+          onChange={(inputs) => onChange({ ...value, inputs })}
+        />
       )}
       {def && (
         <ScriptSettings

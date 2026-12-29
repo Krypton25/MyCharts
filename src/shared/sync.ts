@@ -26,6 +26,7 @@ export const WEB_EVENTS = [
 // starting from the profile's value until it changes one (docs/sync.md, « What is shared »)
 const DEVICE_EXACT = new Set([
   'workspace',
+  'tabBarHeight',
   'tabBars', // goes with `workspace`: it says which bar those tabs belong to
   'layout',
   'providerId',

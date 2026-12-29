@@ -126,6 +126,20 @@ export async function readFeed(url: string): Promise<RssItem[]> {
 
 const titleKey = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '')
 
+// Latest first. The same story can sit in two feeds of one site (CNBC Economy and Finance): kept once
+export function latestNews(all: MarketNewsItem[]): MarketNewsItem[] {
+  const seen = new Set<string>()
+  return [...all]
+    .sort((a, b) => (b.time ?? 0) - (a.time ?? 0))
+    .filter((x) => {
+      const keys = [x.url.split('?')[0], titleKey(x.title)]
+      if (keys.some((k) => seen.has(k))) return false
+      keys.forEach((k) => seen.add(k))
+      return true
+    })
+    .slice(0, MAX_ITEMS)
+}
+
 export async function feedNews(
   sources: Feed[],
   region: NewsRegion
@@ -148,17 +162,7 @@ export async function feedNews(
     const list = region === 'all' ? r.value.slice(0, PER_FEED_ALL) : r.value
     for (const x of list) all.push({ ...x, publisher: f.publisher, region: f.region })
   })
-  // the same story can sit in two feeds of one site (CNBC Economy and Finance): kept once
-  const seen = new Set<string>()
-  const items = all
-    .sort((a, b) => (b.time ?? 0) - (a.time ?? 0))
-    .filter((x) => {
-      const keys = [x.url.split('?')[0], titleKey(x.title)]
-      if (keys.some((k) => seen.has(k))) return false
-      keys.forEach((k) => seen.add(k))
-      return true
-    })
-    .slice(0, MAX_ITEMS)
+  const items = latestNews(all)
   if (items.length === 0 && failed.size > 0) throw new Error('No news source answered')
   return { items, failed: [...failed].filter((p) => !answered.has(p)) }
 }

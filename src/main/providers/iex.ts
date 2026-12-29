@@ -1,30 +1,31 @@
 import { app } from 'electron'
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'fs'
+import { existsSync, readdirSync, readFileSync } from 'fs'
 import { join } from 'path'
 import { gunzipSync } from 'zlib'
 import type { IexHistory, IexStatus } from '../../shared/iex'
 import type { Candle, SymbolMatch, Timeframe } from '../../shared/types'
-import { DATA_HISTORY_URL, DATA_URL } from '../../shared/project'
 import { periodStart } from '../../shared/timeframes'
 import { errorText } from '../../shared/values'
 import { getAppSettings, setAppSettings } from '../appSettings'
 import { DAILY_BASED, fromDaily } from './aggregate'
+import { DATA_BASE as BASE, HISTORY_BASE as HISTORY, keepFile, robotText } from './dataRepo'
+import { MINUTE_BASED, minutesIn, minutesOf } from './iexMinutes'
 import { listSearch } from './listSearch'
-import type { DataProvider } from './types'
+import type { CandleBatch, DataProvider, GetCandlesOptions } from './types'
 import { getBytes, getJson, rankByQuery, UnknownSymbolError } from './util'
 
-// US stocks and funds without a key: daily candles of the trades made on the IEX exchange, a few percent of the market.
-// The exchange publishes gigabytes a day; a robot (tools/iex-robot) keeps one small file a day, downloaded here once.
+// US stocks and funds without a key: candles of the trades made on the IEX exchange, a few percent of the market. The
+// exchange publishes gigabytes a day; a robot (tools/iex-robot) keeps two small files a day, downloaded here once: the
+// daily candle of every stock, and the 5-minute bars of the most traded ones (iexMinutes.ts), which start later.
 // A chart brings the last months, then the older ones when it is moved back; the user may also ask for every day at
 // once (Settings > Market data). The prices before a split are brought to
 // those after it, with the list each repository keeps.
 
-// The robot, then the days before it (optional). Tests: other addresses, separated by a comma
-const [BASE, HISTORY] = process.env.MYCHARTS_IEX_URL?.split(',') ?? [DATA_URL, DATA_HISTORY_URL]
 const LIST_MS = 3600_000
 const PARALLEL = 6
 const IN_MEMORY = 100 // days kept open, about 1 MB each; the others are read again from the disk
 const PAGE_SEC = 120 * 86_400 // about 80 sessions, 10 MB
+const MINUTE_PAGE = 20 // sessions of an intraday page, 0.45 MB each: 9 MB
 
 type Bar = [open: number, high: number, low: number, close: number, volume: number]
 interface Day {
@@ -36,8 +37,14 @@ type Split = [time: number, ratio: number] // 2: one share became two
 type Company = [symbol: string, name: string, exchange: string] // largest first
 
 const loaded = new Map<string, Day>()
-let index: { days: Listed[]; robot: Set<string>; splits: Map<string, Split[]>; at: number } | null =
-  null
+interface Index {
+  days: Listed[]
+  minutes: Listed[]
+  robot: Set<string>
+  splits: Map<string, Split[]>
+  at: number
+}
+let index: Index | null = null
 let asking: Promise<Listed[]> | null = null
 let job: Promise<void> | null = null // every day at once
 let jobError: string | undefined
@@ -51,17 +58,15 @@ const parseDay = (date: string, zipped: Buffer): Day => {
   return { time: timeOf(date), bars: day.bars }
 }
 
-// Written beside then renamed: a file that is there is whole
 async function fetchDay(date: string): Promise<Buffer> {
   const zipped = await getBytes(
     `${index?.robot.has(date) === false ? HISTORY : BASE}/days/${date}.json.gz`
   )
   parseDay(date, zipped)
-  mkdirSync(folder(), { recursive: true })
-  writeFileSync(fileOf(date) + '.tmp', zipped)
-  renameSync(fileOf(date) + '.tmp', fileOf(date))
-  return zipped
+  return keepFile(fileOf(date), zipped)
 }
+const readMinutes = async (date: string, ticker: string): Promise<Candle[]> =>
+  minutesOf(await robotText(`minutes/${date}.json.gz`), ticker, timeOf(date))
 async function readDay(date: string): Promise<Day> {
   const known = loaded.get(date)
   if (known) return known
@@ -78,11 +83,11 @@ async function inGroups<T>(dates: string[], one: (date: string) => Promise<T>): 
   return out
 }
 
-const listDays = async (base: string): Promise<Listed[]> => {
-  const raw = (await getJson(`${base}/index.json`)) as { days?: Listed[] } | null
-  return (raw?.days ?? []).filter(
-    ([date, bytes]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(bytes)
-  )
+const listDays = async (base: string): Promise<Pick<Index, 'days' | 'minutes'>> => {
+  const raw = (await getJson(`${base}/index.json`)) as Partial<Index> | null
+  const clean = (list: Listed[] = []): Listed[] =>
+    list.filter(([date, bytes]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(bytes))
+  return { days: clean(raw?.days), minutes: clean(raw?.minutes) }
 }
 // A list that is missing leaves the prices as they were traded
 const listSplits = async (base: string): Promise<[string, [string, number][]][]> => {
@@ -124,16 +129,27 @@ const adjusted = (c: Candle, splits: Split[]): Candle => {
 async function readIndex(): Promise<Listed[]> {
   const [robot, past, ...splits] = await Promise.all([
     listDays(BASE),
-    HISTORY ? listDays(HISTORY).catch(() => []) : [],
+    HISTORY
+      ? listDays(HISTORY).then(
+          (x) => x.days,
+          () => []
+        )
+      : [],
     HISTORY ? listSplits(HISTORY) : [],
     listSplits(BASE)
   ])
-  const byRobot = new Set(robot.map(([date]) => date))
-  const days = [...past.filter(([date]) => !byRobot.has(date)), ...robot].sort(([a], [b]) =>
+  const byRobot = new Set(robot.days.map(([date]) => date))
+  const days = [...past.filter(([date]) => !byRobot.has(date)), ...robot.days].sort(([a], [b]) =>
     a < b ? -1 : 1
   )
   if (days.length === 0) throw new Error('No day of US stocks is published yet')
-  index = { days, robot: byRobot, splits: mergeSplits(splits), at: Date.now() }
+  index = {
+    days,
+    minutes: robot.minutes,
+    robot: byRobot,
+    splits: mergeSplits(splits),
+    at: Date.now()
+  }
   if (getAppSettings().iexHistory === 'all') startJob(days)
   return days
 }
@@ -213,10 +229,36 @@ export async function iexCompanies(): Promise<SymbolMatch[]> {
   ]
 }
 
+async function intraday(
+  ticker: string,
+  timeframe: Timeframe,
+  { since, before, extendedHours = false }: GetCandlesOptions
+): Promise<CandleBatch> {
+  await published()
+  const dates = (index?.minutes ?? []).map(([date]) => date)
+  if (dates.length === 0) throw new Error('No intraday bar of US stocks is published yet: see 1D')
+  // a session is inside one UTC day
+  const known = dates.filter((d) => before === undefined || timeOf(d) < before)
+  const page =
+    since === undefined
+      ? known.slice(-MINUTE_PAGE)
+      : known.filter((d) => timeOf(d) + 86_400 > since)
+  const splits = index?.splits.get(ticker) ?? []
+  const candles = (await inGroups(page, (date) => readMinutes(date, ticker)))
+    .flatMap((day) => minutesIn(day, timeframe, extendedHours))
+    .filter((c) => (since === undefined || c.time >= since) && c.time < (before ?? Infinity))
+    .map((c) => adjusted(c, splits))
+  if (candles.length === 0 && since === undefined && before === undefined)
+    throw new Error(
+      `${ticker} is not among the most traded stocks, the only ones with intraday bars: see 1D`
+    )
+  return { candles, hasMore: since === undefined && page.length < known.length }
+}
+
 export const iex: DataProvider = {
   id: 'iex',
-  name: 'IEX (US stocks, daily)',
-  timeframes: DAILY_BASED,
+  name: 'IEX (US stocks)',
+  timeframes: [...MINUTE_BASED, ...DAILY_BASED],
   ...listSearch({
     download: iexCompanies,
     clean: (q) => q.replace('-', '.'),
@@ -232,8 +274,10 @@ export const iex: DataProvider = {
     }
   }),
 
-  async getCandles(symbol: string, timeframe: Timeframe, { since, before } = {}) {
+  async getCandles(symbol: string, timeframe: Timeframe, options = {}) {
     const ticker = symbol.toUpperCase()
+    if (MINUTE_BASED.includes(timeframe)) return intraday(ticker, timeframe, options)
+    const { since, before } = options
     const days = (await published()).filter(([d]) => before === undefined || timeOf(d) < before)
     // whole weeks and months: a page never cuts one in two
     const edge = (before ?? Date.now() / 1000) - PAGE_SEC

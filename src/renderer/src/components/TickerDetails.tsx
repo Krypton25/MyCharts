@@ -7,6 +7,8 @@ import KeyBanner from './KeyBanner'
 import { usePref } from '../lib/usePref'
 import { EDITION } from '../../../shared/edition'
 import IncomeChart from './IncomeChart'
+import InsiderTrades from './InsiderTrades'
+import { isUsEquity } from '../../../shared/usMarket'
 import CoinStats from './CoinStats'
 import SymbolLogo from './SymbolLogo'
 import { coinBaseOf } from '../../../shared/cryptoSymbol'
@@ -56,6 +58,12 @@ function TickerDetails({
     `headlines|${key}`,
     () => window.api.news({ ...id, limit: NEWS_COUNT }),
     15 * MIN
+  )
+  const insidersS = useKept(
+    `insiders|${symbol}`,
+    () => window.api.insiders(symbol),
+    12 * 60 * MIN,
+    isUsEquity(providerId, symbol)
   )
   const [newsHintClosed, setNewsHintClosed] = usePref<boolean>('newsKeyHintClosed', false)
   const data = stockS.data?.data
@@ -181,6 +189,7 @@ function TickerDetails({
                   fiscalYear={data.fiscalYear}
                 />
               )}
+              {insidersS.data && <InsiderTrades data={insidersS.data} price={quote?.last} />}
             </>
           )
         )}

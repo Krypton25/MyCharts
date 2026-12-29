@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePanelShown } from '../lib/visibility'
 import RefreshButton from '../components/RefreshButton'
 import { formatClock } from '../lib/format'
+import { useMissingKeys } from '../lib/keyFeatures'
 import QuoteTable, { type MoverColKey } from '../components/QuoteTable'
 import RefreshSelect from '../components/RefreshSelect'
 import { usePerformanceMode } from '../lib/performanceMode'
@@ -14,6 +15,7 @@ import { asRecord } from '../../../shared/values'
 import { t, type TextKey } from '../i18n'
 import {
   REFRESH_WATCHLIST,
+  isIntradayRate,
   isRefreshDue,
   isRefreshRate,
   tickMs,
@@ -83,6 +85,16 @@ const cleanFilters = (raw: unknown): Filters => {
   }
 }
 
+const dayName = (sec: number, options: Intl.DateTimeFormatOptions): string =>
+  new Date(sec * 1000).toLocaleDateString('en-US', { timeZone: 'UTC', day: 'numeric', ...options })
+// What a list says of itself, and of which day its figures are
+const noteText = (note: string | undefined, day: string, keyMissing: boolean): string | null => {
+  if (note === 'noVolume') return t('hotNoVolume')
+  if (note === 'ecbRates') return t('hotEcbRates').replace('{day}', day)
+  if (note !== 'lastSession') return null
+  return t('hotLastSession').replace('{day}', day) + (keyMissing ? ' ' + t('hotKeyForToday') : '')
+}
+
 // The symbols that move the most right now, market by market
 function HotPanel({ openSymbol, openInTab }: PanelProps): React.JSX.Element {
   // the first request waits for the saved filters (`ready`): asked with the default ones, crypto would show first
@@ -95,7 +107,10 @@ function HotPanel({ openSymbol, openInTab }: PanelProps): React.JSX.Element {
   const [universe, setUniverse] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [note, setNote] = useState<string | null>(null)
+  const [note, setNote] = useState<string | undefined>()
+  const [day, setDay] = useState<number | undefined>() // the figures of one day: nothing to refresh within it
+  const keyMissing = useMissingKeys('stockMovers') !== null
+  const usedRate = day !== undefined && isIntradayRate(rate) ? 'openclose' : rate // the chosen one comes back with a key
   const [filling, setFilling] = useState(false)
   const [filled, setFilled] = useState(0)
   const aliveRef = useRef(true)
@@ -121,22 +136,21 @@ function HotPanel({ openSymbol, openInTab }: PanelProps): React.JSX.Element {
       setRows(res.rows)
       setAsOf(res.asOf)
       setUniverse(res.universe)
-      setNote(
-        res.note === 'noVolume'
-          ? t('hotNoVolume')
-          : res.note === 'lastSession'
-            ? t('hotLastSession')
-            : null
-      )
+      setNote(res.note)
+      setDay(res.day)
       setError(null)
-    } else setError(res.error)
+    } else {
+      setError(res.error)
+      setNote(undefined)
+      setDay(undefined)
+    }
   }, [assetClass, list, region])
 
   useEffect(() => {
     if (!ready) return
     setRows([])
     void load()
-  }, [load, ready])
+  }, [load, ready, keyMissing]) // a key added or removed changes the source of the stocks
 
   // Auto refresh while the panel is on screen
   const shown = usePanelShown()
@@ -144,7 +158,7 @@ function HotPanel({ openSymbol, openInTab }: PanelProps): React.JSX.Element {
   useEffect(() => {
     if (!ready) return
     const source = SOURCE[assetClass]
-    const every = effectiveRate(rate, 'hot', performanceMode) // "Live" in seconds (lib/liveRates.ts)
+    const every = effectiveRate(usedRate, 'hot', performanceMode) // "Live" in seconds (lib/liveRates.ts)
     let last = Date.now()
     const timer = window.setInterval(
       () => {
@@ -156,7 +170,7 @@ function HotPanel({ openSymbol, openInTab }: PanelProps): React.JSX.Element {
       tickMs(every, source)
     )
     return () => window.clearInterval(timer)
-  }, [rate, assetClass, load, ready, shown, performanceMode])
+  }, [usedRate, assetClass, load, ready, shown, performanceMode])
 
   // Downloaded in small batches: the column fills in as the answers arrive instead of after the whole list
   const fillVolumes = async (): Promise<void> => {
@@ -178,6 +192,12 @@ function HotPanel({ openSymbol, openInTab }: PanelProps): React.JSX.Element {
     }
     if (aliveRef.current) setFilling(false)
   }
+
+  const noteLine = noteText(
+    note,
+    day === undefined ? '' : dayName(day, { weekday: 'long', month: 'long' }),
+    keyMissing
+  )
 
   return (
     <div className="hot-panel">
@@ -216,7 +236,13 @@ function HotPanel({ openSymbol, openInTab }: PanelProps): React.JSX.Element {
         <RefreshButton busy={busy} onClick={() => !busyRef.current && void load()} />
         <span className="wl-rate-label">{t('wlRefreshRate')}</span>
         <RefreshSelect
-          value={rate}
+          value={usedRate}
+          daily={
+            day === undefined
+              ? undefined
+              : t('rfDailyOnly') +
+                (assetClass === 'stocks' && keyMissing ? ' ' + t('hotKeyForToday') : '')
+          }
           options={REFRESH_WATCHLIST}
           place="hot"
           onChange={(r) => save({ rate: r ?? 60 })}
@@ -232,10 +258,14 @@ function HotPanel({ openSymbol, openInTab }: PanelProps): React.JSX.Element {
           {filling ? `${t('hotFilling')} ${filled}/${rows.length}` : t('hotFill')}
         </button>
         <InfoDot text={[t('hotTip'), t('hotFillTip'), t('rfTip')]} />
-        <span className="wl-status">{asOf ? `${formatClock(asOf)} · ${universe}` : ''}</span>
+        <span className="wl-status">
+          {asOf
+            ? `${day === undefined ? formatClock(asOf) : dayName(day, { month: 'short' })} · ${universe}`
+            : ''}
+        </span>
       </div>
       {error && <div className="ds-warn">{error}</div>}
-      {note && <div className="wl-hint small">{note}</div>}
+      {noteLine && <div className="wl-hint small">{noteLine}</div>}
       {list === 'volumeChange' && <div className="wl-hint small">{t('hotVolumeChangeHint')}</div>}
       <QuoteTable
         rows={rows}

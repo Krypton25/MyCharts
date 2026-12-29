@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import InfoDot from '../components/InfoDot'
 import SizeWarning, { SkippedWarning } from '../components/SizeWarning'
 import { t, type TextKey } from '../i18n'
 import { parsePineInputs } from '../lib/pineInputs'
+import { displayInputTitle } from '../../../shared/pineTitles'
+import { hiddenLines, settingsOfLines } from '../../../shared/scriptLines'
 import { symbolLabel } from '../lib/symbolLabel'
 import { timeframeLabel } from '../lib/timeframes'
 import { formatDay, formatPercent } from '../lib/format'
@@ -25,6 +27,7 @@ import {
 import {
   MAX_PYRAMIDING,
   eventHasSpan,
+  isLineEvent,
   groupsOf,
   type RuleCondition,
   type RuleGroupId,
@@ -42,6 +45,7 @@ interface Candidate {
   label: string // group · name: axis titles and the summary
   group: string // the condition it belongs to (a heading of the list), or the strategy's inputs
   name: string // the setting alone
+  short?: string // the condition it belongs to, said in the closed list too: "Exit long #1"
   value: number
   int: boolean
   min: number
@@ -100,22 +104,41 @@ function rangeOf(
 
 const numInputs = (
   code: string
-): { title: string; value: number; int: boolean; min?: number; max?: number }[] =>
+): {
+  title: string // the key of the setting: "Length #3"
+  name: string // as the settings window says it: "MA 3 · Length"
+  value: number
+  int: boolean
+  min?: number
+  max?: number
+}[] =>
   parsePineInputs(code)
     .filter(
       (i) => (i.kind === 'int' || i.kind === 'float') && !i.options && typeof i.defval === 'number'
     )
     .map((i) => ({
       title: i.title,
+      name: [i.group?.replace(/\s*\(.*$/, ''), displayInputTitle(i.title, i.group)]
+        .filter(Boolean)
+        .join(' · '),
       value: i.defval as number,
       int: i.kind === 'int',
       min: i.min,
       max: i.max
     }))
 
+const SCRIPT_COMPARES = new Set<string>(['>', '<', 'crossUp', 'crossDown'])
+// The lines of a script that a condition reads
+const linesOf = (c: RuleCondition): string[] =>
+  c.kind === 'priceVs' && c.ref === 'line'
+    ? [c.plot]
+    : c.kind === 'script' && (SCRIPT_COMPARES.has(c.op) || c.op === 'value')
+      ? [c.plot, ...(c.vs === 'plot' && c.op !== 'value' ? [c.plot2] : [])]
+      : []
+
 function condName(c: RuleCondition): string {
   if (c.kind === 'script') return c.name || c.scriptId
-  if (c.kind === 'priceVs') return t('ruleKindPriceVs')
+  if (c.kind === 'priceVs') return t(isLineEvent(c.event) ? 'ruleKindSlope' : 'ruleKindPriceVs')
   if (c.kind === 'price') return t('ruleKindPrice')
   return c.measure
 }
@@ -133,9 +156,9 @@ function candidatesOf(
         typeof pineInputs[i.title] === 'number' ? (pineInputs[i.title] as number) : i.value
       return {
         target: { kind: 'input', name: i.title },
-        label: i.title,
+        label: i.name,
         group: t('optGroupPine'),
-        name: i.title,
+        name: i.name,
         value: cur,
         int: i.int,
         ...rangeOf(i.value, i.int, i.min, i.max)
@@ -157,7 +180,7 @@ function candidatesOf(
   // the trade plan's distances and prices
   const risk = rules.risk
   const riskAxis = (
-    field: 'stop' | 'target' | 'step',
+    field: 'stop' | 'target' | 'step' | 'volatility',
     index: number,
     name: string,
     value: number,
@@ -194,9 +217,12 @@ function candidatesOf(
           st.trigger !== 'price'
         )
     })
+  if (risk.volatility.on)
+    riskAxis('volatility', 0, t('riskVolTarget'), risk.volatility.target, true)
   for (const g of groupsOf(rules.side)) {
     rules.groups[g].conditions.forEach((c, index) => {
-      const head = `${t(GROUP_KEY[g])} #${index + 1} · ${condName(c)}`
+      const short = `${t(GROUP_KEY[g])} #${index + 1}`
+      const head = `${short} · ${condName(c)}${linesOf(c).length > 0 ? ` (${linesOf(c).join(' × ')})` : ''}`
       const field = (
         f: OptCondField,
         value: number,
@@ -209,6 +235,7 @@ function candidatesOf(
           label: `${head} · ${t(FIELD_KEY[f])}`,
           group: head,
           name: t(FIELD_KEY[f]),
+          short,
           value,
           int,
           ...rangeOf(value, int, min, max)
@@ -218,15 +245,18 @@ function candidatesOf(
       const sid =
         c.kind === 'script' || (c.kind === 'priceVs' && c.ref === 'line') ? c.scriptId : ''
       const src = sid ? scriptCode(sid) : undefined
+      const useful = src ? settingsOfLines(src, linesOf(c)) : null // the other ones change nothing
       if (src)
         for (const i of numInputs(src)) {
+          if (useful && !useful.has(i.title)) continue
           const own = (c as { inputs?: Record<string, InputValue> }).inputs?.[i.title]
           const cur = typeof own === 'number' ? own : i.value
           out.push({
             target: { kind: 'condInput', group: g, index, name: i.title },
-            label: `${head} · ${i.title}`,
+            label: `${head} · ${i.name}`,
             group: head,
-            name: i.title,
+            name: i.name,
+            short,
             value: cur,
             int: i.int,
             ...rangeOf(i.value, i.int, i.min, i.max)
@@ -246,6 +276,23 @@ function candidatesOf(
   }
   return out
 }
+
+// The conditions that read a line their script hides: never true, whatever the values tried
+const deadConditions = (
+  rules: RuleSet | null,
+  scriptCode: (id: string) => string | undefined
+): string[] =>
+  (rules ? groupsOf(rules.side) : []).flatMap((g) =>
+    (rules as RuleSet).groups[g].conditions.flatMap((c, i) => {
+      const lines = linesOf(c)
+      const src = lines.length > 0 && 'scriptId' in c ? scriptCode(c.scriptId) : undefined
+      return hiddenLines(src ?? '', 'inputs' in c ? c.inputs : undefined, lines).map((h) =>
+        t('optLineOff')
+          .replace('{cond}', `${t(GROUP_KEY[g])} #${i + 1}`)
+          .replace('{line}', h.line)
+      )
+    })
+  )
 
 const axisOf = (c: Candidate): OptAxis => ({
   target: c.target,
@@ -324,16 +371,15 @@ function StrategyOptimize({
   indicators,
   onApply
 }: Props): React.JSX.Element {
-  const candidates = useMemo(
-    () =>
-      candidatesOf(
-        code,
-        rules,
-        (id) => scripts[id] ?? indicators?.scripts.find((s) => s.id === id)?.code,
-        pineInputs
-      ),
-    [code, rules, scripts, indicators, pineInputs]
+  const scriptCode = useCallback(
+    (id: string) => scripts[id] ?? indicators?.scripts.find((s) => s.id === id)?.code,
+    [scripts, indicators]
   )
+  const candidates = useMemo(
+    () => candidatesOf(code, rules, scriptCode, pineInputs),
+    [code, rules, scriptCode, pineInputs]
+  )
+  const dead = useMemo(() => deadConditions(rules, scriptCode), [rules, scriptCode])
   const [axes, setAxes] = useState<OptAxis[]>([])
   const [metric, setMetric] = useState<OptMetric>('netProfitPct')
   const [cells, setCells] = useState<OptCell[]>([])
@@ -470,6 +516,18 @@ function StrategyOptimize({
     return colorAt(s)
   }
 
+  // the settings tried change nothing: often those of a line the condition does not read
+  const flat =
+    !busy &&
+    cells.length > 1 &&
+    cells.every(
+      (c) =>
+        !c.error &&
+        c.trades === cells[0].trades &&
+        c.netProfitPct === cells[0].netProfitPct &&
+        c.maxDrawdownPct === cells[0].maxDrawdownPct
+    )
+
   const cellTip = (c: OptCell): string =>
     c.error
       ? c.error
@@ -497,7 +555,9 @@ function StrategyOptimize({
                 .filter((c) => c.group === g && !taken.includes(JSON.stringify(c.target)))
                 .map((c) => (
                   <option key={JSON.stringify(c.target)} value={JSON.stringify(c.target)}>
-                    {t('optNowOption').replace('{name}', c.name).replace('{v}', String(c.value))}
+                    {t('optNowOption')
+                      .replace('{name}', c.short ? `${c.short} · ${c.name}` : c.name)
+                      .replace('{v}', String(c.value))}
                   </option>
                 ))}
             </optgroup>
@@ -563,6 +623,11 @@ function StrategyOptimize({
           {axisRow(0)}
           {axes[0] && axisRow(1)}
           <SizeWarning risk={addsRisk} />
+          {dead.map((text) => (
+            <div className="ds-warn" key={text}>
+              {text}
+            </div>
+          ))}
           <div className="optz-step">
             <span className="optz-step-n">2</span>
             {t('optStage2')}
@@ -636,6 +701,7 @@ function StrategyOptimize({
         </div>
       )}
 
+      {flat && <div className="ds-warn">{t('optFlat')}</div>}
       {ran[0] && cells.length > 0 && (
         <>
           <div className="wl-toolbar">

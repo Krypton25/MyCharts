@@ -27,11 +27,12 @@ const settingsOf = (patch = {}) => ({
   toDate: '',
   ...patch
 })
-const planOf = ({ stop, targets, scaleIn }) =>
+const planOf = ({ stop, targets, scaleIn, volatility }) =>
   sanitizeRiskPlan({
     stop: stop ? { on: true, ...stop } : undefined,
     targets: targets ? { on: true, levels: targets } : undefined,
-    scaleIn: scaleIn ? { on: true, ...scaleIn } : undefined
+    scaleIn: scaleIn ? { on: true, ...scaleIn } : undefined,
+    volatility: volatility ? { on: true, ...volatility } : undefined
   })
 const signalsOf = (n, patch) => ({
   ...Object.fromEntries(
@@ -581,6 +582,71 @@ for (const c of CASES) {
   }
 }
 if (totals.ties > 5) bad++
+
+// ---------- 3. Size by volatility ----------
+// The size of each entry worked out again from the bars closed before its fill; the bars from the fill on must not count.
+{
+  const LEN = 20
+  const TARGET = 15
+  const bars = seriesOf(11)
+  const random = randomOf(5)
+  const enter = bars.map(every(random, 0.12))
+  const exit = bars.map(every(random, 0.1))
+  const run = (list, plan) =>
+    nativeRuleBacktest(
+      signalsOf(list.length, { enterLong: enter, exitLong: exit }),
+      list,
+      settingsOf(),
+      1,
+      {
+        risk: planOf(plan),
+        stepSignals: []
+      }
+    ).trades
+  const perYear = ((bars.length - 1) * 365.25 * DAY) / (bars.at(-1).time - bars[0].time)
+  const shareAt = (i) => {
+    const moves = bars.slice(i - LEN, i).map((b, k) => b.close / bars[i - LEN + k - 1].close - 1)
+    const mean = moves.reduce((s, v) => s + v, 0) / LEN
+    const sd = Math.sqrt(moves.reduce((s, v) => s + (v - mean) ** 2, 0) / LEN)
+    return Math.min(1, TARGET / (sd * Math.sqrt(perYear) * 100))
+  }
+  const report = (name, ok, more = '') => {
+    if (!ok) bad++
+    console.log(`${ok ? 'ok  ' : 'DIFF'} size by volatility: ${name}${more}`)
+  }
+  const plan = { volatility: { target: TARGET, length: LEN } }
+  const sized = run(bars, plan)
+  const indexOf = new Map(bars.map((b, i) => [b.time, i]))
+  let equity = 10_000
+  const fits = sized.map((t) => {
+    const share = shareAt(indexOf.get(t.entryTime))
+    const ok =
+      Math.abs(t.sizeShare - share) < 1e-9 &&
+      Math.abs(t.size - (equity * share) / t.entryPrice) < 1e-4 * t.size
+    equity += t.profit ?? 0
+    return ok
+  })
+  const cut = sized.filter((t) => t.sizeShare < 1).length
+  report(
+    'size of each entry',
+    sized.length > 10 && cut > 5 && fits.every(Boolean),
+    ` (${sized.length} trades, ${cut} cut)`
+  )
+  const last = sized.at(-1)
+  const from = indexOf.get(last.entryTime)
+  const wild = bars.map((b, i) =>
+    i < from ? b : { ...b, high: b.high * 3, close: b.close * (i % 2 ? 2 : 0.6), low: b.low / 3 }
+  )
+  report(
+    'the bars from the fill on do not count',
+    run(wild, plan).find((t) => t.entryTime === last.entryTime)?.sizeShare === last.sizeShare
+  )
+  const bare = (list) => JSON.stringify(list.map(({ sizeShare: _, ...t }) => t))
+  report(
+    'a target never reached = the whole size',
+    bare(run(bars, { volatility: { target: 1000, length: LEN } })) === bare(run(bars, {}))
+  )
+}
 console.log(
   `\n${bad === 0 ? 'all equal' : `${bad} case(s) differ`} · ${totals.runs} runs, ${totals.trades} trades, ${totals.ties} rounded to the other tick (${Object.entries(
     count

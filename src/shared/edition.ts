@@ -18,6 +18,7 @@ export interface Edition {
   appId: string // Windows identity of the app: two editions live side by side
   dataFolder: string // in %APPDATA%
   serverPort: number
+  updates: boolean // its versions are published: it can check, download and install them (main/updates.ts)
   sources: string[] | 'all' // ids of the sources (main/providers/list.ts)
   companySources: string[] // their tickers are companies whose figures and events are known
   currencyRates: 'equities' | 'ecb' // where the rates to show a chart in another currency come from
@@ -45,6 +46,7 @@ export interface Edition {
   valuations: boolean // gauges of the US market (Buffett, CAPE) in the Market overview
   news: boolean
   newsRegions: NewsRegion[] | 'all'
+  newsCredit: { name: string; url: string } | null // under the headlines, asked by their source
   assetClasses: AssetClass[] | 'all' // hot tickers, screener
   autoLists: string[] | 'all' // ids of lib/autoWatchlists.ts
 }
@@ -54,6 +56,7 @@ export const EDITION: Edition = {
   appId: 'com.mycharts.public',
   dataFolder: 'MyCharts-public',
   serverPort: 8775,
+  updates: true,
   sources: [
     'binance',
     'binancefutures',
@@ -86,13 +89,7 @@ export const EDITION: Edition = {
     twelvedata: { name: 'Twelve Data', url: 'https://twelvedata.com/' },
     coinalyze: { name: 'Coinalyze', url: 'https://coinalyze.net/' }
   },
-  signalsOff: [
-    {
-      id: 'claims',
-      label: 'Initial claims',
-      why: 'The US Department of Labor does not let an app read its weekly count: the Sahm rule covers the labour market.'
-    }
-  ],
+  signalsOff: [],
   offerKeys: true,
   banksInMacro: true,
   keyed: {
@@ -138,7 +135,8 @@ export const EDITION: Edition = {
   overviewTabs: 'all',
   valuations: true,
   news: true,
-  newsRegions: ['all', 'us', 'canada', 'europe', 'asia'],
+  newsRegions: 'all',
+  newsCredit: { name: 'GDELT Project', url: 'https://www.gdeltproject.org/' },
   assetClasses: ['stocks', 'crypto', 'futures', 'forex'],
   autoLists: ['sectors', 'etfs', 'narratives', 'cryptoIndexes', 'macro', 'indices', 'mega']
 }

@@ -616,6 +616,8 @@ export const chart = {
   sessPostTip: 'After-hours (16:00 – 20:00 New York): the last bar is outside the regular session',
   sessOvernightTip: 'Overnight session (20:00 – 04:00 New York)',
   weekend: 'Weekend',
+  holidayToday: 'Closed: {name}',
+  holidayTip: 'Its exchange is closed today (holiday): this is the price of the last session',
   weekendTip: 'Weekend: this is the price of the last session',
   sessHolidayTip: 'US market closed today: {name}',
   sessEarlyTip: '{name}: the regular session ends at 13:00 New York (after-hours until 17:00)',

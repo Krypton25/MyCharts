@@ -28,6 +28,7 @@ import DataSourcesSection from './DataSourcesSection'
 import ProvidersInfoSection from './ProvidersInfoSection'
 import IexHistorySection from './IexHistorySection'
 import AboutSection from './AboutSection'
+import UpdatesSection from './UpdatesSection'
 import LogoSettings from './LogoSettings'
 import AlertSoundSettings from './AlertSoundSettings'
 import ConnectBrowser from './ConnectBrowser'
@@ -41,6 +42,7 @@ import { DEFAULT_APPEARANCE, applyAppearance } from '../lib/appearance'
 import { blockId, sectionOf, type SettingsBlock, type SettingsSection } from '../lib/settingsBlocks'
 import AppearanceSection, { type AxisSettings } from './AppearanceSection'
 import logo from '../assets/logo.svg'
+import { EDITION } from '../../../shared/edition'
 import { SOURCE_URL } from '../../../shared/project'
 
 interface SettingsDialogProps {
@@ -258,7 +260,9 @@ function SettingsDialog({
                       <BackgroundSettings />
                       <div className="wl-hint small">{t('trayModeNote')}</div>
                     </div>
-                    {SOURCE_URL && (
+                    {EDITION.updates ? (
+                      <UpdatesSection />
+                    ) : (
                       <div className="setting">
                         <SettingHeader title={t('setUpdates')} />
                         <a href={`${SOURCE_URL}/releases`} target="_blank" rel="noreferrer">

@@ -26,14 +26,15 @@ import Tile from '../components/Tile'
 import { symbolLabel } from '../lib/symbolLabel'
 import { TIMEFRAME_GROUPS, timeframeLabel } from '../lib/timeframes'
 import { usePopover } from '../lib/usePopover'
+import StrategyPicker from '../components/StrategyPicker'
 import SymbolSearch from '../components/SymbolSearch'
 import type { Timeframe } from '../../../shared/types'
 import {
   EXAMPLE_STRATEGY,
-  MAX_STRATEGIES,
   sanitizeSettings,
   totalReturnPct,
   sanitizeStrategies,
+  strategiesFit,
   type SavedStrategy,
   type StrategyReport,
   type StrategySettings
@@ -262,16 +263,15 @@ function StrategyPanel({
   const save = (): void => {
     const clean = cleanName
     const saved = rules ? { code: '', rules } : { code, rules: undefined }
-    if (sameName) {
-      saveList(list.map((s) => (s.id === sameName.id ? { ...s, name: clean, ...saved } : s)))
-      setActiveId(sameName.id)
-    } else if (activeId && list.some((s) => s.id === activeId)) {
-      saveList(list.map((s) => (s.id === activeId ? { ...s, name: clean, ...saved } : s)))
-    } else if (list.length < MAX_STRATEGIES) {
-      const id = newId()
-      saveList([...list, { id, name: clean, ...saved }])
-      setActiveId(id)
-    } else return showNotice(t('stratFull').replace('{n}', String(MAX_STRATEGIES)))
+    // the one written over: the same name, or the one open
+    const known = sameName ?? list.find((s) => s.id === activeId)
+    const id = known?.id ?? newId()
+    const next = known
+      ? list.map((s) => (s.id === id ? { ...s, name: clean, ...saved } : s))
+      : [...list, { id, name: clean, ...saved }]
+    if (!strategiesFit(next)) return showNotice(t('stratFull'))
+    saveList(next)
+    setActiveId(id)
     setBase(body)
   }
 
@@ -463,21 +463,11 @@ function StrategyPanel({
         {list.length > 0 && (
           <>
             <span className="oc-label">{t('stratOrLoad')}</span>
-            <select
-              className="tf-select"
-              value={activeId ?? ''}
-              onChange={(e) => {
-                const s = list.find((x) => x.id === e.target.value)
-                if (s) leave(() => open(s, s.id))
-              }}
-            >
-              {activeId === null && <option value="">{t('stratUnsaved')}</option>}
-              {list.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
+            <StrategyPicker
+              list={list}
+              activeId={activeId}
+              onPick={(s) => leave(() => open(s, s.id))}
+            />
             {activeId && (
               <button
                 className="icon-btn"

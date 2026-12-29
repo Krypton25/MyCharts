@@ -17,6 +17,10 @@ import {
 } from '../lib/layoutState'
 import { t } from '../i18n'
 
+const TAP_MS = 300 // a longer press picks the tab up (useLongPressReorder)
+const TAP_PX = 10
+const DOUBLE_TAP_MS = 350
+
 interface TabStripProps {
   workspace: Workspace
   setWorkspace: React.Dispatch<React.SetStateAction<Workspace>>
@@ -51,6 +55,26 @@ function TabStrip({
     false,
     (id, x, y) => setMenu({ x, y, id })
   )
+  // Touch: a double tap on a tab duplicates it. The mouse events a tap makes up are dropped after the second one: they
+  // would open the first tab again.
+  const press = useRef<{ x: number; y: number; at: number } | null>(null)
+  const lastTap = useRef<{ id: string; at: number } | null>(null)
+  const onTabTouchEnd = (e: React.TouchEvent, id: string, index: number): void => {
+    const from = press.current
+    const p = e.changedTouches[0]
+    press.current = null
+    const tap =
+      from !== null &&
+      e.timeStamp - from.at < TAP_MS &&
+      Math.hypot(p.clientX - from.x, p.clientY - from.y) < TAP_PX &&
+      !(e.target as Element).closest('.wtab-x')
+    const last = lastTap.current
+    lastTap.current = tap ? { id, at: e.timeStamp } : null
+    if (!tap || last?.id !== id || e.timeStamp - last.at > DOUBLE_TAP_MS) return
+    lastTap.current = null
+    e.preventDefault()
+    onDuplicate(index)
+  }
   const arrows = useOverflowArrows(listRef)
   const menuTab = menu ? workspace.tabs.findIndex((x) => x.id === menu.id) : -1
 
@@ -167,6 +191,12 @@ function TabStrip({
               onMouseDown={(e) => {
                 if (e.button === 0) setWorkspace((w) => ({ ...w, active: i }))
               }}
+              onTouchStart={(e) => {
+                const p = e.touches[0]
+                press.current =
+                  e.touches.length === 1 ? { x: p.clientX, y: p.clientY, at: e.timeStamp } : null
+              }}
+              onTouchEnd={(e) => onTabTouchEnd(e, tb.id, i)}
               onContextMenu={(e) => {
                 e.preventDefault()
                 setMenu({ x: e.clientX, y: e.clientY, id: tb.id })

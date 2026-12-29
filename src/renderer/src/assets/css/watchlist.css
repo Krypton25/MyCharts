@@ -646,10 +646,11 @@
 /* Watchlist: session dots centred on the ticker; grip closer to the mark button, less left padding */
 .wl-sess.ext,
 .wl-sess.overnight {
-  display: inline-flex;
-  align-items: center;
-  height: 1em;
-  vertical-align: -0.1em;
+  /* a box as tall as the capitals of the ticker, on its baseline: the dot is in its middle at any text size */
+  display: inline-block;
+  height: 1cap;
+  font-size: inherit;
+  vertical-align: baseline;
   margin-left: 4px;
 }
 .wl-sess.ext i,
@@ -657,6 +658,7 @@
   display: block;
   width: 6px;
   height: 6px;
+  margin-top: calc((1cap - 6px) / 2);
   border-radius: 50%;
   background: currentColor;
 }

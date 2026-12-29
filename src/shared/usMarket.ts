@@ -227,6 +227,10 @@ export function isUsEquity(providerId: string, symbol: string): boolean {
   return /^[A-Z][A-Z0-9]{0,5}(-[A-Z])?$/.test(symbol) && !/-USD$/.test(symbol)
 }
 
+// Sources that give the bars before the open and after the close, when asked to
+export const hasExtendedBars = (providerId: string): boolean =>
+  providerId === 'equities' || providerId === 'iex'
+
 // The exchange clock a symbol follows (null: none known, e.g. coins, currencies, other countries)
 export function marketOf(providerId: string, symbol: string): Market | null {
   if (isUsEquity(providerId, symbol)) return 'us'

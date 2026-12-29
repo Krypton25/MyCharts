@@ -4,8 +4,8 @@ import type { Timeframe } from '../../../shared/types'
 // How late the figures on screen are. Two different things are shown:
 //   - the delay the source itself announces for its free data (a fixed number, below)
 //   - how old the last bar is compared with the timeframe, which is what is actually on screen
-// Nothing is guessed from the market calendar: a closed market simply has an old last bar, and the badge says so
-// with its tooltip rather than pretending the data is late.
+// While the exchange of a stock is closed (evening, weekend, holiday) only the first one counts: its last bar is old,
+// not late.
 
 // Delay of the free plan of each source, in minutes (0 = real time). Sources not listed announce nothing.
 export const PROVIDER_DELAY_MIN: Record<string, number> = {
@@ -57,10 +57,10 @@ export function chartDelay(
   timeframe: Timeframe,
   now = Date.now(),
   announcedMin?: number, // what the source said for this very symbol, when it says it
-  inSession = true // false outside the regular session of a stock (pre / post / closed): an old bar is not a delay then
+  marketOpen = true // false outside the regular session of a stock (pre / post / closed)
 ): { text: string; announced: number; late: number } | null {
   const announced = announcedMin ?? providerDelayMin(providerId)
-  const late = inSession ? barLateMin(lastBarTime, timeframe, now) : 0
+  const late = marketOpen ? barLateMin(lastBarTime, timeframe, now) : 0
   // an old bar is only worth a badge on an intraday chart: on a daily one it just means the market is closed
   const show =
     announced > 0 ||

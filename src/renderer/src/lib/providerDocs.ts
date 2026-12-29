@@ -75,11 +75,11 @@ export const SOURCE_DOCS: SourceDoc[] = [
   },
   {
     id: 'iex',
-    name: 'IEX (US stocks, daily)',
+    name: 'IEX (US stocks)',
     gives:
-      'US stocks and funds without an account: daily, weekly and monthly candles. Data provided for free by IEX. By accessing or using IEX Historical Data, you agree to the IEX Historical Data Terms of Use (iex.io/legal/hist-data-terms).',
+      'US stocks and funds without an account: daily, weekly and monthly candles of all of them, and from 5 minutes to 4 hours for the thousand most traded, pre-market and after-hours included. Data provided for free by IEX. By accessing or using IEX Historical Data, you agree to the IEX Historical Data Terms of Use (iex.io/legal/hist-data-terms).',
     limits:
-      'Trades made on the IEX exchange only: right prices, but a few percent of the volume, and a high or a low can be missed. A day comes during the next night. The history starts in September 2022. Splits are found from the prices and the SEC filings: one of a very small company can be missing.',
+      'Trades made on the IEX exchange only: right prices, but a few percent of the volume, and a high or a low can be missed. A day comes during the next night. The daily history starts in September 2022, the intraday one at the end of December 2026. Splits are found from the prices and the SEC filings: one of a very small company can be missing.',
     key: 'none',
     group: 'stocks'
   },

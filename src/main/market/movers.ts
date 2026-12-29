@@ -1,5 +1,6 @@
 import { getJson } from '../providers/util'
 import { getProvider } from '../providers'
+import { keyChanges } from '../providers/keys'
 import { getCandlesWithCache } from '../cache/cachedCandles'
 import { stockMovers } from './stockMovers'
 import type { CandleCache } from '../cache/candleCache'
@@ -26,7 +27,7 @@ const ENRICH_MAX = 400 // rows whose 30-day volume we look up in the cache
 
 const cacheMem = new Map<
   string,
-  { at: number; rows: MoverRow[]; universe: number; note?: string }
+  { at: number; rows: MoverRow[]; universe: number; note?: string; day?: number }
 >()
 
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined)
@@ -93,7 +94,9 @@ function rank(rows: MoverRow[], list: MoverList): MoverRow[] {
   return by((r) => r.volume, 1)
 }
 
-async function fetchUniverse(req: MoversRequest): Promise<{ rows: MoverRow[]; note?: string }> {
+async function fetchUniverse(
+  req: MoversRequest
+): Promise<{ rows: MoverRow[]; note?: string; day?: number }> {
   switch (req.assetClass) {
     case 'crypto':
       return {
@@ -158,12 +161,12 @@ export async function getMovers(
   req: MoversRequest
 ): Promise<MoversResponse> {
   const limit = Math.max(1, Math.min(MAX_MOVER_ROWS, Math.round(req.limit ?? DEFAULT_LIMIT)))
-  const key = `${req.assetClass}|${req.list}|${req.region ?? ''}`
+  const key = `${req.assetClass}|${req.list}|${req.region ?? ''}|${keyChanges()}`
   try {
     let hit = cacheMem.get(key)
     if (!hit || Date.now() - hit.at > TTL_MS) {
-      const { rows, note } = await fetchUniverse(req)
-      hit = { at: Date.now(), rows, universe: rows.length, note }
+      const { rows, note, day } = await fetchUniverse(req)
+      hit = { at: Date.now(), rows, universe: rows.length, note, day }
       cacheMem.set(key, hit)
     }
     let rows = hit.rows
@@ -180,6 +183,7 @@ export async function getMovers(
           asOf: hit.at,
           universe: hit.universe,
           note: hit.note,
+          day: hit.day,
           rows: ranked.map((r) => ({ ...r, volumePct30: r.volumePct30 ?? volumeRatio(cache, r) }))
         }
       }
@@ -189,6 +193,7 @@ export async function getMovers(
       asOf: hit.at,
       universe: hit.universe,
       note: hit.note,
+      day: hit.day,
       rows: rank(rows, req.list).slice(0, limit)
     }
   } catch (e) {

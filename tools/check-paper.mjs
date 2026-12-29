@@ -217,6 +217,11 @@ check(
   [['sell', 20, 1000 / 95, 120]]
 )
 check(
+  'size by volatility: the share the backtest gave the entry',
+  brief(liveTrades(account([]), run, [{ ...row('Long', 10, 100, 7), sizeShare: 0.4 }])),
+  [['buy', 10, 4, 100]]
+)
+check(
   'no plan: each entry has the whole size, whatever its name',
   brief(liveTrades(account([]), run, [row('Long', 10, 100, 7), row('Long #2', 11, 50, 3)])),
   [

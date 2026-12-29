@@ -115,21 +115,21 @@ const priceCross = (event: 'crossUp' | 'crossDown'): RuleCondition => ({
 // The tester opens on the first one
 const SMA_CROSS: SavedStrategy = {
   id: 'starter-sma-cross',
-  name: 'Example: SMA 20 / 50 cross (rules)',
+  name: 'Example: SMA 20 / 50 cross',
   code: '',
   rules: longOnly(smaCross('crossUp'), smaCross('crossDown'))
 }
 // Followed in paper trading: several signals a year
 const PRICE_CROSS: SavedStrategy = {
   id: 'starter-price-sma',
-  name: 'Example: price crosses SMA 50 (rules)',
+  name: 'Example: price crosses SMA 50',
   code: '',
   rules: longOnly(priceCross('crossUp'), priceCross('crossDown'))
 }
 const STRATEGIES: SavedStrategy[] = [
   SMA_CROSS,
   PRICE_CROSS,
-  { id: 'starter-sma-pine', name: 'Example: SMA 10 / 30 cross (Pine)', code: EXAMPLE_STRATEGY }
+  { id: 'starter-sma-pine', name: 'Example: SMA 10 / 30 cross', code: EXAMPLE_STRATEGY }
 ]
 
 // A script followed for a year already: the first Refresh brings its trades, instead of an empty list for weeks

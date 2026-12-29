@@ -14,6 +14,7 @@ export const tabs = {
   tabBarRemove: 'Delete',
   tabDuplicate: 'Duplicate',
   tabMenuTip: 'Right-click or long press for the menu',
+  tabBarResize: 'Drag to resize the tabs, double-click for the usual size',
   tabSettings: 'Settings',
   topBarSettings: 'Top bar',
   topBarCompact: 'Compact',

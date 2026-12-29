@@ -40,7 +40,8 @@ export interface PriceCondition {
 }
 // The price against a reference line, read like a chart: closes above / below, crosses, bounces off it (the wick
 // pierces, the close holds), touches it, recovers in a V (crossed one way then back the other way within `span`
-// bars), stays above / below for `span` bars in a row.
+// bars), stays above / below for `span` bars in a row. Or the direction of the line itself, whatever the price: higher /
+// lower than it was `span` bars before (1 = the previous bar).
 export type PriceEvent =
   | 'above'
   | 'below'
@@ -53,6 +54,8 @@ export type PriceEvent =
   | 'vDown'
   | 'holdAbove'
   | 'holdBelow'
+  | 'rising'
+  | 'falling'
 export const PRICE_EVENTS: PriceEvent[] = [
   'above',
   'below',
@@ -64,21 +67,27 @@ export const PRICE_EVENTS: PriceEvent[] = [
   'vUp',
   'vDown',
   'holdAbove',
-  'holdBelow'
+  'holdBelow',
+  'rising',
+  'falling'
 ]
+// Events that read the line alone; the editor shows them as a kind of condition of their own
+export const LINE_EVENTS: PriceEvent[] = ['rising', 'falling']
+export const isLineEvent = (e: PriceEvent): boolean => LINE_EVENTS.includes(e)
 // Events that need a number of bars (span)
 export const eventHasSpan = (e: PriceEvent): boolean =>
-  e === 'vUp' || e === 'vDown' || e === 'holdAbove' || e === 'holdBelow'
+  e === 'vUp' || e === 'vDown' || e === 'holdAbove' || e === 'holdBelow' || isLineEvent(e)
 // The reference: a fixed level, a moving average of the close, the highest high / lowest low of the previous
 // `value` bars (breakouts), or a line (plot) of an indicator script
 export type PriceRef = 'level' | 'sma' | 'ema' | 'highN' | 'lowN' | 'line'
 export const PRICE_REFS: PriceRef[] = ['level', 'sma', 'ema', 'highN', 'lowN', 'line']
+export const LINE_REFS: PriceRef[] = ['sma', 'ema', 'line'] // the ones whose direction can be read
 export interface PriceVsCondition {
   kind: 'priceVs'
   event: PriceEvent
   ref: PriceRef
   value: number // the level, or the length of the average / of the high-low window
-  span: number // V recovery: bars between both crossings at most; hold: bars in a row
+  span: number // V recovery: bars between both crossings at most; hold: bars in a row; rising / falling: bars back
   lookback: number
   // ref 'line': the plot of a script, with its settings
   scriptId: string
@@ -137,6 +146,9 @@ export const MAX_PYRAMIDING = 10
 //   close where its conditions are true. Each part is a % of the full size the entry rules would have
 //   bought (15 / 30 / 55); below 100 % in all, the trade stays smaller; above, the parts are scaled down to 100 %. A step whose trigger never comes is never bought; once a target is hit, the
 //   steps left are dropped. With a plan, an entry signal while in a trade adds nothing (pyramiding is off).
+// - volatility: the size of each entry, whatever else is on: the order size of the settings × target / volatility, never
+//   more than the order size. The volatility is the deviation of the bar-to-bar changes over the last `length` bars closed
+//   before the fill, for a year (%); while there are too few bars, the size is whole. Set at the entry, not changed later.
 export type StopMode = 'pct' | 'price' | 'atr' | 'swing' | 'chandelier'
 export const STOP_MODES: StopMode[] = ['pct', 'price', 'atr', 'swing', 'chandelier']
 // a length (ATR or bars back) is read by these modes
@@ -190,10 +202,19 @@ export interface ScaleStep {
   withRules: boolean // a level trigger also waits for its conditions
   group: RuleGroup // trigger 'rules', or withRules
 }
+export interface VolatilitySize {
+  on: boolean
+  target: number // volatility aimed at, % a year
+  length: number // bars it is measured on
+}
+export const VOL_LENGTH_MIN = 5
+export const VOL_LENGTH_MAX = 200
+export const VOL_TARGET_MAX = 1000
 export interface RiskPlan {
   stop: { on: boolean; mode: StopMode; value: number; length: number; breakeven: boolean }
   targets: { on: boolean; levels: TargetLevel[] }
   scaleIn: { on: boolean; first: number; steps: ScaleStep[] } // first = % of the full size the entry buys
+  volatility: VolatilitySize
 }
 export const MAX_TARGETS = 5
 export const MAX_SCALE_STEPS = 4 // after the entry: five parts in all
@@ -222,7 +243,8 @@ export const newScaleStep = (weight = 30, value = 5): ScaleStep => ({
 export const emptyRiskPlan = (): RiskPlan => ({
   stop: { on: false, mode: 'pct', value: 15, length: 14, breakeven: false },
   targets: { on: false, levels: [newTarget(5, 50), newTarget(10, 50)] },
-  scaleIn: { on: false, first: 15, steps: [newScaleStep(30, 5), newScaleStep(55, 10)] }
+  scaleIn: { on: false, first: 15, steps: [newScaleStep(30, 5), newScaleStep(55, 10)] },
+  volatility: { on: false, target: 50, length: 30 }
 })
 // The share of the whole position the entry buys, when the trade is bought in parts (0 to 1)
 export const scaleInFirstShare = ({ risk: { scaleIn } }: RuleSet): number | undefined =>
@@ -291,10 +313,12 @@ function sanitizeCondition(raw: unknown): RuleCondition | null {
     const [withInputs] = sanitizeScreener({
       filters: [{ kind: 'script', scriptId: 'x', inputs: x.inputs }]
     }).filters
+    const event = PRICE_EVENTS.includes(x.event as PriceEvent) ? (x.event as PriceEvent) : 'crossUp'
+    const refs = isLineEvent(event) ? LINE_REFS : PRICE_REFS
     return {
       kind: 'priceVs',
-      event: PRICE_EVENTS.includes(x.event as PriceEvent) ? (x.event as PriceEvent) : 'crossUp',
-      ref: PRICE_REFS.includes(x.ref as PriceRef) ? (x.ref as PriceRef) : 'sma',
+      event,
+      ref: refs.includes(x.ref as PriceRef) ? (x.ref as PriceRef) : 'sma',
       value: num(x.value) ? x.value : 50,
       span: num(x.span) ? Math.max(1, Math.min(MAX_SPAN, Math.round(x.span))) : 5,
       lookback: lookbackOf(x.lookback),
@@ -372,6 +396,7 @@ export function sanitizeRiskPlan(raw: unknown): RiskPlan {
   const stop = objOf(x.stop)
   const targets = objOf(x.targets)
   const scale = objOf(x.scaleIn)
+  const vol = objOf(x.volatility)
   const levels = Array.isArray(targets.levels)
     ? targets.levels.slice(0, MAX_TARGETS).map((l) => {
         const o = objOf(l)
@@ -413,6 +438,13 @@ export function sanitizeRiskPlan(raw: unknown): RiskPlan {
       on: scale.on === true && steps.length > 0,
       first: Math.round(clampNum(scale.first, 1, MAX_WEIGHT, 15)),
       steps
+    },
+    volatility: {
+      on: vol.on === true,
+      target: clampNum(vol.target, 1, VOL_TARGET_MAX, base.volatility.target),
+      length: Math.round(
+        clampNum(vol.length, VOL_LENGTH_MIN, VOL_LENGTH_MAX, base.volatility.length)
+      )
     }
   }
 }

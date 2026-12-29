@@ -102,7 +102,9 @@ Installers are attached to the releases of this repository. They are **not code 
 year), so each system warns you the first time. Only download them from this repository's releases page.
 
 - **Windows 11** (`MyCharts-…-setup.exe`): SmartScreen says « Windows protected your PC ». Press _More info_, then _Run
-  anyway_. No administrator rights are needed.
+  anyway_. No administrator rights are needed. Later versions: Settings > System > Updates downloads the new installer,
+  compares it with the SHA-256 published by GitHub and runs it. The list of versions is read once a
+  day, which the same place turns off.
 - **macOS** (`.dmg`, Apple silicon and Intel, _experimental_): the first launch is refused. Open System Settings →
   _Privacy & Security_ and press _Open Anyway_, or run `xattr -cr /Applications/MyCharts-public.app`.
 - **Linux** (`AppImage`, `deb`, `tar.gz`, _experimental_): make the AppImage executable
@@ -153,7 +155,7 @@ data and credited in Settings > About. The app only reads public or free endpoin
 
 - coins and contracts: the public market data of [Binance](https://www.binance.com/) (CC BY-NC-SA 4.0: non-commercial) and of
   [Hyperliquid](https://hyperliquid.xyz/). A contract on a stock, an index or a metal follows its price: it is not the share itself;
-- US stocks and funds, daily: Data provided for free by IEX. By accessing or using IEX Historical Data, you agree to the
+- US stocks and funds, daily, and by 5 minutes for the thousand most traded: Data provided for free by IEX. By accessing or using IEX Historical Data, you agree to the
   [IEX Historical Data Terms of Use](https://www.iex.io/legal/hist-data-terms). These are the trades of one exchange, a few
   percent of the volume. They are prepared in [mycharts-data](https://github.com/Krypton25/mycharts-data); the days before
   December 18, 2026 were computed by [vibistic-iex-data](https://github.com/vibistic-hq/vibistic-iex-data). Splits are found by
@@ -162,11 +164,14 @@ data and credited in Settings > About. The app only reads public or free endpoin
   both CC BY 4.0; bitcoin in dollars since 2011: the public market data of [Bitstamp](https://www.bitstamp.net/);
 - market caps, stablecoins and coins on the exchanges: community data of [Coin Metrics](https://coinmetrics.io/) (CC BY-NC 4.0:
   non-commercial). The indices (TOTAL, BTC.D...) are calculated by the app;
-- figures of the US companies: [SEC EDGAR](https://www.sec.gov/), public. Market values, P/E and P/S are calculated by the app;
+- figures of the US companies: [SEC EDGAR](https://www.sec.gov/), public. Market values, P/E and P/S are calculated by the app.
+  The trades of the insiders come from its quarterly data sets;
 - calendar and news: schedules and press releases of the public bodies that publish them (BLS, BEA, Census Bureau, Eurostat,
-  Federal Reserve, SEC, CFTC, Statistics Canada, Banks of Canada, England and Japan, ECB); each headline opens the page of its author;
+  Federal Reserve, SEC, CFTC, Statistics Canada, Banks of Canada, England and Japan, ECB); each headline opens the page of its author.
+  The titles of the press are found by the [GDELT Project](https://www.gdeltproject.org/);
 - rates and macro series: US Treasury, Federal Reserve, New York Fed, BLS, ECB, Deutsche Bundesbank, Eurostat, Bank of England,
-  Bank of Japan, Japan Ministry of Finance, Bank of Canada and OECD, each named next to its figures. Spreads, net liquidity,
+  Bank of Japan, Japan Ministry of Finance, Bank of Canada, OECD, US Department of Labor (weekly claims) and US Energy
+  Information Administration (oil and gas prices), each named next to its figures. Spreads, net liquidity,
   global M2 and the recession signals are calculated by the app and are not official figures;
 - Alpaca and Twelve Data: only with your own key, under the terms you accepted there;
 - selling the data or using it in a business may need the agreement of its source;

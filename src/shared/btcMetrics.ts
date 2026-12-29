@@ -728,19 +728,16 @@ const ALL_METRICS: OnchainMetricDef[] = [
   {
     id: 'oi-usd',
     label: 'Open interest (USD)',
-    about:
-      'Open interest of the Binance BTCUSDT perpetual. Binance serves only 30 days: older days are the ones the app kept.',
+    about: 'Open interest of the Binance BTCUSDT perpetual, at midnight UTC, since September 2020.',
     decimals: 0,
-    unit: ' $',
-    history: '30d'
+    unit: ' $'
   },
   {
     id: 'oi-btc',
     label: 'Open interest (BTC)',
     about: 'Same open interest in bitcoin.',
     decimals: 0,
-    unit: ' BTC',
-    history: '30d'
+    unit: ' BTC'
   },
   {
     id: 'funding-rate',
@@ -756,9 +753,9 @@ const ALL_METRICS: OnchainMetricDef[] = [
     id: 'long-short',
     linear: true,
     label: 'Long / short ratio (accounts)',
-    about: 'Accounts long divided by accounts short on Binance BTCUSDT futures (30 days served).',
+    about:
+      'Accounts long divided by accounts short on Binance BTCUSDT futures, since September 2020.',
     decimals: 2,
-    history: '30d',
     zones: { high: 2, low: 1 }
   },
   {
@@ -766,9 +763,8 @@ const ALL_METRICS: OnchainMetricDef[] = [
     linear: true,
     label: 'Taker buy / sell ratio',
     about:
-      'Volume bought by market orders divided by volume sold, Binance BTCUSDT futures (30 days served).',
+      'Volume bought by market orders divided by volume sold, Binance BTCUSDT futures, since 2019.',
     decimals: 3,
-    history: '30d',
     zones: { high: 1, low: 1 }
   },
   {
@@ -797,8 +793,7 @@ const ALL_METRICS: OnchainMetricDef[] = [
     label: 'Open interest / market cap (%)',
     about: 'Binance open interest in percent of the bitcoin market cap: leverage in the system.',
     decimals: 3,
-    unit: '%',
-    history: '30d'
+    unit: '%'
   },
   {
     id: 'put-call',

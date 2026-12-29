@@ -1,5 +1,6 @@
 import { getJson } from '../providers/util'
 import { binanceJson } from '../providers/binance'
+import { robotSeries } from '../providers/dataRepo'
 import type { Row } from './onchainModels'
 import { asArray, asNumber, asRecord } from '../../shared/values'
 
@@ -46,13 +47,47 @@ export async function exchangeFlows(asset: string, prefix: string): Promise<Reco
 }
 
 // ---------- Binance futures statistics (30 days served; the stored days add up over time) ----------
+// The years before: the robot keeps the first value of each day of the archives of Binance (tools/iex-robot)
+// Once a day: the rest of the time, the last thirty days are enough.
+let pastRead = 0
+const pastIsKept = (): boolean => Date.now() - pastRead < DAY * 1000
+async function pastFutures(): Promise<Record<string, Row[]>> {
+  if (pastIsKept()) return {}
+  const days = await robotSeries('btc-futures')
+  pastRead = Date.now()
+  const column = (i: number): Row[] => byDay(days.map(({ t, values }) => ({ t, v: values[i] })))
+  return { 'bn.oiBtc': column(0), 'bn.oiUsd': column(1), 'bn.lsr': column(2) }
+}
+// Bought by market orders over sold: in the daily candles, since 2019
+const TAKER_PAGES = 2 // of 1500 days
+async function takerRatio(): Promise<Row[]> {
+  const url = 'https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=1d'
+  const today = dayOf(Date.now() / 1000)
+  const [pages, limit] = pastIsKept() ? [1, 30] : [TAKER_PAGES, 1500]
+  const answers = await Promise.all(
+    Array.from({ length: pages }, (_, i) =>
+      getJson(`${url}&limit=${limit}&endTime=${(today - i * limit * DAY) * 1000 - 1}`)
+    )
+  )
+  return byDay(
+    answers
+      .flatMap(asArray)
+      .map(asArray)
+      .map((k) => {
+        const [volume, bought] = [num(k[5]) ?? 0, num(k[9]) ?? 0]
+        const ratio = volume > bought ? bought / (volume - bought) : undefined
+        return { t: Number(k[0]) / 1000, v: ratio }
+      })
+  )
+}
 export async function binanceFutures(): Promise<Record<string, Row[]>> {
   const F = 'https://fapi.binance.com/futures/data'
   const q = 'symbol=BTCUSDT&period=1d&limit=30'
-  const [oi, lsr, taker, bq, bp] = await Promise.allSettled([
+  const [taker, past, oi, lsr, bq, bp] = await Promise.allSettled([
+    takerRatio(), // before the past is marked as read
+    pastFutures(),
     getJson(`${F}/openInterestHist?${q}`),
     getJson(`${F}/globalLongShortAccountRatio?${q}`),
-    getJson(`${F}/takerlongshortRatio?${q}`),
     getJson(`${F}/basis?pair=BTCUSDT&contractType=CURRENT_QUARTER&period=1d&limit=30`),
     getJson(`${F}/basis?pair=BTCUSDT&contractType=PERPETUAL&period=1d&limit=30`)
   ])
@@ -67,11 +102,24 @@ export async function binanceFutures(): Promise<Record<string, Row[]>> {
             .map((x) => ({ t: (num(x.timestamp) ?? 0) / 1000, v: f(x) }))
         )
       : []
+  const since = (id: string, recent: Row[]): Row[] => [
+    ...((past.status === 'fulfilled' && past.value[id]) || []),
+    ...recent // the last word on the days both have
+  ]
   const out: Record<string, Row[]> = {
-    'bn.oiBtc': rows(oi, (x) => num(x.sumOpenInterest)),
-    'bn.oiUsd': rows(oi, (x) => num(x.sumOpenInterestValue)),
-    'bn.lsr': rows(lsr, (x) => num(x.longShortRatio)),
-    'bn.taker': rows(taker, (x) => num(x.buySellRatio)),
+    'bn.oiBtc': since(
+      'bn.oiBtc',
+      rows(oi, (x) => num(x.sumOpenInterest))
+    ),
+    'bn.oiUsd': since(
+      'bn.oiUsd',
+      rows(oi, (x) => num(x.sumOpenInterestValue))
+    ),
+    'bn.lsr': since(
+      'bn.lsr',
+      rows(lsr, (x) => num(x.longShortRatio))
+    ),
+    'bn.taker': taker.status === 'fulfilled' ? taker.value : [],
     'bn.basisQ': rows(bq, (x) => {
       const v = num(x.annualizedBasisRate)
       return v === undefined ? undefined : v * 100

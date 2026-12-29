@@ -221,6 +221,12 @@ export const COLUMNS: {
   }
 ]
 
+// Color of a watchlist cell: the sign of its own value, not the direction of the day
+export function toneClass(c: (typeof COLUMNS)[number], q: QuoteOk): string {
+  const v = c.tone ? c.value(q, '') : null
+  return typeof v === 'number' ? (v >= 0 ? ' wl-up' : ' wl-down') : ''
+}
+
 // Columns that need the batch request of their source (coin table, Equities quote)
 export const EXTRA_COLUMNS: ColKey[] = ['marketCap', 'fdv', 'pct1h', 'extPct']
 export const DEFAULT_COLUMNS: ColKey[] = ['last', 'changePct', 'volume', 'volumePct30']

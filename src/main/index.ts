@@ -18,27 +18,30 @@ import { installNetGate, setOnline } from './netGate'
 import { EDITION } from '../shared/edition'
 import { showWithSplash } from './splash'
 import { logUncaughtErrors } from './errorLog'
+import { sanitizeBarHeight, TAB_BAR_H } from '../shared/titleBar'
 
 const isWebUrl = (url: string): boolean => /^https?:\/\//i.test(url)
 
-// Height of the tab bar, which is the title bar of the window (--titlebar-h in panels.css)
-const TITLEBAR_H = 34
 const isMac = process.platform === 'darwin'
 const ALLOWED = new Set(['clipboard-sanitized-write', 'clipboard-read', 'fullscreen'])
 
 // The window has no system title bar: the tab bar of the page takes its place. Windows and Linux draw their buttons
 // over its right end (Window Controls Overlay, coloured like the theme); macOS keeps its traffic lights at the left,
 // centred in the bar (the page leaves room for them: env(titlebar-area-x) in panels.css).
+const trafficLights = (height: number): Electron.Point => ({
+  x: 12,
+  y: Math.round((height - 14) / 2)
+})
 const titleBarOptions = (): Electron.BrowserWindowConstructorOptions =>
   isMac
     ? {
         titleBarStyle: 'hidden',
-        titleBarOverlay: { height: TITLEBAR_H },
-        trafficLightPosition: { x: 12, y: Math.round((TITLEBAR_H - 14) / 2) }
+        titleBarOverlay: { height: TAB_BAR_H },
+        trafficLightPosition: trafficLights(TAB_BAR_H)
       }
     : {
         titleBarStyle: 'hidden',
-        titleBarOverlay: { color: '#0f1115', symbolColor: '#d1d4dc', height: TITLEBAR_H }
+        titleBarOverlay: { color: '#0f1115', symbolColor: '#d1d4dc', height: TAB_BAR_H }
       }
 
 // Windows / Linux: no application menu (the hidden default one took Alt+F / Alt+E... before the page saw them).
@@ -138,22 +141,24 @@ function createWindow(): void {
       mainWindow.show()
     })
   } else mainWindow.once('show', () => mainWindow.maximize())
-  // colours of the theme for the buttons of Windows (App.tsx, when the theme changes)
+  // the buttons of the system over the tab bar: colours of the theme (App.tsx), height of the bar (TabBar.tsx). Each
+  // message holds one of the two: the other one is kept
+  const overlay: Electron.TitleBarOverlay = { height: TAB_BAR_H }
   const onTitleBar = (
     e: Electron.IpcMainEvent,
-    c: { color?: unknown; symbolColor?: unknown }
+    c: { color?: unknown; symbolColor?: unknown; height?: unknown }
   ): void => {
     const hex = (v: unknown): string | undefined =>
       typeof v === 'string' && /^#[0-9a-f]{3,8}$|^rgba?\([\d\s.,%]+\)$/i.test(v.trim())
         ? v.trim()
         : undefined
-    // macOS keeps its own traffic lights: there is no overlay to colour
-    if (isMac || e.sender !== mainWindow.webContents || mainWindow.isDestroyed()) return
-    mainWindow.setTitleBarOverlay({
-      color: hex(c?.color),
-      symbolColor: hex(c?.symbolColor),
-      height: TITLEBAR_H
-    })
+    if (e.sender !== mainWindow.webContents || mainWindow.isDestroyed()) return
+    overlay.color = hex(c?.color) ?? overlay.color
+    overlay.symbolColor = hex(c?.symbolColor) ?? overlay.symbolColor
+    overlay.height = sanitizeBarHeight(c?.height) ?? overlay.height
+    // macOS keeps its own traffic lights: there is no overlay to colour, they are only centred again
+    if (isMac) mainWindow.setWindowButtonPosition(trafficLights(overlay.height ?? TAB_BAR_H))
+    else mainWindow.setTitleBarOverlay(overlay)
   }
   ipcMain.on('app:titleBar', onTitleBar)
   mainWindow.on('closed', () => ipcMain.removeListener('app:titleBar', onTitleBar))

@@ -392,6 +392,20 @@ export const settings = {
     'Number of decimals on the price axis and the price tag. Auto adapts to the price: 2 for a stock, 5 for ETHBTC. A fixed value keeps the axis the same width; a price too small for it uses Auto.',
   setUpdates: 'Updates',
   setUpdatesBtn: 'Versions published',
+  updInfo:
+    'Reads the list of versions published on GitHub, once a day or when you press the button. Nothing is downloaded or installed without you. On Windows the new version is downloaded, compared with the fingerprint published with it, then installed over this one. Your data stay.',
+  updInstalled: 'Installed: {v}',
+  updCurrent: 'this is the latest version',
+  updFound: 'version {v} is available',
+  updCheck: 'Check for updates',
+  updAuto: 'Look for a new version once a day (a dot on the Settings icon says so)',
+  updChecking: 'Checking…',
+  updDownload: 'Download the update ({size})',
+  updCancel: 'Cancel',
+  updInstall: 'Close and install',
+  updReady:
+    'The app closes, the installer runs, then its last page opens the new version. Save your work first.',
+  updNotes: 'See this version',
   prebuildModeTitle: 'Local database at launch',
   prebuildModeInfo:
     'What happens when the program starts. Ask: a banner offers to bring the local copy up to date. Build at every launch: it starts by itself, with the progress bar. Never: no banner (the background refresh below still keeps the data up to date).',
@@ -471,7 +485,7 @@ export const settings = {
     'No source takes priority on its own: a chart keeps the source it was opened with, and nothing switches by itself.',
   iexTitle: 'US stocks history (IEX)',
   iexInfo:
-    'Daily candles of about 7,000 US stocks and funds, one small file a day. On demand: a chart downloads the last months, then older ones when you move back. Everything: all the days at once, then each new day, to work offline.',
+    'Daily candles of about 7,000 US stocks and funds, one small file a day. On demand: a chart downloads the last months, then older ones when you move back. Everything: all the days at once, then each new day, to work offline. The intraday bars of the thousand most traded stocks always come on demand.',
   iexDemand: 'On demand',
   iexAll: 'Everything',
   iexAsk: 'About {size} to download.',

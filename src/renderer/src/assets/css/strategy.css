@@ -1,7 +1,43 @@
 /* Strategy tester, its optimization and risk plan, position calculator, paper trading */
 
 .strat-start {
+  position: relative; /* the list of the strategies takes its width */
   flex-wrap: wrap;
+}
+/* the saved strategies: name, then its kind in grey */
+.strat-picker {
+  min-width: 0;
+}
+.strat-pick {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 260px;
+}
+.strat-pick-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+.strat-kind {
+  flex: none;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.strat-pick-pop {
+  top: auto; /* under its button, on the width of the panel */
+  right: 0;
+  max-height: min(420px, 60vh);
+  overflow-y: auto;
+}
+.strat-pick-pop .ct-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
 }
 .calc-pop {
   position: absolute;

@@ -7,6 +7,7 @@ import { altSeason, capsCheck, capsStatus, onCapsUpdated, rebuildCaps } from '..
 import { altChecklist, coinsBySymbol, narrativeBoard } from '../crypto/cryptoMarket'
 import { earningsReleases } from '../market/edgar'
 import { getNews } from '../market/fundamentals'
+import { insiderTrades } from '../market/insiders'
 import { heatmapQuotes } from '../market/heatmap'
 import { liqDaily, liqHeatmap, orderBook } from '../crypto/liquidations'
 import { getLogo } from '../market/logos'
@@ -35,6 +36,7 @@ import type {
   NarrativeResponse
 } from '../../shared/cryptoBoard'
 import type { FundamentalsResponse, NewsResponse } from '../../shared/fundamentals'
+import type { InsidersResponse } from '../../shared/insiders'
 import type { GexResponse } from '../../shared/gex'
 import type { HeatmapResponse } from '../../shared/heatmap'
 import type { LogoResponse } from '../../shared/logos'
@@ -108,6 +110,10 @@ export function registerMarket(
           )
         }
       })
+  )
+  // What the insiders of a company bought and sold (SEC, by quarter)
+  handle('insiders:get', (_event, req: { symbol: string }): Promise<InsidersResponse> =>
+    attempt(() => insiderTrades(text(req?.symbol)))
   )
   // Dividends, splits and reported results drawn under the bars (Equities, kept 6 h in memory)
   handle('events:get', (_event, req: { symbol: string }): Promise<ChartEventsResponse> =>

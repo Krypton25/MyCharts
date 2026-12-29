@@ -8,7 +8,7 @@ const PIECES = /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\/[^\n]*/g
 const blankComments = (code: string): string =>
   code.replace(PIECES, (piece, text?: string) => text ?? ' '.repeat(piece.length))
 // The strings too: a name is never looked for inside one
-const blankStrings = (code: string): string =>
+export const blankStrings = (code: string): string =>
   code.replace(PIECES, (piece) => ' '.repeat(piece.length))
 
 export interface Arg {

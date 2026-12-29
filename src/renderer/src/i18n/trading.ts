@@ -260,7 +260,9 @@ export const trading = {
   stratRun: 'Backtest',
   stratUntitled: 'Strategy',
   stratDeleteConfirm: 'Delete the saved strategy {name}?',
-  stratFull: 'The limit of {n} saved strategies is reached: delete one first.',
+  stratKindRules: 'rules',
+  stratKindScript: 'script',
+  stratFull: 'There is no room left for this strategy: delete one you no longer use first.',
   lastOf: 'The last {n} of {m}.',
   stratDeleteTip: 'Delete the saved strategy "{name}"',
   stratName: 'Strategy name',
@@ -335,6 +337,10 @@ export const trading = {
     'Suggestion, for more than two settings: first keep the exit conditions fixed and optimize the entry. Click the best square and "Use these values".',
   optMethod2:
     'Then keep that entry fixed and optimize the exit the same way. Two small grids instead of one huge one, and less risk of a result that only fits the past.',
+  optLineOff:
+    '{cond} reads {line}, which is off in the settings of its script: this condition is never true. Turn it on in the rules, then run again.',
+  optFlat:
+    'Every combination gives the same result: these settings change nothing here. The list shows in brackets the lines each condition reads (MA1 × MA2): pick the settings of one of those lines, under the right condition (enter or exit).',
   optStage2: 'Run every combination',
   optStage3: 'Read the results',
   optKeyBest: 'best',
@@ -441,6 +447,14 @@ export const trading = {
   riskScale: 'Scale in (buy in parts)',
   riskScaleTip:
     'Buys the trade in up to five parts. The entry rules buy the first part; each next part is bought once, in order, when its trigger comes: a move in %, ATR or R from part 1 (lower to average down, higher to add to a winner), a price, or its own conditions; a move can also wait for its conditions. Each part is a % of the full order size set in the settings (for example 15 / 30 / 55). Parts not bought yet are dropped when a target is hit or the trade closes.',
+  riskVol: 'Size by volatility',
+  riskVolTip:
+    'Buys less when the market moves a lot: each entry takes the order size set in the settings × target ÷ volatility, never more than the order size. The volatility is measured on the bars closed before the entry and expressed for one year (Bitcoin: often 40 to 80%, a stock index: 10 to 20%). The size is set at the entry and does not change during the trade.',
+  riskVolTarget: 'Target volatility',
+  riskVolTargetTip:
+    'At this volatility or below, the entry takes the whole order size. At twice this volatility, half of it.',
+  riskVolOver: '% a year, measured on',
+  riskVolBars: 'bars',
   riskPartN: 'Part {n}',
   riskParts: '%',
   riskTotal: 'Total: {n}%',
@@ -494,6 +508,15 @@ export const trading = {
   ruleEmptyExit: 'No condition: the position closes only when reversed, or stays open.',
   ruleKindPrice: 'Price figure',
   ruleKindPriceVs: 'Price vs',
+  ruleKindSlope: 'Line direction',
+  ruleKindSlopeTip:
+    'The slope of a moving average or of an indicator line, whatever the price does: is it higher (rising) or lower (falling) than it was some bars before?',
+  ruleEvRising: 'is rising',
+  ruleEvFalling: 'is falling',
+  ruleSpanSlope: 'compared with',
+  ruleSpanSlopeTip:
+    '1 = the previous bar. More bars ignore the small turns, and see a real one later.',
+  ruleBarsBefore: 'bars before',
   ruleEvAbove: 'closes above',
   ruleEvBelow: 'closes below',
   ruleEvCrossUp: 'crosses above',
