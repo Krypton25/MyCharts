@@ -36,7 +36,7 @@ function WatchlistSearch({
   const [open, setOpen] = useState(false) // dropdown with the source filters and the results
 
   const query = text.trim()
-  const { results, active, setActive, keys, searching, error } = useSymbolSearch({
+  const { results, active, setActive, keys, searching, error, unanswered } = useSymbolSearch({
     query,
     targets: providers.filter(
       (p) => p.available !== false && (sources.length === 0 || sources.includes(p.id))
@@ -162,6 +162,7 @@ function WatchlistSearch({
               setActive={setActive}
               searching={searching}
               error={error}
+              unanswered={unanswered}
               providers={providers}
               onPick={pick}
               mark={(r) => (isAdded(r.providerId, r.symbol) ? `✓ ${t('wlAddedMark')}` : null)}

@@ -1,4 +1,5 @@
 import KeyBanner from './KeyBanner'
+import SearchUnanswered from './SearchUnanswered'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { onAction } from '../lib/actions'
@@ -92,7 +93,8 @@ function SymbolSearch({
     setActive,
     keys,
     searching,
-    error: searchError
+    error: searchError,
+    unanswered
   } = useSymbolSearch({
     query,
     targets: sources.length > 0 ? searchable.filter((p) => sources.includes(p.id)) : searchable,
@@ -315,6 +317,7 @@ function SymbolSearch({
                 {searching ? ` · ${t('searching')}` : ''}
               </div>
             )}
+            <SearchUnanswered sources={unanswered} nameOf={nameOf} />
           </div>
         )}
     </div>

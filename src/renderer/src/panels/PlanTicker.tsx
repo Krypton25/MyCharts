@@ -23,7 +23,7 @@ function PlanTicker({
   const inputRef = useRef<HTMLInputElement>(null)
   const resultsRef = useRef<HTMLDivElement>(null)
   const query = (text ?? '').trim()
-  const { results, active, setActive, keys, searching, error } = useSymbolSearch({
+  const { results, active, setActive, keys, searching, error, unanswered } = useSymbolSearch({
     query,
     targets: providers.filter((p) => p.available !== false),
     wanted: query !== '',
@@ -60,6 +60,7 @@ function PlanTicker({
             setActive={setActive}
             searching={searching}
             error={error}
+            unanswered={unanswered}
             providers={providers}
             onPick={pick}
             listRef={resultsRef}

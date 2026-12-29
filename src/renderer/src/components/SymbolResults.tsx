@@ -1,7 +1,8 @@
 import KeyBanner from './KeyBanner'
+import SearchUnanswered from './SearchUnanswered'
 import type { RefObject } from 'react'
 import { t } from '../i18n'
-import type { Hit } from '../lib/useSymbolSearch'
+import type { Hit, Unanswered } from '../lib/useSymbolSearch'
 import type { ProviderInfo } from '../../../shared/types'
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
   setActive: (update: (i: number) => number) => void
   searching: boolean
   error: string | null
+  unanswered: Unanswered[]
   providers: ProviderInfo[]
   onPick: (hit: Hit) => void
   mark?: (hit: Hit) => string | null // written after the name ("✓ added")
@@ -23,6 +25,7 @@ function SymbolResults({
   setActive,
   searching,
   error,
+  unanswered,
   providers,
   onPick,
   mark,
@@ -64,6 +67,7 @@ function SymbolResults({
           {!searching && <KeyBanner feature="world" />}
         </div>
       )}
+      <SearchUnanswered sources={unanswered} nameOf={nameOf} />
     </div>
   )
 }

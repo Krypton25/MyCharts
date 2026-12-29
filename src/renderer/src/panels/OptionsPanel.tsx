@@ -479,7 +479,7 @@ function OptionsSearch({ onPick }: { onPick: (symbol: string) => void }): React.
   const providers = useProviders()
   const listRef = useRef<HTMLDivElement>(null)
   const query = text.trim()
-  const { results, active, setActive, keys, searching, error } = useSymbolSearch({
+  const { results, active, setActive, keys, searching, error, unanswered } = useSymbolSearch({
     query,
     targets: providers.filter((p) => p.id === EDITION.optionSource),
     accept: hasOptions,
@@ -518,6 +518,7 @@ function OptionsSearch({ onPick }: { onPick: (symbol: string) => void }): React.
             setActive={setActive}
             searching={searching}
             error={error}
+            unanswered={unanswered}
             providers={providers}
             onPick={(hit) => pick(hit.symbol)}
             listRef={listRef}

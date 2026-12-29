@@ -18,6 +18,7 @@ export const chart = {
   resultsCount: '{n} results',
   resultsCountOne: '1 result',
   noResults: 'No results',
+  searchNoAnswer: 'No answer from {names}',
   searchUnavailable: 'Search unavailable',
   chartCandles: 'Candles',
   logScale: 'Log',

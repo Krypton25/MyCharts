@@ -3,6 +3,7 @@ import type { ProviderInfo, SymbolMatch } from '../../../shared/types'
 import { rankHits } from './searchRank'
 
 export type Hit = SymbolMatch & { providerId: string }
+export type Unanswered = { providerId: string; error: string }
 
 const PER_SOURCE_WHEN_ALL = 6 // results kept per source when several are searched
 const DEBOUNCE_MS = 250 // before asking the sources; the local index answers at each keystroke
@@ -52,12 +53,14 @@ export function useSymbolSearch({
   setActive: (update: (i: number) => number) => void
   keys: (e: KeyboardEvent<HTMLInputElement>, onEnter: (hit: Hit | undefined) => void) => boolean // arrows and Enter of the field; true: the key was one of them
   searching: boolean
-  error: string | null
+  error: string | null // no source answered
+  unanswered: Unanswered[] // the others did
 } {
   const [results, setResults] = useState<Hit[]>([])
   const [active, setActiveState] = useState(-1)
   const [searching, setSearching] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [unanswered, setUnanswered] = useState<Unanswered[]>([])
   const shownRef = useRef<Hit[]>([])
   const activeRef = useRef(-1)
   const acceptRef = useRef(accept)
@@ -86,6 +89,7 @@ export function useSymbolSearch({
       show([])
       setSearching(false)
       setError(null)
+      setUnanswered([])
       return
     }
     const ids = targetKey.split(',')
@@ -117,9 +121,13 @@ export function useSymbolSearch({
         show(ranked)
       }
       if (finished) setSearching(false)
-      // an error is only worth showing when nothing answered
-      const failed = errors.filter((e): e is string => e !== null)
-      setError(finished && failed.length === ids.length ? failed[0] : null)
+      const failed = ids.flatMap((providerId, i) => {
+        const error = errors[i]
+        return finished && error !== null ? [{ providerId, error }] : []
+      })
+      const none = failed.length === ids.length
+      setError(none ? failed[0].error : null)
+      setUnanswered(none ? [] : failed)
     }
 
     const chosen = JSON.parse(filterKey) as Record<string, string>
@@ -184,5 +192,5 @@ export function useSymbolSearch({
     e.preventDefault()
     return true
   }
-  return { results, active, setActive, keys, searching, error }
+  return { results, active, setActive, keys, searching, error, unanswered }
 }
