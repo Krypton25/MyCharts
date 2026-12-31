@@ -86,6 +86,14 @@ Fibonacci levels draw themselves.</td>
 The PC serves the same app to a browser, at home or through Tailscale.
 [How to set it up](docs/remote-access.md). Anyone holding the access token can run scripts on the PC: keep it private.
 
+### On your Android home screen
+
+<img src="docs/images/android-widgets.png" width="70%" alt="Widgets of the Android app: watchlists, alerts, a symbol with its chart and the top movers">
+
+[MyCharts for Android](https://github.com/Krypton25/MyCharts-Android) is a separate, free app: your charts full screen, and
+widgets for your watchlists, a symbol, the top movers of a list or a market, and your alerts. It reads everything from your
+own PC, which must be on. _New_: for now you build it from its source.
+
 **Also inside**: alerts on whole watchlists, bar replay, paper trading, a journal, a calendar and official news, US company
 figures from the SEC, crypto market caps and dominances, drawings, profiles and templates.
 
