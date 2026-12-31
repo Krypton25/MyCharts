@@ -92,7 +92,7 @@ The PC serves the same app to a browser, at home or through Tailscale.
 
 [MyCharts for Android](https://github.com/Krypton25/MyCharts-Android) is a separate, free app: your charts full screen, and
 widgets for your watchlists, a symbol, the top movers of a list or a market, and your alerts. It reads everything from your
-own PC, which must be on. _New_: for now you build it from its source.
+own PC, which must be on. The APK is on its [releases page](https://github.com/Krypton25/MyCharts-Android/releases).
 
 **Also inside**: alerts on whole watchlists, bar replay, paper trading, a journal, a calendar and official news, US company
 figures from the SEC, crypto market caps and dominances, drawings, profiles and templates.
