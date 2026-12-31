@@ -286,4 +286,6 @@ of `server.ts` or `rpcAllow.ts`.
 2. **« Tailscale only » binding** (listen on the 100.x address), wanted before `/mcp` is used from other devices.
 3. **One token per client with scopes** (read / watchlists / drawings / alerts), listed and revocable in the popover. To
    discuss before any code.
-4. **Android**: a WebView shell around the web client, then a watchlist widget (Kotlin, `GET /api/quotes`). iOS: not planned.
+4. **Android** (started 2026-12-31): app and widgets in their own repository, `C:\Dev\MyCharts-Android`. It uses `/api/signin`,
+   `server:signInCode`, `?open=` and the `GET` routes above: changing one of them breaks it. Point 3 comes before its release.
+   iOS: not planned.

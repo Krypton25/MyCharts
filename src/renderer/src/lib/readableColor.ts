@@ -41,6 +41,9 @@ function parse(c: string): Rgba | null {
   return null
 }
 
+// Fully transparent (a colour that is not set is not: it has a default)
+export const isClear = (color: string | null): boolean => color !== null && parse(color)?.[3] === 0
+
 const channel = (v: number): number => {
   const x = v / 255
   return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4

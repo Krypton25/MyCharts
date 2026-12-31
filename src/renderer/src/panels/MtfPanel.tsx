@@ -212,26 +212,29 @@ function Tile({
   tip,
   value,
   cls,
-  sub
+  sub,
+  score
 }: {
   label: string
   tip: string
   value: string
   cls: string
   sub: string
+  score?: number
 }): React.JSX.Element {
   return (
     <div className={'mtf-tile ' + cls} title={tip}>
       <div className="mtf-tile-label">{label}</div>
       <div className="mtf-tile-value">{value}</div>
       <div className="mtf-tile-sub">{sub}</div>
+      {score !== undefined && (
+        <div className="mtf-tile-sub">{`${t('mtfScore')} ${score > 0 ? '+' : ''}${score}`}</div>
+      )}
     </div>
   )
 }
 
 const tfList = (tfs: readonly Timeframe[]): string => tfs.map(timeframeLabel).join(' · ')
-const scoreText = (g: GroupVerdict | null): string =>
-  g ? `${t('mtfScore')} ${g.score > 0 ? '+' : ''}${g.score}` : ''
 
 function Tiles({ summary }: { summary: MtfSummary }): React.JSX.Element {
   const { short, higher, bullish, bearish, total, divergences } = summary
@@ -245,14 +248,16 @@ function Tiles({ summary }: { summary: MtfSummary }): React.JSX.Element {
         tip={t('mtfTileShortTip')}
         value={verdictText(short)}
         cls={biasClass(short?.bias ?? 0)}
-        sub={short ? `${tfList(short.tfs)} · ${scoreText(short)}` : t('mtfNoShortTf')}
+        sub={short ? tfList(short.tfs) : t('mtfNoShortTf')}
+        score={short?.score}
       />
       <Tile
         label={t('mtfTileHigher')}
         tip={t('mtfTileHigherTip')}
         value={verdictText(higher)}
         cls={biasClass(higher?.bias ?? 0)}
-        sub={higher ? `${tfList(higher.tfs)} · ${scoreText(higher)}` : t('mtfNoHigherTf')}
+        sub={higher ? tfList(higher.tfs) : t('mtfNoHigherTf')}
+        score={higher?.score}
       />
       <Tile
         label={t('mtfTileAlign')}

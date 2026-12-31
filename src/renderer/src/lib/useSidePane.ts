@@ -28,6 +28,7 @@ export function useSidePane(
   setActivePanel: React.Dispatch<React.SetStateAction<string | null>>
   paneWidth: number
   setPaneWidth: (w: number) => void
+  paneReady: boolean // the panel that was open is back
 } {
   const [activePanel, setActivePanel] = useState<string | null>(null)
   const [paneWidth, setPaneWidth] = useState(DEFAULT_PANE_WIDTH)
@@ -72,5 +73,5 @@ export function useSidePane(
     return () => window.clearTimeout(timer)
   }, [loaded, paneWidth])
 
-  return { activePanel, setActivePanel, paneWidth, setPaneWidth }
+  return { activePanel, setActivePanel, paneWidth, setPaneWidth, paneReady: loaded }
 }

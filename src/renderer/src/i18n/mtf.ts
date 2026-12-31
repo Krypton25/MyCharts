@@ -11,7 +11,7 @@ export const mtf = {
   mtfBearish: 'bearish',
   mtfTfBullish: 'timeframes bullish',
   mtfTfBearish: 'timeframes bearish',
-  mtfScore: 'score',
+  mtfScore: 'Score',
   mtfAbove: 'above',
   mtfBelow: 'below',
   mtfAboveZero: 'above zero',

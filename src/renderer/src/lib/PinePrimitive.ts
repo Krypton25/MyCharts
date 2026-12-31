@@ -23,6 +23,7 @@ import type {
   IndicatorTable
 } from '../../../shared/indicators'
 import { timeToLogical } from '../../../shared/barAxis'
+import { mergeLevelNames, type LevelName } from './levelNames'
 import { inkOnBox, onChart } from './readableColor'
 
 type DrawTarget = Parameters<IPrimitivePaneRenderer['draw']>[0]
@@ -69,6 +70,7 @@ interface PreparedShape {
   x: Float64Array
 }
 
+const MARK_HIT = 8 // px around the middle of a marker where the mouse shows its tooltip, at least
 const MARK_GAP = 3 // px between a bar and its first marker, then between two markers
 // Half height of the drawn marker, in half sizes, when it is not 1
 const MARK_REACH: Record<string, number> = {
@@ -265,6 +267,31 @@ function bubbleSize(
   return { w: tw + BUBBLE_PAD * 2, h: rows * lh + BUBBLE_PAD * 2 - (lh - fontPx), lh, noteW }
 }
 
+// Several levels under one name: each first word in the colour of its level, what they share in grey
+function drawLevelName(ctx: Ctx, n: LevelName, X: (l: number) => number | null): Rect | null {
+  const x = X(n.x)
+  if (x === null) return null
+  const px = labelPx(n.size)
+  ctx.font = `${px}px sans-serif`
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'top'
+  const left = x + BUBBLE_TIP + BUBBLE_PAD
+  const top = n.y - px / 2
+  const runs = [
+    ...n.parts.flatMap((p, i) => [
+      ...(i > 0 ? [{ text: ' · ', color: NOTE_GREY }] : []),
+      { text: p.text, color: p.color ?? '#ffffff' }
+    ]),
+    { text: ` ${n.rest}`, color: NOTE_GREY }
+  ]
+  const end = runs.reduce((at, run) => {
+    ctx.fillStyle = onChart(run.color)
+    ctx.fillText(run.text, at, top)
+    return at + ctx.measureText(run.text).width
+  }, left)
+  return { x0: x, y0: top - BUBBLE_PAD, x1: end + BUBBLE_PAD, y1: top + px + BUBBLE_PAD }
+}
+
 const shifted = (x: number | null, dx: number): number | null => (x === null ? null : x + dx)
 
 // What the indicators of a pane share during one paint of the chart (one canvas per pane), dropped once the chart has
@@ -302,10 +329,10 @@ export class PinePrimitive implements ISeriesPrimitive<Time> {
   private bgX = new Float64Array(0)
   private bgColor: string[] = []
   private shapes: PreparedShape[] = []
-  // Labels with a tooltip as last painted (pane coordinates), and the mouse over this pane
-  private tipAreas: TipArea[] = []
+  private markTips: Record<string, string> = {} // tooltips of the markers, by the title of their plot (markTips.ts)
+  // The mouse over this pane
   private mouse: { x: number; y: number } | null = null
-  private tipPane: number | null = null // index of the pane the tip areas were painted in
+  private tipPane: number | null = null // index of the pane, when something in it has a tooltip
   // Image of the markers in view, while only the crosshair moves (paintMarkers)
   private markers: HTMLCanvasElement | null = null
   private markersState: 'stale' | 'painted' | 'ready' = 'stale'
@@ -333,7 +360,6 @@ export class PinePrimitive implements ISeriesPrimitive<Time> {
     this.chart = null
     this.series = null
     this.requestUpdate = null
-    this.tipAreas = []
     this.mouse = null
     this.tipPane = null
     this.markers = null
@@ -344,7 +370,7 @@ export class PinePrimitive implements ISeriesPrimitive<Time> {
   // of the crosshair: asking for an update would repaint the whole chart. Never asks the series for its pane here: while a series is being removed the chart still sends a crosshair move, and getPane() then
   // throws ("Value is null"); the pane index comes from the last paint instead.
   private readonly onMove = (p: MouseEventParams<Time>): void => {
-    if (this.tipAreas.length === 0 && this.mouse === null) return
+    if (this.tipPane === null && this.mouse === null) return
     this.mouse =
       p.point && this.tipPane !== null && p.paneIndex === this.tipPane
         ? { x: p.point.x, y: p.point.y }
@@ -368,7 +394,13 @@ export class PinePrimitive implements ISeriesPrimitive<Time> {
     return this.views
   }
 
-  setData(extras: IndicatorExtras | null, candles: Candle[], overlay: boolean): void {
+  setData(
+    extras: IndicatorExtras | null,
+    candles: Candle[],
+    overlay: boolean,
+    markTips: Record<string, string> = {}
+  ): void {
+    this.markTips = markTips
     this.extras = extras
     this.candles = candles
     this.overlay = overlay
@@ -457,8 +489,13 @@ export class PinePrimitive implements ISeriesPrimitive<Time> {
         const areas: TipArea[] = []
         const frame = frameOf(context.canvas)
         const taken = frame.placed // nudged labels already drawn in this pane, any indicator
+        const { names, replaced } = mergeLevelNames(extras.labels, Y, labelPx)
+        for (const n of names) {
+          const r = n.x < from || n.x > to ? null : drawLevelName(context, n, X)
+          if (r && n.tooltip) areas.push({ ...r, tip: n.tooltip })
+        }
         for (const l of extras.labels) {
-          if (l.x < from || l.x > to) continue
+          if (l.x < from || l.x > to || replaced.has(l)) continue
           const { dx, dy } = l.nudge ? this.nudgeOf(context, l, X, Y, taken) : { dx: 0, dy: 0 }
           const r = this.drawLabel(
             context,
@@ -475,10 +512,11 @@ export class PinePrimitive implements ISeriesPrimitive<Time> {
           for (const t of tables)
             areas.push(...drawTable(context, t, W, H, top, frame.tables, this.legendEnd))
         }
-        this.tipAreas = areas
-        if (areas.length > 0) this.tipPane = paneOf(series)
-        const tip = this.mouse && tipAt(areas, this.mouse)
+        const tipped = this.shapes.filter((s) => this.markTips[s.def.title] !== undefined)
+        this.tipPane = areas.length > 0 || tipped.length > 0 ? paneOf(series) : null
         const mouse = this.mouse
+        const tip =
+          mouse && (tipAt(areas, mouse) ?? this.markTipAt(tipped, mouse, from, to, X, Y, H))
         if (tip && mouse) {
           // over everything the other indicators of the pane paint after this one: drawn last, same scale
           const m = context.getTransform()
@@ -669,34 +707,70 @@ export class PinePrimitive implements ISeriesPrimitive<Time> {
   ): void {
     const d = s.def
     const half = SHAPE_HALF[d.size] ?? SHAPE_HALF.auto
-    const step = half * 2 + 3
+    const loc = this.placeOf(d)
+    const up = loc !== 'bottom' && loc !== 'belowbar' // the marker sits above its anchor (text goes further up)
     for (let i = lowerBound(s.x, from); i < s.x.length && s.x[i] <= to; i++) {
-      const p = d.points[i]
       const x = X(s.x[i])
-      if (x === null) continue
-      const bar = this.candles[Math.max(0, Math.min(this.candles.length - 1, Math.round(s.x[i])))]
-      let loc = d.location
-      if (!this.overlay && (loc === 'abovebar' || loc === 'belowbar'))
-        loc = loc === 'abovebar' ? 'top' : 'bottom'
-      let y: number | null
-      let up = true // the marker sits above its anchor (text goes further up)
-      if (loc === 'top') y = EDGE_PX + half + s.slot * step
-      else if (loc === 'bottom') {
-        y = H - EDGE_PX - half - s.slot * step
-        up = false
-      } else if (loc === 'abovebar') {
-        const hy = bar ? Y(bar.high) : null
-        y = hy === null ? null : hy - s.away[i]
-      } else if (loc === 'belowbar') {
-        const ly = bar ? Y(bar.low) : null
-        y = ly === null ? null : ly + s.away[i]
-        up = false
-      } else {
-        y = p.price === null ? null : Y(p.price)
-      }
-      if (y === null) continue
-      this.drawShape(ctx, d.shape, x, y, half, p.color, d.text, d.textColor, up, loc === 'absolute')
+      const y = x === null ? null : this.markY(s, i, Y, H)
+      if (x === null || y === null) continue
+      const color = d.points[i].color
+      this.drawShape(ctx, d.shape, x, y, half, color, d.text, d.textColor, up, loc === 'absolute')
     }
+  }
+
+  // In a pane of its own there is no candle: the markers go to the edges
+  private placeOf(d: IndicatorShape): IndicatorShape['location'] {
+    if (this.overlay) return d.location
+    return d.location === 'abovebar' ? 'top' : d.location === 'belowbar' ? 'bottom' : d.location
+  }
+
+  // Middle of a marker, from the top of the pane
+  private markY(
+    s: PreparedShape,
+    i: number,
+    Y: (p: number) => number | null,
+    H: number
+  ): number | null {
+    const d = s.def
+    const half = SHAPE_HALF[d.size] ?? SHAPE_HALF.auto
+    const loc = this.placeOf(d)
+    const edge = EDGE_PX + half + s.slot * (half * 2 + 3)
+    if (loc === 'top') return edge
+    if (loc === 'bottom') return H - edge
+    if (loc === 'absolute') {
+      const price = d.points[i].price
+      return price === null ? null : Y(price)
+    }
+    const bar = this.candles[Math.max(0, Math.min(this.candles.length - 1, Math.round(s.x[i])))]
+    if (!bar) return null
+    const y = Y(loc === 'abovebar' ? bar.high : bar.low)
+    return y === null ? null : loc === 'abovebar' ? y - s.away[i] : y + s.away[i]
+  }
+
+  // The tooltip of the marker nearest to the mouse, looked for when it moves: thousands can be in view
+  private markTipAt(
+    shapes: PreparedShape[],
+    m: { x: number; y: number },
+    from: number,
+    to: number,
+    X: (l: number) => number | null,
+    Y: (p: number) => number | null,
+    H: number
+  ): string | null {
+    let best: { tip: string; far: number } | null = null
+    for (const s of shapes) {
+      const reach = Math.max(MARK_HIT, (SHAPE_HALF[s.def.size] ?? SHAPE_HALF.auto) + 2)
+      for (let i = lowerBound(s.x, from); i < s.x.length && s.x[i] <= to; i++) {
+        const x = X(s.x[i])
+        if (x === null || x < m.x - reach) continue
+        if (x > m.x + reach) break
+        const y = this.markY(s, i, Y, H)
+        const far = y === null ? Infinity : Math.hypot(x - m.x, y - m.y)
+        if (far <= reach && far < (best?.far ?? Infinity))
+          best = { tip: this.markTips[s.def.title], far }
+      }
+    }
+    return best?.tip ?? null
   }
 
   private drawShape(

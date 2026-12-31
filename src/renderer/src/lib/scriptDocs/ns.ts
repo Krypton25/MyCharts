@@ -209,7 +209,7 @@ Do not mix up this gray X with the colored crosses.
 - **From fast MA**: how far the price is from the fast line, against its usual distance. Far away, the price often comes back to touch it.
 - Last line: what it all means, in a few words.
 - Inside the cloud there is no trend to measure: the card gives the usual up trend and down trend instead.
-Point at a line of the card to read what it counts.`,
+Point at a mark, or at a line of the card, to read what it means.`,
 
   'builtin:ns-rsi-wave': `The push behind the price, smoothed until only the big swings are left. It is the RSI (14) averaged over 75 bars, minus 50: slow on purpose.
 ## Wave
@@ -300,7 +300,7 @@ No visible dot means no clear trend, not a neutral signal.`,
 A gap cut short by a new calm period before the price came back to it. Dotted ray from the bar where it started, removed once the price reaches it.
 - [aqua] Above the price. [fuchsia] Below the price. The 10 nearest are shown.
 ## Lines on the right: other timeframes
-Levels of the longer and shorter timeframes, as targets. The label gives the timeframe (4h ADX BO Gap).
+Levels of the longer and shorter timeframes, as targets. The label gives the timeframe (4h ADX BO Gap). Levels too close to be named apart share one label (15m · 4h ADX BO Gap): zoom in to separate them.
 - [#4db6ac] 15m, [#81c784] 1h, [#64b5f6] 4h, [#ffd54f] 1D, [#ff8a65] 1W, [#ba68c8] 1M.
 - Solid: a gap still open there. Dotted: unfilled, early series. Dashed: unfilled, confirmed series.`,
 

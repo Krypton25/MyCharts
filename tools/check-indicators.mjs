@@ -1,7 +1,8 @@
 // Fails when the settings of a built-in script are loose: inputs one per line instead of related ones sharing a row
 // (`inline`), the compact style of every included indicator. Also when the example view of a new user
 // (shared/starterView.ts) names a script, a setting or a line that does not exist: it would be dropped without a word.
-// Also when a script has no description (lib/scriptDocs), or one that names a setting it lacks.
+// Also when a script has no description (lib/scriptDocs), or one that names a setting it lacks; and when a tooltip of
+// its markers (lib/markTips) has no marker, or a marker none.
 import { existsSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { join } from 'node:path'
@@ -63,6 +64,27 @@ const badDocs = [
 ]
 if (badDocs.length > 0) {
   console.error(`Descriptions (src/renderer/src/lib/scriptDocs):\n${badDocs.join('\n')}`)
+  process.exit(1)
+}
+
+// Tooltips of the markers: one for each plotshape() and plotchar() of the scripts that have some
+const { MARK_TIPS } = await lib('markTips')
+const badTips = Object.entries(MARK_TIPS).flatMap(([id, tips]) => {
+  const calls = (scripts.get(id)?.code ?? '').matchAll(/^plot(?:shape|char)\([^']*'([^']+)'/gm)
+  const marks = new Set([...calls].map(([, title]) => title))
+  return [
+    ...[...marks]
+      .filter((title) => !tips[title])
+      .map((title) => `${id}: "${title}" has no tooltip`),
+    ...Object.keys(tips)
+      .filter((title) => !marks.has(title))
+      .map((title) => `${id}: no marker "${title}"`)
+  ]
+})
+if (badTips.length > 0) {
+  console.error(
+    `Tooltips of the markers (src/renderer/src/lib/markTips.ts):\n${badTips.join('\n')}`
+  )
   process.exit(1)
 }
 

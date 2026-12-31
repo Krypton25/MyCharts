@@ -54,7 +54,7 @@ export function setPrim(prim: PinePrimitive | VrvpPrimitive, plan: PrimPlan): vo
   if (plan.kind === 'vrvp' && prim instanceof VrvpPrimitive)
     prim.setData(plan.candles, plan.options)
   if (plan.kind === 'pine' && prim instanceof PinePrimitive)
-    prim.setData(plan.extras, plan.candles, plan.overlay)
+    prim.setData(plan.extras, plan.candles, plan.overlay, plan.markTips)
 }
 
 function attachPrim(s: ISeriesApi<SeriesType>, plan: PrimPlan): PinePrimitive | VrvpPrimitive {

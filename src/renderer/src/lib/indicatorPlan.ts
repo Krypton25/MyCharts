@@ -1,4 +1,5 @@
 import { lwcSafe } from './lwcLimits'
+import { markTipsOf } from './markTips'
 import {
   LineStyle,
   LineType,
@@ -40,7 +41,13 @@ export interface Row {
 }
 
 export type PrimPlan =
-  | { kind: 'pine'; extras: Ok; candles: Candle[]; overlay: boolean }
+  | {
+      kind: 'pine'
+      extras: Ok
+      candles: Candle[]
+      overlay: boolean
+      markTips?: Record<string, string>
+    }
   | { kind: 'vrvp'; candles: Candle[]; options: VrvpOptions }
 
 export interface SeriesPlan {
@@ -410,7 +417,8 @@ export function buildPlan(input: PlanInput): DrawPlan {
             kind: 'pine',
             extras: r,
             candles: visible,
-            overlay: r.overlay
+            overlay: r.overlay,
+            markTips: markTipsOf(a.scriptId)
           })
         )
       if (!r.overlay) panes.push({ uid: a.uid, pane: paneIndex, log: a.axis?.log === true })

@@ -266,7 +266,10 @@ function App(): React.JSX.Element {
   const activeCell = layout.cells[layout.active]
   const { providerId, symbol, timeframe, chartType } = activeCell
   const provider = providers.find((p) => p.id === providerId) ?? null
-  const { activePanel, setActivePanel, paneWidth, setPaneWidth } = useSidePane(ready, profileId)
+  const { activePanel, setActivePanel, paneWidth, setPaneWidth, paneReady } = useSidePane(
+    ready,
+    profileId
+  )
   // "Add alert" in the chart's right-click menu: the Alerts panel opens and takes the price
   useEffect(() => onPriceAlertRequest(() => setActivePanel('alerts')), [setActivePanel])
   // A section of the Auto watchlists asked for from elsewhere (lib/autoReveal.ts)
@@ -703,7 +706,11 @@ function App(): React.JSX.Element {
     setWorkspace(dup.workspace)
   }
 
-  const alertEvents = useAlertEvents(openSymbol) // sound + banner when an alert fires
+  // Sound + banner when an alert fires; a notification or a widget of the phone opens its symbol
+  const alertEvents = useAlertEvents((pid, sym) => {
+    openSymbol(pid, sym)
+    if (phone) setActivePanel(null) // a panel covers the chart there
+  }, canSave && paneReady)
 
   // ---------- Layout templates ----------
   // Saves the grid as it is: shape, each chart's symbol / timeframe / type, indicators and volume, sync options.
